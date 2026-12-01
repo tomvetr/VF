@@ -815,6 +815,7 @@ var ITEMS={
  bacon:{en:'<b>Vegan</b> bacon',zh:'<b>纯素</b>培根',he:'בייקון <b>טבעוני</b>',m:function(p){return /bacon/i.test(p.b.en);}},
  crackers:{en:'<b>Vegan</b> crackers',zh:'<b>纯素</b>咸饼干',he:'קרקרים <b>טבעוניים</b>',m:function(p){return secIs(p,'Crackers');}},
  bars:{en:'<b>Vegan</b> granola bar',zh:'<b>纯素</b>燕麦棒',he:'חטיף גרנולה <b>טבעוני</b>',m:function(p){return secIs(p,'Bars');}}};
+var NSYN={he:{milk:["משקה שקדים","משקה סויה","משקה שיבולת","משקה אורז","משקה קוקוס"],bread:["פיתה","פיתות"],cereal:["גרנולה","דייסה"],bars:["חטיפי גרנולה"]},zh:{milk:["豆奶","杏仁奶","燕麦奶","椰奶","米奶"],sausages:["热狗","肉肠"],bread:["皮塔饼"],cookies:["饼干","脆饼"],cereal:["谷物","燕麦"],bars:["格兰诺拉棒","谷物棒"]}};
 var TERMS={"milk": {"en": "milk", "zh": "牛奶", "he": "חלב"}, "sausages": {"en": "sausage", "zh": "香肠", "he": "נקניק"}, "bread": {"en": "bread", "zh": "面包", "he": "לחם"}, "chocolate": {"en": "chocolate", "zh": "巧克力", "he": "שוקולד"}, "yogurt": {"en": "yogurt", "zh": "酸奶", "he": "יוגורט"}, "burgers": {"en": "burger", "zh": "汉堡", "he": "המבורגר"}, "cookies": {"en": "cookie", "zh": "曲奇", "he": "עוגיות"}, "cereal": {"en": "cereal", "zh": "麦片", "he": "דגני בוקר"}, "creamer": {"en": "creamer", "zh": "奶精", "he": "מלבין"}, "bacon": {"en": "bacon", "zh": "培根", "he": "בייקון"}, "crackers": {"en": "cracker", "zh": "饼干", "he": "קרקרים"}, "bars": {"en": "granola bar", "zh": "燕麦棒", "he": "חטיף גרנולה"}};
 var LISTS=[['milk','sausages','bread','chocolate'],['yogurt','burgers','cookies','cereal'],['creamer','bacon','crackers','bars']];
 var TYPE={control:'ctype',filter:'ftype',label:'ltype',category:'ktype'};
@@ -949,11 +950,14 @@ function viewSearch(q){LEAD=5;
   // words must all match (AND); if nothing matches, any word may match (OR)
   var k=q.toLowerCase().trim();
   var words=k.replace(/(纯素|素食)/g,' $1 ').split(/\s+/).filter(Boolean);
-  var syn=function(w){var out=[w];for(var tk in TERMS){var T_=TERMS[tk];if([T_.en,T_.zh,T_.he].some(function(x){return x.toLowerCase()===w;}))out.push(T_.en);}return out;};
+  var NAT=lang!=='en';
+  // English store: Hebrew/Chinese list words map to the English word. Hebrew/Chinese stores: search only the names people see,
+  // plus a few same-language words for products named differently (e.g. plant milks are called משקה / 豆奶)
+  var syn=function(w){var out=[w];for(var tk in TERMS){var T_=TERMS[tk];if([T_.en,T_.zh,T_.he].some(function(x){return x.toLowerCase()===w;})){if(NAT){if(T_[lang].toLowerCase()===w)out=out.concat(NSYN[lang][tk]||[]);}else out.push(T_.en);}}return out;};
   // in the Hebrew and Chinese stores the brand is not shown, so it must not match either (e.g. 'Hamburger Helper' for המבורגר)
   var noBrand=function(p){var b=lang!=='en'&&TRD.br&&TRD.br[p.oid];if(!b)return p.b.en;var i=p.b.en.toLowerCase().indexOf(b.toLowerCase());return i<0?p.b.en:p.b.en.slice(0,i)+p.b.en.slice(i+b.length);};
-  var hay=function(p){return (noBrand(p)+' '+pname(p)).toLowerCase();};
-  var has=function(p,w){var h=hay(p);return syn(w).some(function(a){return h.indexOf(a)>=0;});};
+  var hay=function(p,w){return (NAT&&!/[a-z]/.test(w||'')?pname(p):noBrand(p)+' '+pname(p)).toLowerCase();};
+  var has=function(p,w){var h=hay(p,w);return syn(w).some(function(a){return h.indexOf(a)>=0;});};
   var all=PRODUCTS.filter(function(p){return has(p,k);});
   if(!all.length&&words.length>1)all=PRODUCTS.filter(function(p){return words.every(function(w){return has(p,w);});});
   if(!all.length&&words.length>1)all=PRODUCTS.filter(function(p){return words.some(function(w){return has(p,w);});});
