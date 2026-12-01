@@ -225,7 +225,9 @@ function viewSearch(q){LEAD=5;
   var k=q.toLowerCase().trim();
   var words=k.replace(/(纯素|素食)/g,' $1 ').split(/\s+/).filter(Boolean);
   var syn=function(w){var out=[w];for(var tk in TERMS){var T_=TERMS[tk];if([T_.en,T_.zh,T_.he].some(function(x){return x.toLowerCase()===w;}))out.push(T_.en);}return out;};
-  var hay=function(p){return (p.b.en+' '+pname(p)).toLowerCase();};
+  // in the Hebrew and Chinese stores the brand is not shown, so it must not match either (e.g. 'Hamburger Helper' for המבורגר)
+  var noBrand=function(p){var b=lang!=='en'&&TRD.br&&TRD.br[p.oid];if(!b)return p.b.en;var i=p.b.en.toLowerCase().indexOf(b.toLowerCase());return i<0?p.b.en:p.b.en.slice(0,i)+p.b.en.slice(i+b.length);};
+  var hay=function(p){return (noBrand(p)+' '+pname(p)).toLowerCase();};
   var has=function(p,w){var h=hay(p);return syn(w).some(function(a){return h.indexOf(a)>=0;});};
   var all=PRODUCTS.filter(function(p){return has(p,k);});
   if(!all.length&&words.length>1)all=PRODUCTS.filter(function(p){return words.every(function(w){return has(p,w);});});

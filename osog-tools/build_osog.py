@@ -87,7 +87,7 @@ r('    <form class="search" id="searchForm" role="search">','    <button class="
 r('<span class="cnt" data-cnt>0</span></button>\n    </div>','<span class="cnt" data-cnt>0</span></button>\n      <button class="finbtn" data-act="sfinish" id="finishBtn"><span id="finishT">Checkout</span><span id="finishS">Checkout</span></button>\n    </div>')
 r('<div class="toast" id="toast"></div>','<div class="toast" id="toast"></div>\n<div class="study" id="study" role="dialog" aria-modal="true"></div>')
 r("  #langBtn,#loginBtn{display:none;}","  #loginBtn{display:none;}\n"+open(S+'/study.css').read())
-TRD={'n':{},'i':{}}
+TRD={'n':{},'i':{},'br':json.load(open(S+'/tr/brands.json'))}
 import os as _os
 for L in ('zh','he'):
     f=S+'/tr/names_%s.json'%L
