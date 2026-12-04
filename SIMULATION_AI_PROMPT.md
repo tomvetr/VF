@@ -1,8 +1,8 @@
 Goal: simulate a realistic sample of people going through our online shopping study and its survey, and collect their behaviour and answers as a dataset. The aim is to estimate how people would respond, so every simulated participant must behave and answer like a real person of their type, not like a careful AI.
 
 Study website: https://tomvetr.github.io/VF/study.html
-- Add pid=<participant id> to the link, and lang=en, lang=zh or lang=he for the participant's language (English, Chinese, Hebrew).
-- Every participant id must start with "sim-" (for example pid=sim-001), so simulated responses can always be told apart from real ones in the survey results.
+- Add PROLIFIC_PID=<participant id> to the link, and lang=en, lang=zh or lang=he for the participant's language (English, Chinese, Hebrew).
+- Every participant id must start with "sim-" (for example PROLIFIC_PID=sim-001), so simulated responses can always be told apart from real ones in the survey results.
 - Use a fresh browser context for every participant (progress is saved in the browser).
 - The site gives participants all their instructions. At the end, "Continue to the survey" opens the survey. Record that URL and its parameters (they hold the participant's shopping data), then fill in and submit the live survey in the same browser, as that participant.
 

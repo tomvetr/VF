@@ -21,15 +21,14 @@ The survey therefore starts after the shopping. It should not explain the shoppi
 
 Create one hidden variable (URL variable) for each parameter below, with exactly these names. Store every value with the response. They arrive in the link like this:
 
-https://survey.zohopublic.eu/zs/9fCd5d?pid=p123&group=A&alt=label&order=fca&lang=en&total=412&c_list=1&c_pos=2&c_time=95&...
+https://survey.zohopublic.eu/zs/9fCd5d?PROLIFIC_PID=5f1a2b3c4d5e&STUDY_ID=66a1&SESSION_ID=7b2c&group=A&alt=label&order=fca&lang=en&total=412&c_list=1&c_pos=2&c_time=95&...
 
 Prolific (3) — participants come from Prolific, and these are passed through exactly as Prolific sends them (keep the uppercase names):
-- PROLIFIC_PID: the participant's Prolific ID
+- PROLIFIC_PID: the participant ID. This is the Prolific ID; when someone opens the study without Prolific (e.g. a test), the website creates an ID starting with "gen_" instead
 - STUDY_ID: the Prolific study
 - SESSION_ID: this participant's submission
 
-General (6):
-- pid: participant ID
+General (5):
 - group: A or B
 - alt: which third store the participant saw: "label" (group A) or "category" (group B)
 - order: order of the three stores: c = regular, f = vegan filter, a = label or category (e.g. "fca")
@@ -56,10 +55,12 @@ For example: c_time, f_time, a_time.
 
 So the full list of variable names is:
 PROLIFIC_PID, STUDY_ID, SESSION_ID,
-pid, group, alt, order, lang, total,
+group, alt, order, lang, total,
 c_list, c_pos, c_time, c_clicks, c_pages, c_search, c_feature, c_items, c_found, c_nonvegan, c_offlist, c_ease, c_cart,
 f_list, f_pos, f_time, f_clicks, f_pages, f_search, f_feature, f_items, f_found, f_nonvegan, f_offlist, f_ease, f_cart,
 a_list, a_pos, a_time, a_clicks, a_pages, a_search, a_feature, a_items, a_found, a_nonvegan, a_offlist, a_ease, a_cart
+
+If the survey already has a hidden variable called pid, remove it: PROLIFIC_PID now holds the participant ID.
 
 The old game variables (time_without, time_with, clicks_without, clicks_with, mistakes_without, mistakes_with, gave_up) are no longer sent. Keep them only if the survey still needs them for older responses; otherwise remove them.
 

@@ -7,8 +7,8 @@ Optional link settings:
 | Setting | Example | Effect |
 |---|---|---|
 | `lang` | `?lang=zh` / `?lang=he` | Interface language (default English) |
-| `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` | added by Prolific | Kept for the whole session and passed on to the survey; `PROLIFIC_PID` is also used as `pid` |
-| `pid` | `?pid=12345` | Participant ID from your panel, passed on to the survey |
+| `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` | added by Prolific | Kept for the whole session and passed on to the survey. `PROLIFIC_PID` is the participant ID; without Prolific the website creates one starting with `gen_` |
+| `pid` | `?pid=12345` | Optional: used as `PROLIFIC_PID` when there is no Prolific ID (e.g. simulated participants) |
 | `group` | `?group=A` | Force a group (for testing only; normally random) |
 | `reset` | `?reset=1` | Starts the study over on this device (clears saved progress). Add `&test=1` to also show a "Skip store" button in the bottom corner that jumps to the next store. |
 
@@ -23,7 +23,7 @@ During a task, adding any non-vegan product is refused with a "Not vegan" messag
 
 Every field arrives as a URL parameter. Create a Zoho variable with exactly this name for each one.
 
-General: `pid`, `group` (A/B), `alt` (label/category), `order` (e.g. `fca` = filter first, then plain, then alternative), `lang`, `total` (seconds on the website).
+General: `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID`, `group` (A/B), `alt` (label/category), `order` (e.g. `fca` = filter first, then plain, then alternative), `lang`, `total` (seconds on the website).
 
 Full parameter list and recommended survey questions: see `ZOHO_SETUP.md`.
 
