@@ -19,9 +19,14 @@ The survey therefore starts after the shopping. It should not explain the shoppi
 
 # 1. Hidden variables (URL parameters)
 
-Create one hidden variable (URL variable) for each parameter below, with exactly these names (lowercase, with underscores). Store every value with the response. They arrive in the link like this:
+Create one hidden variable (URL variable) for each parameter below, with exactly these names. Store every value with the response. They arrive in the link like this:
 
 https://survey.zohopublic.eu/zs/9fCd5d?pid=p123&group=A&alt=label&order=fca&lang=en&total=412&c_list=1&c_pos=2&c_time=95&...
+
+Prolific (3) — participants come from Prolific, and these are passed through exactly as Prolific sends them (keep the uppercase names):
+- PROLIFIC_PID: the participant's Prolific ID
+- STUDY_ID: the Prolific study
+- SESSION_ID: this participant's submission
 
 General (6):
 - pid: participant ID
@@ -50,6 +55,7 @@ For example: c_time, f_time, a_time.
 - _cart: product IDs in the cart, separated by "-"
 
 So the full list of variable names is:
+PROLIFIC_PID, STUDY_ID, SESSION_ID,
 pid, group, alt, order, lang, total,
 c_list, c_pos, c_time, c_clicks, c_pages, c_search, c_feature, c_items, c_found, c_nonvegan, c_offlist, c_ease, c_cart,
 f_list, f_pos, f_time, f_clicks, f_pages, f_search, f_feature, f_items, f_found, f_nonvegan, f_offlist, f_ease, f_cart,
@@ -150,3 +156,7 @@ Report:
 3. Anything you could not do as described, and what you did instead.
 
 To test, open https://tomvetr.github.io/VF/study.html?reset=1&group=A (and again with group=B), complete the shopping, and check that the survey opens, shows the right wording for that group, and saves the hidden variables with the response.
+
+# 6. Prolific completion
+
+Participants come from Prolific. At the end of the survey (thank-you page), send them back to Prolific with the study's completion link, https://app.prolific.com/submissions/complete?cc=XXXXXXX (replace XXXXXXX with the completion code from the Prolific study settings), so their submission is marked complete.

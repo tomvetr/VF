@@ -7,6 +7,7 @@ Optional link settings:
 | Setting | Example | Effect |
 |---|---|---|
 | `lang` | `?lang=zh` / `?lang=he` | Interface language (default English) |
+| `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` | added by Prolific | Kept for the whole session and passed on to the survey; `PROLIFIC_PID` is also used as `pid` |
 | `pid` | `?pid=12345` | Participant ID from your panel, passed on to the survey |
 | `group` | `?group=A` | Force a group (for testing only; normally random) |
 | `reset` | `?reset=1` | Starts the study over on this device (clears saved progress). Add `&test=1` to also show a "Skip store" button in the bottom corner that jumps to the next store. |
