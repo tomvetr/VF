@@ -25,8 +25,13 @@ PRODUCTS.forEach(function(p){if(!p.v)return;
 /* ---------- study flow ---------- */
 var STUDY=false;
 var REQUIRE_ALL=false; // true = participants must add all list items before 'Finish shopping' works
-var INFO_URL=''; // link to the participant information and privacy notice; the 'Further information' line appears once this is set
-var SURVEY_URL='https://survey.zohopublic.eu/zs/9fCd5d';
+var INFO_URL='participant-information.html'; // participant information and privacy notice, opens in a new tab
+var SURVEY_URL='https://survey.zohopublic.eu/zs/klBC2e';
+// Balanced allocation (study v2). The shared counter lives in a Supabase project set up with allocation/supabase_setup.sql:
+// url = the project URL (https://<project>.supabase.co), key = its public anon / publishable key (never the secret or service_role key).
+// While url or key is empty, each browser draws its own configuration at random, marked alloc=local in the survey link.
+var ALLOC={url:'',key:'',timeout:8000,tries:3,fallback:true};
+var STORE_KEY='vf_study_v2',PEND_KEY='vf_study_v2_pending';
 var ST={
 en:{introT:"Online shopping study",
  intro:["In this study, you will shop in a simulated online supermarket three times. Each time, the store will work a little differently.",
@@ -41,7 +46,7 @@ en:{introT:"Online shopping study",
   "For questions about the study, contact Dr. Rakefet Cohen Ben-Arye at <a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>.",
   "## Consent",
   "By selecting “I agree to participate,” you confirm that you have read and understood the study information and agree to take part."],
- info:'Further information:',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
+ info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn’t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn’t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
  control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:function(n,m){return 'This product is not vegan. You can click on the items to check the ingredient list. Mistakes: '+m;},needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
  filter:'Turn on the filter to see only vegan products.',
@@ -66,7 +71,7 @@ zh:{introT:"网上购物研究",
   "如对本研究有任何疑问，请联系 Rakefet Cohen Ben-Arye 博士：<a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>。",
   "## 知情同意",
   "选择“我同意参加”，即表示你确认已阅读并理解本研究的说明，并同意参加。"],
- info:'更多信息：',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
+ info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
  control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:function(n,m){return '这件商品不是纯素的。你可以点击商品查看配料表。错误：'+m;},needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
  filter:'打开筛选，只显示纯素商品。',
@@ -91,7 +96,7 @@ he:{introT:"מחקר קנייה אונליין",
   "לשאלות על המחקר אפשר לפנות לד\"ר רקפת כהן בן-אריה: <a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>.",
   "## הסכמה",
   "בבחירה ב\"אני מסכים/ה להשתתף\" אתם מאשרים שקראתם והבנתם את המידע על המחקר ומסכימים להשתתף בו."],
- info:'מידע נוסף:',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
+ info:'מידע נוסף',infoS:' על התשלום, הפרישה מהמחקר ואופן הטיפול בנתונים (באנגלית).',prepT:'מכינים את המחקר…',prepP:'זה ייקח כמה שניות.',connT:'בעיית חיבור',connP:'לא הצלחנו להתחבר לשרת המחקר. בדקו את החיבור לאינטרנט ונסו שוב.',connP2:'אם זה עדיין לא עובד, אפשר להמשיך בכל זאת.',retry:'נסו שוב',goLocal:'להמשיך בכל זאת',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
  start:'התחלה',taskT:function(n){return 'חנות '+n+' מתוך 3';},
  control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:function(n,m){return 'המוצר הזה אינו טבעוני. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים. טעויות: '+m;},needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
  filter:'הפעילו את הפילטר כדי לראות רק מוצרים טבעוניים.',
@@ -125,7 +130,61 @@ var TYPE={control:'ctype',filter:'ftype',label:'ltype',category:'ktype'};
 var VK={control:'c',filter:'f',label:'a',category:'a'};
 var SS=null,TASK=null,AUTO=null,TEST=false;
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
-function ssave(){try{localStorage.setItem('vf_study',JSON.stringify(SS));}catch(e){}}
+function ssave(){try{localStorage.setItem(STORE_KEY,JSON.stringify(SS));}catch(e){}}
+/* ---------- balanced allocation (v2) ---------- */
+var ALJOB=null,ALST=null; // the pending allocation, and the screen shown until a configuration is held
+// live = a real Prolific participant; test = everything else (test=1, reset=1, group=..., or no Prolific ID)
+function allocPool(qs,PF){if(qs.get('test')==='1'||qs.get('reset')==='1'||qs.get('group'))return 'test';return /^[0-9a-f]{24}$/i.test(PF.PROLIFIC_PID||'')?'live':'test';}
+function sha256hex(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+function isPerm(s,sorted){s=String(s);return s.length===3&&s.split('').sort().join('')===sorted;}
+function allocCall(hash,pool){
+  var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},ALLOC.timeout);
+  var h={'Content-Type':'application/json','apikey':ALLOC.key};if(/^eyJ/.test(ALLOC.key))h.Authorization='Bearer '+ALLOC.key;
+  return fetch(ALLOC.url.replace(/\/+$/,'')+'/rest/v1/rpc/vf_allocate',{method:'POST',headers:h,body:JSON.stringify({p_pid_hash:hash,p_pool:pool}),cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
+    .then(function(r){clearTimeout(timer);if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e;}return r.json();},function(e){clearTimeout(timer);throw e;})
+    .then(function(d){if(!d||(d.group!=='A'&&d.group!=='B')||!isPerm(d.store_order,'acf')||!isPerm(d.list_order,'123')||!(d.seq>=1))throw new Error('unexpected reply');return d;});
+}
+// network errors, time-outs, 408, 429 and 5xx are retried with growing pauses; other errors are not
+function allocTry(hash,pool,n){return allocCall(hash,pool).catch(function(e){var again=!e.status||e.status>=500||e.status===429||e.status===408;if(!again||n+1>=ALLOC.tries)throw e;return new Promise(function(ok){setTimeout(ok,700*Math.pow(2,n));}).then(function(){return allocTry(hash,pool,n+1);});});}
+function allocRun(){
+  var job=ALJOB;ALST={phase:'wait',fails:ALST?ALST.fails:0};studyRender();
+  sha256hex('vfstudy:'+job.id).then(function(hash){return allocTry(hash,job.pool,0);}).then(function(d){
+    if(SS)return;
+    newSS(job.id,d,{mode:job.pool,seq:d.seq,block:d.block,slot:d.slot,config:d.config,returning:!!d.returning});beginStudy(job.PF);
+  },function(err){if(SS)return;ALST.phase='error';ALST.fails++;ALST.err=String(err&&err.message||err);studyRender();});
+}
+function allocLocal(reason){
+  var job=ALJOB,g=job.forced||(Math.random()<0.5?'A':'B');
+  newSS(job.id,{group:g,store_order:shuffle(['c','f','a']).join(''),list_order:shuffle(['1','2','3']).join('')},{mode:'local',reason:reason,pool:job.pool});
+  beginStudy(job.PF);
+}
+function newSS(id,c,info){
+  var alt=c.group==='A'?'label':'category',map={c:'control',f:'filter',a:alt};
+  SS={pid:id,group:c.group,alt:alt,order:String(c.store_order).split('').map(function(x){return map[x];}),lists:String(c.list_order).split('').map(function(x){return +x-1;}),step:0,phase:'intro',res:{},t0:Date.now(),alloc:info};
+  ALST=null;ssave();try{localStorage.removeItem(PEND_KEY);}catch(e){}
+}
+function beginStudy(PF){
+  SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});ssave();
+  if(SS.phase==='task'||SS.phase==='q')SS.phase='brief';
+  applyVersion(curVer());
+  studyRender();
+}
+function langSelHtml(){return '<div class="lang"><select class="langsel" onchange="setLang(this.value)">'+[['en','English'],['zh','中文'],['he','עברית']].map(function(o){return '<option value="'+o[0]+'"'+(lang===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}
+function allocRender(){
+  var box=$('#study'),bar=$('#taskbar'),h;
+  bar.classList.remove('show');bar.innerHTML='';document.documentElement.classList.remove('intask','inshop');
+  var rb=document.getElementById('restartBtn');if(rb)rb.style.display='none';
+  if(!ALST||ALST.phase==='wait')h=langSelHtml()+'<h2>'+st('prepT')+'</h2><div class="spinner" role="status" aria-label="'+st('prepT')+'"></div><p>'+st('prepP')+'</p>';
+  else{var more=ALLOC.fallback&&ALST.fails>=2;
+    h=langSelHtml()+'<h2>'+st('connT')+'</h2><p>'+st('connP')+'</p>'+(more?'<p>'+st('connP2')+'</p>':'')+'<div class="row2">'+(more?'<button class="cta ghost" data-act="alocal">'+st('goLocal')+'</button>':'')+'<button class="cta" data-act="aretry">'+st('retry')+'</button></div>';}
+  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+'">'+h+'</div>';
+  if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
+}
+document.addEventListener('click',function(e){
+  if(!STUDY||SS)return;var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.dataset.act==='aretry'){e.stopImmediatePropagation();allocRun();}
+  else if(el.dataset.act==='alocal'){e.stopImmediatePropagation();allocLocal('connection');}
+},true);
 function curVer(){return SS.order[SS.step];}
 function curList(){return LISTS[SS.lists[SS.step]];}
 function covered(onlyVegan){var l=curList();return l.filter(function(k){for(var id in cart){var p=PRODUCTS[id];if(ITEMS[k].m(p)&&(!onlyVegan||p.v))return true;}return false;});}
@@ -139,28 +198,33 @@ function applyVersion(v){
 function studyInit(qs){
   document.documentElement.classList.add('instudy');
   TEST=qs.get('test')==='1';document.documentElement.classList.toggle('stest',TEST);
-  if(qs.get('reset')==='1'){try{localStorage.removeItem('vf_study');}catch(e){}}
-  try{SS=JSON.parse(localStorage.getItem('vf_study')||'null');}catch(e){SS=null;}
+  if(qs.get('reset')==='1'){try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}}
+  try{SS=JSON.parse(localStorage.getItem(STORE_KEY)||'null');}catch(e){SS=null;}
   var PF={};['PROLIFIC_PID','STUDY_ID','SESSION_ID'].forEach(function(k){var v=qs.get(k);if(v)PF[k]=v;});
   if(SS&&PF.PROLIFIC_PID&&SS.prolific&&SS.prolific.PROLIFIC_PID&&SS.prolific.PROLIFIC_PID!==PF.PROLIFIC_PID)SS=null; // another Prolific participant on this device: start fresh
-  if(!SS){var g=(qs.get('group')||'').toUpperCase();if(g!=='A'&&g!=='B')g=Math.random()<0.5?'A':'B';var alt=g==='A'?'label':'category';
-    // one participant ID: Prolific's, else ?pid= from the link, else a generated one (starts with 'gen_')
-    var id=PF.PROLIFIC_PID||qs.get('pid')||qs.get('id')||('gen_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
-    SS={pid:id,group:g,alt:alt,
-        order:shuffle(['control','filter',alt]),lists:shuffle([0,1,2]),step:0,phase:'intro',res:{},t0:Date.now()};ssave();}
-  SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});ssave();
-  if(SS.phase==='task'||SS.phase==='q')SS.phase='brief';
-  applyVersion(curVer());
-  studyRender();
+  if(SS&&(!SS.alloc||!SS.order))SS=null;
+  if(SS)return beginStudy(PF); // refresh or return on this device: same configuration, no new allocation
+  // one participant ID: Prolific's, else ?pid= from the link, else one generated for this browser (starts with 'gen_')
+  var pend=null;try{pend=JSON.parse(localStorage.getItem(PEND_KEY)||'null');}catch(e){}
+  var id=PF.PROLIFIC_PID||qs.get('pid')||qs.get('id')||(pend&&pend.id)||('gen_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  try{localStorage.setItem(PEND_KEY,JSON.stringify({id:id}));}catch(e){}
+  var g=(qs.get('group')||'').toUpperCase();
+  ALJOB={id:id,pool:allocPool(qs,PF),PF:PF,forced:(g==='A'||g==='B')?g:''};
+  applyVersion('control'); // the plain store behind the start screen
+  if(ALJOB.forced)return allocLocal('forced-group');
+  if(!ALLOC.url||!ALLOC.key)return allocLocal('not-set-up');
+  if(!(window.crypto&&crypto.subtle&&window.fetch&&window.TextEncoder))return allocLocal('old-browser');
+  allocRun();
 }
 function studyRender(){
+  if(!SS)return allocRender();
   var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});document.documentElement.classList.add('intask');document.documentElement.classList.toggle('inshop',SS.phase==='task');
   if(true){
     var got=covered(false);
     bar.innerHTML='<div class="wrap tb"><div class="tb1"><span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>'+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+STATS()+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
-  var langSel='<div class="lang"><select class="langsel" onchange="setLang(this.value)">'+[['en','English'],['zh','中文'],['he','עברית']].map(function(o){return '<option value="'+o[0]+'"'+(lang===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
-  if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p>'+st('info')+' <a href="'+INFO_URL+'" target="_blank" rel="noopener">'+INFO_URL+'</a></p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
+  var langSel=langSelHtml();
+  if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
   else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
   else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
@@ -203,6 +267,7 @@ function surveyUrl(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
   ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','ease','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
+  var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
   return SURVEY_URL+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
 document.addEventListener('click',function(e){
@@ -224,7 +289,7 @@ document.addEventListener('click',function(e){
   else if(a==='snext'){if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
   else if(a==='sskip'){clearTimeout(AUTO);AUTO=null;TASK=null;hideErr();closeAll();var o=SS.res[VK[curVer()]]||{};o.skipped=1;SS.res[VK[curVer()]]=o;
     if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
-  else if(a==='srestart'){if(el.dataset.noask||confirm(st('restartQ'))){try{localStorage.removeItem('vf_study');}catch(e){}var u=new URLSearchParams(location.search);u.delete('reset');u.delete('group');var q=u.toString();location.href=location.pathname+(q?'?'+q:'')+'#/';setTimeout(function(){location.reload();},50);}}
+  else if(a==='srestart'){if(el.dataset.noask||confirm(st('restartQ'))){try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}var u=new URLSearchParams(location.search);u.delete('reset');u.delete('group');var q=u.toString();location.href=location.pathname+(q?'?'+q:'')+'#/';setTimeout(function(){location.reload();},50);}}
   else if(a==='ssurvey'){(window.top||window).location.href=surveyUrl();}
 },true);
 if(true){

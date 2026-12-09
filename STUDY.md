@@ -1,6 +1,10 @@
 # Vegan filter study — how the study site works
 
-Participant link: `https://tomvetr.github.io/VF/study.html`
+Participant link: `https://tomvetr.github.io/VF/study.html` (version 2: balanced block allocation, survey `klBC2e`).
+
+Version 1 (each participant randomised independently in the browser, survey `9fCd5d`) stays available unchanged at `https://tomvetr.github.io/VF/study_v1.html`.
+
+Version 2 needs a small database for the shared counter: see `ALLOCATION_SETUP.md`. Until it is set up, the page works but each browser draws its own configuration (`alloc=local`).
 
 Optional link settings:
 
@@ -9,10 +13,13 @@ Optional link settings:
 | `lang` | `?lang=zh` / `?lang=he` | Interface language (default English) |
 | `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` | added by Prolific | Kept for the whole session and passed on to the survey. `PROLIFIC_PID` is the participant ID; without Prolific the website creates one starting with `gen_` |
 | `pid` | `?pid=12345` | Optional: used as `PROLIFIC_PID` when there is no Prolific ID (e.g. simulated participants) |
-| `group` | `?group=A` | Force a group (for testing only; normally random) |
-| `reset` | `?reset=1` | Starts the study over on this device (clears saved progress). Add `&test=1` to also show a "Skip store" button in the bottom corner that jumps to the next store. |
+| `group` | `?group=A` | Force a group (testing only: the configuration is then drawn in the browser, `alloc=local`) |
+| `reset` | `?reset=1` | Starts the study over on this device (clears saved progress). Counts as a test session. |
+| `test` | `?test=1` | Test session: the configuration comes from the separate test pool, never the live one. Also shows a "Skip store" button in the bottom corner that jumps to the next store. |
 
-Flow: intro → three stores (plain, vegan filter, and either label or category) in random order, each with its own shopping list → one question after each store → redirect to the Zoho survey.
+Live or test: a session is live only when it carries a real Prolific ID (24 hexadecimal characters) and none of `test`, `reset` or `group`. Everything else is a test session and never uses up live configurations.
+
+Flow: intro → three stores (plain, vegan filter, and either label or category), each with its own shopping list, in the store order and list order the allocation assigns → one question after each store → redirect to the Zoho survey.
 
 During a task, adding any non-vegan product is refused with a "Not vegan" message and counts as a mistake; adding a vegan product that is not on the list is refused with a message that points to the list (which flashes). A store ends when the participant presses Checkout. When all four items are found, a message tells them to press Checkout; if they press it earlier, they are asked to confirm.
 
@@ -23,7 +30,7 @@ During a task, adding any non-vegan product is refused with a "Not vegan" messag
 
 Every field arrives as a URL parameter. Create a Zoho variable with exactly this name for each one.
 
-General: `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID`, `group` (A/B), `alt` (label/category), `order` (e.g. `fca` = filter first, then plain, then alternative), `lang`, `total` (seconds on the website).
+General: `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID`, `group` (A/B), `alt` (label/category), `order` (e.g. `fca` = filter first, then plain, then alternative), `lang`, `total` (seconds on the website), `alloc` (how the configuration was assigned: `live` or `test` from the database, `local` in the browser) and `seq` (the participant's allocation number in that pool; blank for `local`).
 
 Full parameter list and recommended survey questions: see `ZOHO_SETUP.md`.
 
@@ -33,7 +40,7 @@ Per store, with prefix `c_` (plain store), `f_` (vegan filter) and `a_` (label o
 |---|---|
 | `list` | Which shopping list (1–3) |
 | `pos` | Position in the order (1–3) |
-| `time` | Seconds from entering the store until the fourth item is added |
+| `time` | Seconds from entering the store until Checkout |
 | `clicks` | Clicks during the task |
 | `pages` | Product pages opened |
 | `search` | Searches made |
