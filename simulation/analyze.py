@@ -171,7 +171,7 @@ for mdl, v in qm.items(): pipe.append(f"Model '{mdl}': Q5 mean {round(st.mean(v)
 
 with open(os.path.join(rep, "report_auto.md"), "w") as f:
     f.write(f"# Synthetic pilot – automatic summary\n\nRun: `{run}`  \nParticipants with logs: {len(pids)}; outcomes: {len(outcomes)}; surveys saved: {len(store)}\n\n")
-    f.write("## Tasks by store version\n\n| version | n | success | median steps | median steps (successful) | mean mistakes | mean off-list | mean ease | outcomes |\n|---|---|---|---|---|---|---|---|---|\n")
+    f.write("## Tasks by store version\n\n| version | n | success | median steps | median steps (successful) | mean mistakes | mean off-list | mean difficulty (1–7) | outcomes |\n|---|---|---|---|---|---|---|---|---|\n")
     for t in task_sum:
         f.write(f"| {t['version']} | {t['n']} | {t['success_rate']} | {t['median_steps']} | {t['median_steps_success']} | {t['mean_mistakes']} | {t['mean_offlist']} | {t['mean_ease']} | {t['outcomes']} |\n")
     f.write(f"\n## Stuck / failure points: {len(stuck)} (see stuck_points.csv)\n\n## Survey items\n\n| item | sub | n | mean | sd | top share | near-zero variance |\n|---|---|---|---|---|---|---|\n")

@@ -60,7 +60,7 @@ def summarize(run, pid):
     p = (out.get("survey_params") or {})
     eases = {k: p.get(f"{k}_ease") for k in "cfa"}
     if any(eases.values()):
-        lines.append("You rated how easy it was (1-5): " + ", ".join(f"{VERSION_DESC[{'c': 'control', 'f': 'filter', 'a': p.get('alt', 'label')}[k]]}: {v or 'no answer'}" for k, v in eases.items()))
+        lines.append("You rated how difficult each task was (1 = very easy, 7 = very difficult): " + ", ".join(f"{VERSION_DESC[{'c': 'control', 'f': 'filter', 'a': p.get('alt', 'label')}[k]]}: {v or 'no answer'}" for k, v in eases.items()))
     if out.get("ended_by") != "completed":
         lines.append(f"\nThe shopping part ended because: {out.get('ended_by', 'unknown').replace('_', ' ')}.")
     return "\n".join(lines).strip(), out

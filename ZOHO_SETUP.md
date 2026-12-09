@@ -8,7 +8,7 @@
 2. The website randomly assigns each participant to group A or B and a random order of three stores:
    - **Group A:** regular store, store with a vegan filter, store with vegan labels.
    - **Group B:** regular store, store with a vegan filter, store with a vegan category (a green "Plant-based" department).
-3. In each store the participant shops for a list of 4 vegan items, then answers one question (how easy it was).
+3. In each store the participant shops for a list of 4 vegan items, then answers one question ("Overall, this task was:" from 1 = very easy to 7 = very difficult).
 4. At the end, the website sends the participant to the Zoho survey, with all the shopping data in the link:
    `https://survey.zohopublic.eu/zs/klBC2e?PROLIFIC_PID=…&group=…&c_time=…`
    If the survey gets a new address, send it to us so we can update the website.
@@ -51,7 +51,7 @@ Example: `c_time`, `f_time`, `a_time`.
 | `_found` | How many of the 4 list items were found (0–4) |
 | `_nonvegan` | Mistakes: times the participant tried to add a non-vegan product (it was refused with a "Not vegan" message) |
 | `_offlist` | Times the participant tried to add a vegan product that is not on the list (refused). Non-vegan products count under `_nonvegan` instead |
-| `_ease` | Answer to "How easy was it to find the items on your list?" (1 = very difficult, 5 = very easy) |
+| `_ease` | Answer to "Overall, this task was:" (1 = very easy … 7 = very difficult, so higher = harder; version 1 used 1 = very difficult … 5 = very easy) |
 | `_cart` | Product IDs in the cart, separated by `-` (for detailed analysis) |
 
 Shopping lists:
@@ -126,6 +126,6 @@ The text in [square brackets] changes by group: for group A use "vegan labels", 
 
 ### Notes
 
-- The question "How easy was it to find the items on your list?" is asked on the website after each store, so it should not be repeated in Zoho.
+- The question "Overall, this task was:" (very easy to very difficult) is asked on the website after each store, so it should not be repeated in Zoho.
 - Q1, Q3 and Q4 compare the tools fairly: they are worded the same way for the filter and for the alternative.
 - Please make Q1, Q3 and Q5 required. The rest can be optional.
