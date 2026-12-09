@@ -49,7 +49,7 @@ Per store, with prefix `c_` (plain store), `f_` (vegan filter) and `a_` (label o
 | `found` | List items covered by a vegan product (0–4) |
 | `nonvegan` | Attempts to add a non-vegan product (mistakes). These are refused with a message, so the cart only ever holds vegan products |
 | `offlist` | Attempts to add a vegan product that is not on the shopping list (non-vegan products count as mistakes instead) (refused with a message pointing to the list) |
-| `ease` | "Overall, this task was:" 1 = very easy … 7 = very difficult (higher = harder). Version 1 asked "How easy was it to find the items?" with 1 = very difficult … 5 = very easy |
+| `ease` | "How easy was it to find the items?" (1 = very difficult … 7 = very easy; version 1 used a 1–5 scale) |
 | `cart` | OSOG product IDs in the cart, separated by `-` |
 
 Example: `c_time`, `f_time`, `a_time`.

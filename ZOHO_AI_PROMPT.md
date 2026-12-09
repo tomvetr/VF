@@ -12,10 +12,10 @@ Participants no longer play the old game. They now shop in a mock online superma
 2. has them shop in three versions of the store, in random order:
    - group A: a regular store, a store with a vegan filter, and a store with vegan labels
    - group B: a regular store, a store with a vegan filter, and a store with a vegan category ("Plant-based" department)
-3. asks one question after each store ("Overall, this task was:" from 1 = very easy to 7 = very difficult),
+3. asks one question after each store ("How easy was it to find the items on your list?", from 1 = very difficult to 7 = very easy),
 4. then sends the participant to this survey, with all their shopping data in the link.
 
-The survey therefore starts after the shopping. It should not explain the shopping task again, and it should not repeat the question about how easy or difficult the task was.
+The survey therefore starts after the shopping. It should not explain the shopping task again, and it should not repeat the "how easy" question.
 
 # 1. Hidden variables (URL parameters)
 
@@ -52,7 +52,7 @@ For example: c_time, f_time, a_time.
 - _found: how many of the 4 list items were found (0-4)
 - _nonvegan: mistakes: attempts to add a non-vegan product
 - _offlist: attempts to add a product that is not on the list
-- _ease: answer to "Overall, this task was:" (1 = very easy, 7 = very difficult)
+- _ease: answer to "How easy was it to find the items on your list?" (1 = very difficult, 7 = very easy)
 - _cart: product IDs in the cart, separated by "-"
 
 So the full list of variable names is:
