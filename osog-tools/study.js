@@ -133,7 +133,7 @@ var NSYN={he:{milk:["משקה שקדים","משקה סויה","משקה שיבו
 var TERMS={"milk": {"en": "milk", "zh": "牛奶", "he": "חלב"}, "sausages": {"en": "sausage", "zh": "香肠", "he": "נקניק"}, "bread": {"en": "bread", "zh": "面包", "he": "לחם"}, "chocolate": {"en": "chocolate", "zh": "巧克力", "he": "שוקולד"}, "yogurt": {"en": "yogurt", "zh": "酸奶", "he": "יוגורט"}, "burgers": {"en": "burger", "zh": "汉堡", "he": "המבורגר"}, "cookies": {"en": "cookie", "zh": "曲奇", "he": "עוגיות"}, "cereal": {"en": "cereal", "zh": "麦片", "he": "דגני בוקר"}, "creamer": {"en": "creamer", "zh": "奶精", "he": "מלבין"}, "bacon": {"en": "bacon", "zh": "培根", "he": "בייקון"}, "crackers": {"en": "cracker", "zh": "饼干", "he": "קרקרים"}, "bars": {"en": "granola bar", "zh": "燕麦棒", "he": "חטיף גרנולה"}};
 var LISTS=[['milk','sausages','bread','chocolate'],['yogurt','burgers','cookies','cereal'],['creamer','bacon','crackers','bars'],
   ['bread','cookies','burgers','carrots','potatoes']]; // LISTS[3]: the demo list (demo.html)
-TERMS.carrots={en:'carrot',zh:'胡萝卜',he:'גזר'};TERMS.potatoes={en:'potato',zh:'土豆',he:'תפוח אדמה'};
+TERMS.carrots={en:'carrot',zh:'胡萝卜',he:'גזר'};TERMS.potatoes={en:'potato',zh:'土豆',he:'תפוחי אדמה'};
 var TYPE={control:'ctype',filter:'ftype',label:'ltype',category:'ktype'};
 var VK={control:'c',filter:'f',label:'a',category:'a'};
 var SS=null,TASK=null,AUTO=null,TEST=false;
@@ -204,7 +204,7 @@ function applyVersion(v){
   chrome();if(location.hash&&location.hash!=='#/')location.hash='#/';else route();
 }
 function studyInit(qs){
-  if(DEMO)return demoInit();
+  if(DEMO)return demoInit(qs);
   document.documentElement.classList.add('instudy');
   TEST=qs.get('test')==='1';document.documentElement.classList.toggle('stest',TEST);
   if(qs.get('reset')==='1'){try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}}
@@ -226,8 +226,10 @@ function studyInit(qs){
   allocRun();
 }
 // demo.html: the vegan-filter store on its own, starting at the grocery list; every load starts afresh
-function demoInit(){
+function demoInit(qs){
   document.documentElement.classList.add('instudy','demo');
+  AUTOQ=qs.get('auto')==='1';AP.speed=Math.max(0.25,Math.min(4,parseFloat(qs.get('speed'))||1));
+  var dl=parseFloat(qs.get('delay'));if(AUTOQ&&dl>=0)setTimeout(apRun,dl*1000);
   SS={pid:'demo',group:'A',alt:'label',order:['filter'],lists:[3],step:0,phase:'intro',res:{},t0:Date.now(),alloc:{mode:'demo'}};
   applyVersion('filter');
   studyRender();
@@ -263,6 +265,47 @@ function startTask(){
 }
 // demo.html: press Z to make the vegan filter glow (not while typing in a field)
 function glowFilter(){document.querySelectorAll('.hrow .vegan, .mveg .vegan').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);});}
+/* ---------- demo.html?auto=1: a simulated cursor plays the scenario. Press P to start (or &delay=N seconds); &speed=1.5 = faster ---------- */
+var AUTOQ=false,AP={on:false,done:false,x:0,y:0,el:null,speed:1};
+var AP_VQ={en:'vegan bread',zh:'纯素面包',he:'לחם טבעוני'};
+function apWait(ms){return new Promise(function(r){setTimeout(r,ms/AP.speed);});}
+function apPlace(){AP.el.style.transform='translate('+Math.round(AP.x)+'px,'+Math.round(AP.y)+'px)';}
+function apCursor(){if(AP.el)return;var d=document.createElement('div');d.id='apcur';
+  d.innerHTML='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 3 L4 24 L9.6 18.6 L13.6 27.4 L17.4 25.8 L13.4 17.2 L21.2 17.2 Z" fill="#fff" stroke="#111" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(d);AP.el=d;AP.x=innerWidth*0.66;AP.y=innerHeight*0.74;apPlace();}
+function apMoveTo(x,y){return new Promise(function(res){var x0=AP.x,y0=AP.y,dx=x-x0,dy=y-y0,dist=Math.sqrt(dx*dx+dy*dy),dur=Math.min(1100,Math.max(380,dist*1.1))/AP.speed,t0=null,cx=x0+dx/2-dy*0.12,cy=y0+dy/2+dx*0.12;
+  function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,a=(1-e)*(1-e),b=2*(1-e)*e,c=e*e;AP.x=a*x0+b*cx+c*x;AP.y=a*y0+b*cy+c*y;apPlace();if(k<1)requestAnimationFrame(step);else res();}
+  requestAnimationFrame(step);});}
+function apTo(el){if(!el)return Promise.resolve(false);var r=el.getBoundingClientRect(),p=Promise.resolve();
+  if(r.top<70||r.bottom>innerHeight-70){el.scrollIntoView({block:'center',behavior:'smooth'});p=apWait(650);}
+  return p.then(function(){var r2=el.getBoundingClientRect();return apMoveTo(r2.left+r2.width/2,r2.top+r2.height*0.55);}).then(function(){return true;});}
+function apRipple(){var c=document.createElement('div');c.className='apclick';c.style.left=AP.x+'px';c.style.top=AP.y+'px';document.body.appendChild(c);setTimeout(function(){c.remove();},650);
+  AP.el.classList.add('press');setTimeout(function(){AP.el.classList.remove('press');},170);}
+function apClick(el){return apTo(el).then(function(ok){if(!ok)return;apRipple();return apWait(110).then(function(){el.click();return apWait(180);});});}
+function apType(input,text){input.focus();input.value='';var p=Promise.resolve();text.split('').forEach(function(ch){p=p.then(function(){input.value+=ch;input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(70+Math.random()*60);});});return p;}
+function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
+function apSearch(q){var input=$('#q');return apClick(input).then(function(){return apType(input,q);}).then(function(){return apWait(250);})
+  .then(function(){return apClick(document.querySelector('#searchForm button'));}).then(function(){return apWait(650);});}
+function apAdd(test){return apClick(apVisible('button[data-act="inc"][data-id]',function(e){return test(PRODUCTS[e.dataset.id]);})[0]);}
+function apTerm(k){return (TERMS[k]&&(TERMS[k][lang]||TERMS[k].en))||k;}
+function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.documentElement.classList.add('autoplay');apCursor();
+  var list=curList(),first=list[0],p=apWait(700);
+  if(SS.phase==='intro')p=p.then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1700);});
+  p=p.then(function(){return apSearch(AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(1700);})          // "vegan bread": nothing
+    .then(function(){return apSearch(apTerm(first));}).then(function(){return apWait(900);})                    // "bread"
+    .then(function(){return apAdd(function(p){return !p.v;});}).then(function(){return apWait(1800);})          // a non-vegan bread: refused
+    .then(function(){hideErr();glowFilter();return apWait(1500);})                                              // the filter glows
+    .then(function(){return apClick(apVisible('.vegan[data-act="vegan"]')[0]);}).then(function(){return apWait(1400);}) // filter on
+    .then(function(){return apAdd(function(p){return p.v&&ITEMS[first].m(p);});}).then(function(){return apWait(1000);});
+  p=p.then(function(){AP.base=AP.speed;AP.speed*=1.8;}); // the other items go by faster
+  list.slice(1).forEach(function(k){p=p.then(function(){return apSearch(apTerm(k));}).then(function(){return apWait(500);})
+    .then(function(){return apAdd(function(p){return p.v&&ITEMS[k].m(p);});}).then(function(){return apWait(700);});});
+  p=p.then(function(){AP.speed=AP.base;});
+  p.then(function(){return apWait(1600);}).then(function(){return apClick(apVisible('.finbtn')[0]);}).then(function(){return apWait(1200);})
+   .then(function(){var b=document.querySelector('#study [data-act="drestart"]');if(b){var r=b.getBoundingClientRect();return apMoveTo(r.left+r.width/2+90,r.bottom+60);}})
+   .then(function(){AP.on=false;AP.done=true;},function(err){AP.on=false;if(window.console)console.error(err);});
+}
+document.addEventListener('keydown',function(e){if(!DEMO||!AUTOQ||e.code!=='KeyP'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();apRun();});
 document.addEventListener('keydown',function(e){
   if(!DEMO||e.ctrlKey||e.metaKey||e.altKey||e.repeat||!(e.code==='KeyZ'||e.key==='z'||e.key==='Z'))return;
   var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
