@@ -227,6 +227,7 @@ function studyInit(qs){
 }
 // demo.html: the vegan-filter store on its own, starting at the grocery list; every load starts afresh
 function demoInit(qs){
+  NSYN.zh.cookies=[]; // demo: the 5 vegan cookies are all named 曲奇, so 饼干 (crackers, baking mixes) is not needed
   document.documentElement.classList.add('instudy','demo');
   AUTOQ=qs.get('auto')==='1';AP.speed=Math.max(0.25,Math.min(4,parseFloat(qs.get('speed'))||1));
   var dl=parseFloat(qs.get('delay'));if(AUTOQ&&dl>=0)setTimeout(apRun,dl*1000);
