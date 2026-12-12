@@ -110,17 +110,16 @@ dmeat=[d['k'] for d in depts].index('meat'); dsn=[d['k'] for d in depts].index('
 smeat=[x['en'] for x in depts[dmeat]['subs']].index('Sausages, Burgers & Deli'); scook=[x['en'] for x in depts[dsn]['subs']].index('Cookies')
 osr={x['id']:x for x in osog.rows}
 DEMO_EXTRA=[[int(i),nm(osr[i]['name']),cl(osr[i]['size']),float(osr[i]['price']),1,dsn,scook,cl(osr[i]['ingredients'])] for i in ('5376','5160','5182','5318')]+[
- [90001,'Beyond Meat Beyond Burger, Plant-Based Patties','2 patties [8 oz (227 g)]',5.99,1,dmeat,smeat,'Water, Pea Protein, Expeller-Pressed Canola Oil, Refined Coconut Oil, Rice Protein, Natural Flavors, Dried Yeast, Cocoa Butter, Methylcellulose, Contains 1% or Less of Potato Starch, Salt, Potassium Chloride, Beet Juice Color, Apple Extract, Pomegranate Concentrate, Sunflower Lecithin, Vinegar, Lemon Juice Concentrate, Vitamins and Minerals (Zinc Sulfate, Niacinamide, Pyridoxine Hydrochloride, Cyanocobalamin, Calcium Pantothenate).'],
- [90002,'Gardein Ultimate Plant-Based Burger','4 patties [12.7 oz (360 g)]',5.49,1,dmeat,smeat,'Water, Pea Protein Isolate, Expeller-Pressed Canola Oil, Refined Coconut Oil, Methylcellulose, Natural Flavor, Yeast Extract, Potato Starch, Salt, Beet Juice Powder (Color), Onion Powder, Garlic Powder.']]
+ [int(i),nm(osr[i]['name']),cl(osr[i]['size']),float(osr[i]['price']),1,dmeat,smeat,cl(osr[i]['ingredients'])] for i in ('8381','8380')]  # Beyond Meat Beast Burger, Amy's California Veggie Burger
 dj=json.dumps(data,ensure_ascii=False,separators=(',',':'))
 DEMO_DROP={5484,5373,195}  # Mi del Snaps, Annas Thins (no "cookie" in name), Scratch & Grain cookie kit
 r("var DATA="+dj+";","var DATA="+json.dumps([x for x in data if x[0] not in DEMO_DROP]+DEMO_EXTRA,ensure_ascii=False,separators=(',',':'))+";")
 trd_old=json.dumps(TRD,ensure_ascii=False,separators=(',',':'))
-DEMO_TR={'zh':{'5376':'软烤巧克力豆曲奇','5160':'经典奶油夹心曲奇','5182':'花生酱夹心曲奇','5318':'香脆姜味曲奇','90001':'Beyond Meat 别样汉堡肉饼（植物基）','90002':'Gardein 植物基汉堡肉饼'},
-         'he':{'5376':'עוגיות רכות עם שבבי שוקולד','5160':'עוגיות סנדוויץ׳ קלאסיות','5182':'עוגיות סנדוויץ׳ חמאת בוטנים','5318':'עוגיות ג׳ינג׳ר פריכות','90001':'Beyond Burger המבורגר על בסיס צמחי','90002':'Gardein המבורגר על בסיס צמחי'}}
+DEMO_TR={'zh':{'5376':'软烤巧克力豆曲奇','5160':'经典奶油夹心曲奇','5182':'花生酱夹心曲奇','5318':'香脆姜味曲奇','8381':'Beyond Meat 野兽汉堡肉饼（植物基）','8380':'加州蔬菜汉堡饼'},
+         'he':{'5376':'עוגיות רכות עם שבבי שוקולד','5160':'עוגיות סנדוויץ׳ קלאסיות','5182':'עוגיות סנדוויץ׳ חמאת בוטנים','5318':'עוגיות ג׳ינג׳ר פריכות','8381':'Beyond Meat המבורגר Beast על בסיס צמחי','8380':'המבורגר ירקות קליפורניה'}}
 for L,m in DEMO_TR.items():
     for k,v in m.items(): TRD['n'][L][k]=v
-for k,b in (('5376','Enjoy Life'),('5160','Back to Nature'),('5182','Back to Nature'),('5318','Archway'),('90001','Beyond Meat'),('90002','Gardein')): TRD['br'][k]=b
+for k,b in (('5376','Enjoy Life'),('5160','Back to Nature'),('5182','Back to Nature'),('5318','Archway'),('8381','Beyond Meat'),('8380','Amys')): TRD['br'][k]=b
 r("var TRD="+trd_old+";","var TRD="+json.dumps(TRD,ensure_ascii=False,separators=(',',':'))+";")
 r('</head>','<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Amatic+SC:wght@700&family=Ma+Shan+Zheng&display=swap">\n</head>')  # handwriting for the demo's paper list only
 open('/home/user/VF/demo.html','w',encoding='utf8').write(s)
