@@ -265,6 +265,21 @@ function startTask(){
   if(SS.step===0)setTimeout(DEMO?introFirst:introList,320);
   if(!DEMO)setTimeout(introTool,SS.step===0?900:320); // in the demo the filter glows when Z is pressed
 }
+// demo.html: press R to restart: empty cart, filter off, Home page, and the grocery list again (not while typing)
+function demoRestart(){
+  if(AP.on){location.reload();return;} // self-playing run in progress: start over from a fresh page
+  document.querySelectorAll('.party,#vprompt,#apcur').forEach(function(e){e.remove();});
+  document.documentElement.classList.remove('autoplay');
+  var q=document.getElementById('q');if(q){q.value='';q.blur();}
+  studyRender.partied=0;AP.done=false;
+  SS={pid:'demo',group:'A',alt:'label',order:['filter'],lists:[3],step:0,phase:'intro',res:{},t0:Date.now(),alloc:{mode:'demo'}};
+  applyVersion('filter');window.scrollTo(0,0);studyRender();
+}
+document.addEventListener('keydown',function(e){
+  if(!DEMO||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.code!=='KeyR')return;
+  var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  e.preventDefault();demoRestart();
+});
 // demo.html: press X to clear the search box and start typing a new search (not while already typing in a field)
 document.addEventListener('keydown',function(e){
   if(!DEMO||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.code!=='KeyX')return;
@@ -391,7 +406,7 @@ document.addEventListener('click',function(e){
     if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
   else if(a==='srestart'){if(el.dataset.noask||confirm(st('restartQ'))){try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}var u=new URLSearchParams(location.search);u.delete('reset');u.delete('group');var q=u.toString();location.href=location.pathname+(q?'?'+q:'')+'#/';setTimeout(function(){location.reload();},50);}}
   else if(a==='ssurvey'){(window.top||window).location.href=surveyUrl();}
-  else if(a==='drestart'){location.reload();}
+  else if(a==='drestart'){demoRestart();}
 },true);
 if(true){
   var _op=openProduct;openProduct=function(id){if(STUDY&&TASK){TASK.pages++;if(LABELS&&PRODUCTS[id].v)TASK.feature++;}_op(id);};
