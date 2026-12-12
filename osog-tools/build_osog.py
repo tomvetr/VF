@@ -105,5 +105,6 @@ open('/home/user/VF/osog.html','w',encoding='utf8').write(s)
 r("var STUDY=false;","var STUDY=true;")
 open('/home/user/VF/study.html','w',encoding='utf8').write(s)
 r("var DEMO=false;","var DEMO=true;")  # demo.html: the vegan-filter store alone, for screen recordings
+r('</head>','<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Amatic+SC:wght@700&family=Ma+Shan+Zheng&display=swap">\n</head>')  # handwriting for the demo's paper list only
 open('/home/user/VF/demo.html','w',encoding='utf8').write(s)
 print(len(s),len(data),sum(d[4] for d in data))

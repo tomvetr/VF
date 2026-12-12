@@ -157,3 +157,17 @@
   .sbox ul.dlist{font-size:18px;line-height:1.75;margin:10px 0 18px;}
   html.demo .tb .tbls.dls{display:inline;}
   html.demo .tb .tbll{display:none;}
+
+  /* demo.html: the start screen as a paper shopping list */
+  .sbox.note{background:none;box-shadow:none;padding:0;max-width:440px;}
+  .sbox.note .paper{position:relative;background-color:#fffdf5;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 39px,#cddcf0 39px,#cddcf0 40px);background-position:0 22px;border-radius:4px;padding:22px 28px 26px 0;padding-inline-start:74px;box-shadow:0 2px 3px rgba(0,0,0,.08),0 18px 44px rgba(0,0,0,.28);transform:rotate(-1.4deg);color:#22386b;}
+  .sbox.note .paper::before{content:'';position:absolute;top:0;bottom:0;inset-inline-start:54px;width:2px;background:#f0a1a1;}
+  .sbox.note .tape{position:absolute;top:-15px;left:50%;width:128px;height:32px;margin-left:-64px;background:rgba(255,226,140,.78);transform:rotate(-4deg);box-shadow:0 1px 3px rgba(0,0,0,.14);}
+  .sbox.note .hand{font-family:'Caveat','Amatic SC','Ma Shan Zheng','Segoe Print','Bradley Hand','Comic Sans MS',cursive;}
+  .sbox.note h2.hand{margin:0;font-size:40px;line-height:40px;height:40px;font-weight:700;color:#22386b;letter-spacing:.3px;}
+  .sbox.note ul.dlist{list-style:none;margin:0;padding:0;}
+  .sbox.note ul.dlist li{font-size:30px;line-height:40px;height:40px;font-weight:600;white-space:nowrap;}
+  .sbox.note ul.dlist b{font-weight:inherit;color:inherit;}
+  .sbox.note .tick{display:inline-block;width:19px;height:19px;border:2.5px solid #22386b;border-radius:3px;margin-inline-end:14px;vertical-align:-1px;transform:rotate(-4deg);opacity:.85;}
+  .sbox.note .cta{margin-top:22px;}
+  @media (max-width:480px){.sbox.note{max-width:calc(100% - 20px);} .sbox.note .paper{padding-inline-start:62px;padding-inline-end:20px;} .sbox.note .paper::before{inset-inline-start:44px;} .sbox.note ul.dlist li{font-size:28px;}}

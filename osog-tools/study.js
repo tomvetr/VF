@@ -243,7 +243,7 @@ function studyRender(){
     bar.innerHTML='<div class="wrap tb"><div class="tb1"><span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>'+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+STATS()+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   var langSel=langSelHtml();
-  if(DEMO&&SS.phase==='intro')h='<h2>'+st('dlistT')+'</h2><ul class="dlist">'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button>';
+  if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
   else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
   else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
   else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
@@ -253,12 +253,12 @@ function studyRender(){
     h='<h2>'+st('finishedT')+'</h2>'+sc('ease','q1a','q1b','q1')+'<button class="cta" data-act="snext"'+(r.ease?'':' disabled')+'>'+st('next')+'</button>';}
   else if(DEMO&&SS.phase==='done')h='<h2>'+st('dDoneT')+'</h2><p>'+st('dDoneP')+'</p><button class="cta" data-act="drestart">'+st('dAgain')+'</button>';
   else if(SS.phase==='done')h='<h2>'+st('doneT')+'</h2><p>'+st('doneP')+'</p><button class="cta" data-act="ssurvey">'+st('doneB')+'</button>';
-  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+'">'+h+'</div>';
+  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+(DEMO&&SS.phase==='intro'?' note':'')+'">'+h+'</div>';
   if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
 }
 function startTask(){
   TASK={t0:Date.now(),clicks:0,pages:0,searches:0,feature:0,mistakes:0,offlist:0};SS.phase='task';ssave();studyRender();
-  if(SS.step===0)setTimeout(introList,320);
+  if(SS.step===0)setTimeout(DEMO?introFirst:introList,320);
   if(!DEMO)setTimeout(introTool,SS.step===0?900:320); // in the demo the filter glows when Z is pressed
 }
 // demo.html: press Z to make the vegan filter glow (not while typing in a field)
@@ -270,6 +270,7 @@ document.addEventListener('keydown',function(e){
 });
 function introTool(){var v=curVer(),sel=v==='filter'?'.hrow .vegan, .mveg .vegan':v==='category'?'#deptbar a[data-k=plant], .depts a[href="#/c/plant"] i, .side>a[href="#/c/plant"]':'';if(!sel)return;
   document.querySelectorAll(sel).forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);});}
+function introFirst(){var x=document.querySelector('#taskbar .ti[data-k="'+curList()[0]+'"]');if(!x)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2600);}
 function introList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('intro');void t.offsetWidth;t.classList.add('intro');setTimeout(function(){t.classList.remove('intro');},2600);}
 var errT;function hideErr(){clearTimeout(errT);$('#toast').classList.remove('show','err','warn');}
 function errToast(m,kind){var e=$('#toast');e.innerHTML='<span class="tmsg"></span><button class="tx" data-act="tclose" aria-label="'+st('close')+'">✕</button>';e.firstChild.textContent=m;
