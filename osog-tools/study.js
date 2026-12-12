@@ -235,7 +235,9 @@ function demoInit(){
 function studyRender(){
   if(!SS)return allocRender();
   var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});document.documentElement.classList.add('intask');document.documentElement.classList.toggle('inshop',SS.phase==='task');
-  if(DEMO){bar.classList.remove('show');bar.innerHTML='';if(SS.phase==='task'){box.classList.remove('show');return;}}
+  if(DEMO){var gotD=covered(false); // demo: the shopping list only, no store name, timer or mistakes
+    bar.innerHTML='<div class="wrap tb"><div class="tb2"><span class="tbl"><span class="tbls dls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=gotD.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+'</div></div>';
+    bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   else{
     var got=covered(false);
     bar.innerHTML='<div class="wrap tb"><div class="tb1"><span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>'+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+STATS()+'</div></div>';
@@ -257,8 +259,15 @@ function studyRender(){
 function startTask(){
   TASK={t0:Date.now(),clicks:0,pages:0,searches:0,feature:0,mistakes:0,offlist:0};SS.phase='task';ssave();studyRender();
   if(SS.step===0)setTimeout(introList,320);
-  setTimeout(introTool,SS.step===0?900:320);
+  if(!DEMO)setTimeout(introTool,SS.step===0?900:320); // in the demo the filter glows when Z is pressed
 }
+// demo.html: press Z to make the vegan filter glow (not while typing in a field)
+function glowFilter(){document.querySelectorAll('.hrow .vegan, .mveg .vegan').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);});}
+document.addEventListener('keydown',function(e){
+  if(!DEMO||e.ctrlKey||e.metaKey||e.altKey||e.repeat||!(e.code==='KeyZ'||e.key==='z'||e.key==='Z'))return;
+  var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  e.preventDefault();glowFilter();
+});
 function introTool(){var v=curVer(),sel=v==='filter'?'.hrow .vegan, .mveg .vegan':v==='category'?'#deptbar a[data-k=plant], .depts a[href="#/c/plant"] i, .side>a[href="#/c/plant"]':'';if(!sel)return;
   document.querySelectorAll(sel).forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);});}
 function introList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('intro');void t.offsetWidth;t.classList.add('intro');setTimeout(function(){t.classList.remove('intro');},2600);}

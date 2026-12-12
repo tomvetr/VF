@@ -155,3 +155,5 @@
   html.demo .botbar .langsel{display:none;}
   @media (min-width:761px){html.demo .botbar{display:none;}}
   .sbox ul.dlist{font-size:18px;line-height:1.75;margin:10px 0 18px;}
+  html.demo .tb .tbls.dls{display:inline;}
+  html.demo .tb .tbll{display:none;}
