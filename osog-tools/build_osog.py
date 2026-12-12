@@ -104,4 +104,6 @@ r("  if(qs.get('vegan')==='1')setVegan(true);else route();","  if(STUDY)studyIni
 open('/home/user/VF/osog.html','w',encoding='utf8').write(s)
 r("var STUDY=false;","var STUDY=true;")
 open('/home/user/VF/study.html','w',encoding='utf8').write(s)
+r("var DEMO=false;","var DEMO=true;")  # demo.html: the vegan-filter store alone, for screen recordings
+open('/home/user/VF/demo.html','w',encoding='utf8').write(s)
 print(len(s),len(data),sum(d[4] for d in data))

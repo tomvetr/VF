@@ -4,6 +4,8 @@ Participant link: `https://tomvetr.github.io/VF/study.html` (version 2: balanced
 
 Version 1 (each participant randomised independently in the browser, survey `9fCd5d`) stays available unchanged at `https://tomvetr.github.io/VF/study_v1.html`.
 
+Demo for screen recordings: `https://tomvetr.github.io/VF/demo.html` (not part of the study). It opens on a short grocery list (vegan bread, vegan cookies, vegan burger, carrots, potatoes) and then shows only the store with the vegan filter. There is no top bar, timer or mistake count. A non-vegan product shows "This item is not vegan." A search containing the word "vegan" (e.g. "vegan bread") finds nothing, because product names don't say vegan. Checkout ends with "Done!" and "Shop again". Nothing is saved, so each reload starts afresh. Add `?lang=zh` or `?lang=he` for Chinese or Hebrew.
+
 Version 2 needs a small database for the shared counter: see `ALLOCATION_SETUP.md`. Until it is set up, the page works but each browser draws its own configuration (`alloc=local`).
 
 Optional link settings:
