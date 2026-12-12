@@ -263,6 +263,12 @@ function startTask(){
   if(SS.step===0)setTimeout(DEMO?introFirst:introList,320);
   if(!DEMO)setTimeout(introTool,SS.step===0?900:320); // in the demo the filter glows when Z is pressed
 }
+// demo.html: press X to clear the search box and start typing a new search (not while already typing in a field)
+document.addEventListener('keydown',function(e){
+  if(!DEMO||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.code!=='KeyX')return;
+  var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  var q=document.getElementById('q');if(!q)return;e.preventDefault();q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));q.focus();
+});
 // demo.html: press Z to make the vegan filter glow (not while typing in a field)
 function glowFilter(){document.querySelectorAll('.hrow .vegan, .mveg .vegan').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);});}
 /* ---------- demo.html?auto=1: a simulated cursor plays the scenario. Press P to start (or &delay=N seconds); &speed=1.5 = faster ---------- */
