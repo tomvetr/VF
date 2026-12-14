@@ -1082,8 +1082,8 @@ function apPlace(){AP.el.style.transform='translate('+Math.round(AP.x)+'px,'+Mat
 function apCursor(){if(AP.el)return;var d=document.createElement('div');d.id='apcur';
   d.innerHTML='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 3 L4 24 L9.6 18.6 L13.6 27.4 L17.4 25.8 L13.4 17.2 L21.2 17.2 Z" fill="#fff" stroke="#111" stroke-width="1.7" stroke-linejoin="round"/></svg>';
   document.body.appendChild(d);AP.el=d;AP.x=innerWidth*0.66;AP.y=innerHeight*0.74;apPlace();}
-function apMoveTo(x,y,fixed){return new Promise(function(res){var x0=AP.x,y0=AP.y,dx=x-x0,dy=y-y0,dist=Math.sqrt(dx*dx+dy*dy),dur=(fixed||Math.min(1000,Math.max(450,250+dist*0.9)))/AP.speed,t0=null,cx=x0+dx/2-dy*0.12,cy=y0+dy/2+dx*0.12;
-  function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,a=(1-e)*(1-e),b=2*(1-e)*e,c=e*e;AP.x=a*x0+b*cx+c*x;AP.y=a*y0+b*cy+c*y;apPlace();if(k<1)requestAnimationFrame(step);else res();}
+function apMoveTo(x,y,fixed,eo){return new Promise(function(res){var x0=AP.x,y0=AP.y,dx=x-x0,dy=y-y0,dist=Math.sqrt(dx*dx+dy*dy),dur=(fixed||Math.min(1000,Math.max(450,250+dist*0.9)))/AP.speed,t0=null,cx=x0+dx/2-dy*0.12,cy=y0+dy/2+dx*0.12;
+  function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=eo?1-Math.pow(1-k,4):k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,a=(1-e)*(1-e),b=2*(1-e)*e,c=e*e;AP.x=a*x0+b*cx+c*x;AP.y=a*y0+b*cy+c*y;apPlace();if(k<1)requestAnimationFrame(step);else res();}
   requestAnimationFrame(step);});}
 function apTo(el){if(!el)return Promise.resolve(false);var r=el.getBoundingClientRect(),p=Promise.resolve();
   if(r.top<70||r.bottom>innerHeight-70){el.scrollIntoView({block:'center',behavior:'smooth'});p=apWait(650);}
@@ -1117,7 +1117,7 @@ var DPICK={cookies:5160,burgers:8381}; // demo: Back to Nature Classic Creme coo
 function apBrowse(skip){var seen={},cards=apVisible('[data-act="open"][data-id]').filter(function(e){var id=e.dataset.id;if(seen[id]||PRODUCTS[id].oid===skip)return false;seen[id]=1;var r=e.getBoundingClientRect();return r.top>90&&r.bottom<innerHeight-20;}).slice(1,2),p=Promise.resolve();
   cards.forEach(function(c){p=p.then(function(){var r=c.getBoundingClientRect();return apMoveTo(r.left+r.width*0.5,r.top+r.height*0.5,1400);}).then(function(){return apWait(500);});});return p;}
 function apAddOid(oid,fast){var b=apVisible('button[data-act="inc"][data-id]',function(e){return PRODUCTS[e.dataset.id].oid===oid;})[0];if(!b)return Promise.resolve();
-  if(!fast)return apClick(b);var r=b.getBoundingClientRect();return apMoveTo(r.left+r.width/2,r.top+r.height*0.55,420).then(function(){apRipple();return apWait(110);}).then(function(){b.click();return apWait(180);});} // demo: these breads lead the 'bread' results
+  if(!fast)return apClick(b);var r=b.getBoundingClientRect();return apMoveTo(r.left+r.width/2,r.top+r.height*0.55,700,true).then(function(){apRipple();return apWait(110);}).then(function(){b.click();return apWait(180);});} // demo: these breads lead the 'bread' results
 var DICON={bread:'🍞',cookies:'🍪',burgers:'🍔',carrots:'🥕',potatoes:'🥔'}; // demo list icons
 var AP_W={whey:{en:'whey',zh:'乳清',he:'מי גבינה'},milk:{en:'milk',zh:'奶',he:'חלב'}};
 function apWordRange(dd,w){var tn=dd.firstChild;if(!tn||tn.nodeType!==3)return null;var i=tn.data.toLowerCase().indexOf(w.toLowerCase());if(i<0)return null;var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+w.length);return {r:r,tn:tn,i:i};}
@@ -1138,7 +1138,7 @@ function apAdd(test){return apClick(apVisible('button[data-act="inc"][data-id]',
 function apTerm(k){return (TERMS[k]&&(TERMS[k][lang]||TERMS[k].en))||k;}
 function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.documentElement.classList.add('autoplay');apCursor();
   var list=curList(),first=list[0],input=$('#q'),p=apWait(SS.phase==='intro'?1200:700);
-  if(SS.phase==='intro')p=p.then(function(){var n=document.querySelector('.sbox.note.hold');if(n)n.classList.remove('hold');return apWait(750);}).then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1500);}); // the first list item glows (introFirst)
+  if(SS.phase==='intro')p=p.then(function(){var n=document.querySelector('.sbox.note.hold');if(n)n.classList.remove('hold');return apWait(750);}).then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(300);}); // the first list item glows (introFirst) while the cursor heads for the search bar
   else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
     .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),87,1.0);}).then(function(){return apWait(300);})                       // annoyed
