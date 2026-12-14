@@ -309,6 +309,13 @@ function apType(input,text){input.focus();var p=Promise.resolve();text.split('')
 function apErase(input){input.focus();var p=Promise.resolve();input.value.split('').forEach(function(){p=p.then(function(){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(55+Math.random()*35);});});return p;}
 function apSubmit(){var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(500);}
 function apCircles(turns,rad,ms){return new Promise(function(res){var cx=AP.x-rad,cy=AP.y,t0=null,dur=ms/AP.speed;function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),a=k*turns*2*Math.PI,r=rad*(0.75+0.25*Math.sin(k*9));AP.x=cx+r*Math.cos(a);AP.y=cy+r*Math.sin(a)*0.8;apPlace();if(k<1)requestAnimationFrame(step);else res();}requestAnimationFrame(step);});}
+// circle the cursor around an element or rect (ellipse just outside it), easing in and out like a hand would
+function apOrbit(r,turns,ms,px,py){var cx=r.left+r.width/2,cy=r.top+r.height/2,rx=r.width/2+px,ry=r.height/2+py,a0=Math.PI*0.8;
+  return apMoveTo(cx+rx*Math.cos(a0),cy+ry*Math.sin(a0)).then(function(){return new Promise(function(res){var t0=null,dur=ms/AP.speed;
+    function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2,a=a0+e*turns*2*Math.PI,w=1+0.05*Math.sin(k*15);
+      AP.x=cx+rx*w*Math.cos(a);AP.y=cy+ry*w*Math.sin(a);apPlace();if(k<1)requestAnimationFrame(step);else res();}
+    requestAnimationFrame(step);});});}
+function apRect(r){return {left:r.left,top:r.top,width:r.width,height:r.height};}
 function apDbl(){apRipple();return apWait(130).then(function(){apRipple();return apWait(150);});}
 var AP_W={whey:{en:'whey',zh:'乳清',he:'מי גבינה'},milk:{en:'milk',zh:'奶',he:'חלב'}};
 function apWordRange(dd,w){var tn=dd.firstChild;if(!tn||tn.nodeType!==3)return null;var i=tn.data.toLowerCase().indexOf(w.toLowerCase());if(i<0)return null;var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+w.length);return {r:r,tn:tn,i:i};}
@@ -318,8 +325,9 @@ function apInspect(oid,wk){var pr=Object.values(PRODUCTS).find(function(x){retur
     var dd=document.querySelector('#modal dd');if(!dd)return;var f=apWordRange(dd,AP_W[wk][lang]||AP_W[wk].en);
     var d0=dd.getBoundingClientRect(),p=apMoveTo(d0.left+6,d0.top+12,900);
     if(f){[0.3,0.62,0.85].forEach(function(fr){p=p.then(function(){var c=apCharRect(f.tn,Math.floor(f.i*fr));return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,1000);});});
-      p=p.then(function(){var c=f.r.getBoundingClientRect();return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,900);}).then(function(){return apDbl();})
-        .then(function(){var s=getSelection();s.removeAllRanges();s.addRange(f.r);return apWait(1500);});}
+      p=p.then(function(){var c=f.r.getBoundingClientRect();return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,900);})
+        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,2,1900,16,13);})
+        .then(function(){return apWait(700);}).then(function(){AP.word=null;});}
     return p.then(function(){return apClick(document.querySelector('#modal .x'));}).then(function(){var s=getSelection();if(s)s.removeAllRanges();return apWait(500);});});}
 function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
 function apSearch(q){var input=$('#q');return apClick(input).then(function(){return apType(input,q);}).then(function(){return apWait(250);})
@@ -330,7 +338,7 @@ function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.docume
   var list=curList(),first=list[0],input=$('#q'),p=apWait(700);
   if(SS.phase==='intro')p=p.then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(400);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
-    .then(function(){return apWait(900);}).then(function(){return apCircles(2.5,24,1700);}).then(function(){return apWait(250);})                       // annoyed
+    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),2,2300,30,26);}).then(function(){return apWait(300);})                       // annoyed
     .then(function(){return apErase(input);}).then(function(){return apWait(200);}).then(function(){return apType(input,apTerm(first));}).then(apSubmit)  // "bread"
     .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(629,'whey');})                                               // Bunny Bread: whey
     .then(function(){return apInspect(493,'milk');})                                                                                                  // Arnold: milk
