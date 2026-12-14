@@ -187,6 +187,8 @@
   .empty b.aphl{padding:2px 6px;border-radius:4px;background:linear-gradient(#fde047,#fde047) no-repeat 0 100%/0% 100%;animation:aphl .55s .1s ease-out forwards;}
   @keyframes aphl{to{background-size:100% 100%;}}
   .appress{transform:scale(.9)!important;filter:brightness(.82);transition:transform .08s ease,filter .08s ease!important;}
+  html.vswap .grid{animation:gridin .45s ease both;}
+  @keyframes gridin{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
   .apclick{position:fixed;z-index:2147483646;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,86,216,.30);pointer-events:none;animation:apclick .5s ease-out forwards;}
   @keyframes apclick{from{transform:scale(.2);opacity:1;}to{transform:scale(1.3);opacity:0;}}
 

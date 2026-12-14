@@ -272,6 +272,8 @@
   .empty b.aphl{padding:2px 6px;border-radius:4px;background:linear-gradient(#fde047,#fde047) no-repeat 0 100%/0% 100%;animation:aphl .55s .1s ease-out forwards;}
   @keyframes aphl{to{background-size:100% 100%;}}
   .appress{transform:scale(.9)!important;filter:brightness(.82);transition:transform .08s ease,filter .08s ease!important;}
+  html.vswap .grid{animation:gridin .45s ease both;}
+  @keyframes gridin{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
   .apclick{position:fixed;z-index:2147483646;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,86,216,.30);pointer-events:none;animation:apclick .5s ease-out forwards;}
   @keyframes apclick{from{transform:scale(.2);opacity:1;}to{transform:scale(1.3);opacity:0;}}
 
@@ -1091,8 +1093,15 @@ function apTo(el){if(!el)return Promise.resolve(false);var r=el.getBoundingClien
   return p.then(function(){var r2=el.getBoundingClientRect();return apMoveTo(r2.left+r2.width/2,r2.top+r2.height*0.55);}).then(function(){return true;});}
 function apRipple(){var c=document.createElement('div');c.className='apclick';c.style.left=AP.x+'px';c.style.top=AP.y+'px';document.body.appendChild(c);setTimeout(function(){c.remove();},650);
   AP.el.classList.add('press');setTimeout(function(){AP.el.classList.remove('press');},170);}
-function apClick(el,pre){return apTo(el).then(function(ok){if(!ok)return;return apWait(pre||0).then(function(){apRipple();el.classList.add('appress');setTimeout(function(){el.classList.remove('appress');},200);return apWait(110);}).then(function(){el.click();return apWait(180);});});} // pre: ms to rest on the target before clicking
+function apClick(el,pre){return apTo(el).then(function(ok){if(!ok)return;return apWait(pre||0).then(function(){apRipple();if(el.getBoundingClientRect().width<240)el.classList.add('appress');setTimeout(function(){el.classList.remove('appress');},200);return apWait(110);}).then(function(){el.click();return apWait(180);});});} // pre: ms to rest on the target before clicking
 function apType(input,text){input.focus();var p=Promise.resolve();text.split('').forEach(function(ch){p=p.then(function(){input.value+=ch;input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(ch===' '?190:95+Math.random()*110);});});return p;}
+// click just before the last word in the box and backspace what comes before it ("vegan bread" -> "bread"); falls back to erase + type
+function apDelLead(input,term){var v=input.value,i=v.toLowerCase().lastIndexOf(term.toLowerCase());
+  if(i<=0||i+term.length!==v.length||getComputedStyle(input).direction==='rtl')return apErase(input).then(function(){return apWait(200);}).then(function(){return apType(input,term);});
+  var cs=getComputedStyle(input),cv=document.createElement('canvas').getContext('2d');cv.font=cs.font;var r=input.getBoundingClientRect(),x=r.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth)+cv.measureText(v.slice(0,i)).width-input.scrollLeft;
+  return apMoveTo(x,r.top+r.height*0.55,700).then(function(){apRipple();input.focus();input.setSelectionRange(i,i);return apWait(220);}).then(function(){var p=Promise.resolve();
+    for(var k=0;k<i;k++)p=p.then(function(){var w=input.value,c=input.selectionStart;input.value=w.slice(0,c-1)+w.slice(c);input.setSelectionRange(c-1,c-1);input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(70+Math.random()*40);});
+    return p;}).then(function(){return apWait(200);});}
 function apErase(input){input.focus();var p=Promise.resolve();input.value.split('').forEach(function(){p=p.then(function(){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(55+Math.random()*35);});});return p;}
 function apSubmit(){var b=document.querySelector('#searchForm button');if(b&&b.offsetParent)return apClick(b).then(function(){return apWait(320);}); // click the Search button
   var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(500);}
@@ -1100,14 +1109,14 @@ function apCircles(turns,rad,ms){return new Promise(function(res){var cx=AP.x-ra
 // annoyed scribble around a rect: replays a real recorded mouse path (frantic, uneven loops), centred on the rect and
 // scaled so its average radius is rad px; dur = seconds of the 3.2 s recording to use. Smoothed with Catmull-Rom.
 var AP_SCRIB=[0.000,-0.19,0.71,0.109,0.18,-0.79,0.176,0.62,-0.05,0.209,0.66,0.84,0.276,0.44,1.25,0.343,-0.03,1.13,0.376,-0.58,0.41,0.443,-0.65,-0.37,0.476,-0.34,-0.81,0.543,0.05,-0.81,0.609,0.49,-0.35,0.643,0.66,0.54,0.709,0.34,1.28,0.743,0.11,1.23,0.809,-0.44,0.72,0.876,-0.60,-0.11,0.909,-0.40,-0.87,0.976,-0.01,-1.17,1.009,0.77,-0.54,1.076,1.12,0.47,1.143,1.01,1.41,1.176,0.65,1.67,1.243,0.09,1.29,1.276,-0.80,0.19,1.343,-0.93,-0.47,1.409,-0.64,-0.67,1.443,0.08,-0.38,1.509,0.54,0.18,1.543,0.51,0.57,1.609,0.03,1.00,1.676,-0.40,0.67,1.709,-0.72,-0.11,1.776,-0.59,-1.23,1.809,-0.15,-1.62,1.876,0.47,-0.98,1.943,0.98,0.07,1.976,0.66,0.70,2.043,0.13,0.81,2.076,-0.67,0.20,2.143,-0.86,-0.75,2.209,-0.56,-1.54,2.243,0.03,-1.56,2.309,0.65,-0.36,2.343,0.63,0.24,2.409,0.16,0.73,2.476,-0.57,0.59,2.509,-1.12,-0.14,2.576,-1.02,-1.05,2.609,-0.57,-1.55,2.676,0.25,-1.09,2.743,0.76,0.09,2.776,0.51,0.85,2.843,0.14,1.11,2.876,-0.44,0.62,2.943,-0.90,-0.70,3.009,-0.68,-1.26,3.043,-0.18,-1.12,3.109,0.47,-0.24,3.143,0.59,0.34,3.209,0.29,0.75];
-function apOrbit(r,rad,dur,rate){rate=rate||1.7;var cx=r.left+r.width/2,cy=r.top+r.height/2,P=[];for(var i=0;i<AP_SCRIB.length;i+=3)P.push(AP_SCRIB.slice(i,i+3));
+function apOrbit(r,rad,dur,rate,lead){rate=rate||1.7;lead=lead||0.2;var cx=r.left+r.width/2,cy=r.top+r.height/2,P=[];for(var i=0;i<AP_SCRIB.length;i+=3)P.push(AP_SCRIB.slice(i,i+3));
   dur=Math.min((dur||9)*rate,P[P.length-1][0]);
   var at=function(t){var i=1;while(i<P.length-1&&P[i][0]<t)i++;var p1=P[i-1],p2=P[i],p0=P[Math.max(0,i-2)],p3=P[Math.min(P.length-1,i+1)],u=Math.max(0,Math.min(1,(t-p1[0])/(p2[0]-p1[0]||1)));
     var cr=function(a,b,c,d){return 0.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);};
     return [cx+rad*cr(p0[1],p1[1],p2[1],p3[1]),cy+rad*cr(p0[2],p1[2],p2[2],p3[2])];};
   var st=at(0),ox=AP.x-st[0],oy=AP.y-st[1]; // offset from the cursor's spot, fades out in the first 0.2 s: a quick flick in, no slow approach
   return new Promise(function(res){var t0=null;
-    function step(t){if(t0===null)t0=t;var tt=Math.min(dur,(t-t0)/1000*AP.speed*rate),q=at(tt),f=Math.max(0,1-tt/(0.2*rate));f*=f;AP.x=q[0]+ox*f;AP.y=q[1]+oy*f;apPlace();if(tt<dur)requestAnimationFrame(step);else res();}
+    function step(t){if(t0===null)t0=t;var tt=Math.min(dur,(t-t0)/1000*AP.speed*rate),q=at(tt),f=Math.max(0,1-tt/(lead*rate));f*=f;AP.x=q[0]+ox*f;AP.y=q[1]+oy*f;apPlace();if(tt<dur)requestAnimationFrame(step);else res();}
     requestAnimationFrame(step);});}
 // glow a shopping-list item (top bar) before searching for it
 function apHiList(k){var x=document.querySelector('#taskbar .ti[data-k="'+k+'"]');if(!x)return apWait(200);x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);return apWait(1100);}
@@ -1117,7 +1126,7 @@ var DPIN=[493,629];
 var DPICK={cookies:5160,burgers:8381}; // demo: Back to Nature Classic Creme cookies (the last one), Beyond Meat Beast Burger
 // look at the second product slowly, as if choosing
 function apBrowse(skip){var seen={},cards=apVisible('[data-act="open"][data-id]').filter(function(e){var id=e.dataset.id;if(seen[id]||PRODUCTS[id].oid===skip)return false;seen[id]=1;var r=e.getBoundingClientRect();return r.top>90&&r.bottom<innerHeight-20;}).slice(1,2),p=Promise.resolve();
-  cards.forEach(function(c){p=p.then(function(){var r=c.getBoundingClientRect();return apMoveTo(r.left+r.width*0.5,r.top+r.height*0.5,1400);}).then(function(){return apWait(500);});});return p;}
+  cards.forEach(function(c){p=p.then(function(){var r=c.getBoundingClientRect();return apMoveTo(r.left+r.width*0.5,r.top+r.height*0.5,1400);}).then(function(){return apWait(700);});});return p;}
 function apAddOid(oid,fast){var b=apVisible('button[data-act="inc"][data-id]',function(e){return PRODUCTS[e.dataset.id].oid===oid;})[0];if(!b)return Promise.resolve();
   if(!fast)return apClick(b);var r=b.getBoundingClientRect();return apMoveTo(r.left+r.width/2,r.top+r.height*0.55,700,true).then(function(){apRipple();return apWait(110);}).then(function(){b.click();return apWait(180);});} // demo: these breads lead the 'bread' results
 var DICON={bread:'🍞',cookies:'🍪',burgers:'🍔',carrots:'🥕',potatoes:'🥔'}; // demo list icons
@@ -1131,7 +1140,7 @@ function apInspect(oid,wk,cut){cut=cut||0; /* cut: ms taken off the reading move
     if(f){[0.3,0.62,0.85].forEach(function(fr){p=p.then(function(){var c=apCharRect(f.tn,Math.floor(f.i*fr));return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,1000-cut/3);});});
       p=p.then(function(){var c=f.r.getBoundingClientRect();return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,900);})
         .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,56,1.0);})
-        .then(function(){return apWait(700);}).then(function(){AP.word=null;});}
+        .then(function(){return apWait(1100);}).then(function(){AP.word=null;});}
     return p.then(function(){return apClick(document.querySelector('#modal .x'));}).then(function(){var s=getSelection();if(s)s.removeAllRanges();return apWait(500);});});}
 function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
 function apSearch(q){var input=$('#q');return apClick(input).then(function(){return apType(input,q);}).then(function(){return apWait(250);})
@@ -1139,18 +1148,18 @@ function apSearch(q){var input=$('#q');return apClick(input).then(function(){ret
 function apAdd(test){return apClick(apVisible('button[data-act="inc"][data-id]',function(e){return test(PRODUCTS[e.dataset.id]);})[0]);}
 function apTerm(k){return (TERMS[k]&&(TERMS[k][lang]||TERMS[k].en))||k;}
 function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.documentElement.classList.add('autoplay');apCursor();
-  var list=curList(),first=list[0],input=$('#q'),p=apWait(SS.phase==='intro'?1200:700);
-  if(SS.phase==='intro')p=p.then(function(){var n=document.querySelector('.sbox.note.hold');if(n)n.classList.remove('hold');return apWait(850);}).then(function(){return apClick(document.querySelector('#study [data-to="task"]'),50);}).then(function(){return apWait(250);}); // the first list item glows (introFirst) while the cursor heads for the search bar
+  var list=curList(),first=list[0],input=$('#q'),p=apWait(SS.phase==='intro'?1400:700);
+  if(SS.phase==='intro')p=p.then(function(){var n=document.querySelector('.sbox.note.hold');if(n)n.classList.remove('hold');return apWait(950);}).then(function(){return apClick(document.querySelector('#study [data-to="task"]'),50);}).then(function(){return apWait(250);}); // the first list item glows (introFirst) while the cursor heads for the search bar
   else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
-    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),87,1.0);}).then(function(){return apWait(300);})                       // annoyed
-    .then(function(){return apErase(input);}).then(function(){return apWait(200);}).then(function(){return apType(input,apTerm(first));}).then(apSubmit)  // "bread"
-    .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(493,'milk',500);})                                               // Arnold: milk
-    .then(function(){return apInspect(629,'whey');})                                                           // Bunny Bread: whey
-    .then(function(){glowFilter();return apWait(1300);})
-    .then(function(){return apClick(apVisible('.vegan[data-act="vegan"]')[0]);}).then(function(){return apWait(400);})                                 // filter on + prompt
+    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),87,1.0,1.7,0.4);}).then(function(){return apWait(300);})                       // annoyed
+    .then(function(){return apDelLead(input,apTerm(first));}).then(apSubmit)  // "bread"
+    .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(493,'milk',240);})                                               // Arnold: milk
+    .then(function(){return apInspect(629,'whey',-260);})                                                           // Bunny Bread: whey
+    .then(function(){glowFilter();return apWait(1500);})
+    .then(function(){var f=apVisible('.vegan[data-act="vegan"]')[0];return apTo(f).then(function(){apRipple();f.classList.add('appress');setTimeout(function(){f.classList.remove('appress');},200);return apWait(110);}).then(function(){var h=document.documentElement;h.classList.add('vswap');setTimeout(function(){h.classList.remove('vswap');},1200);f.click();return apWait(180);});}).then(function(){return apWait(600);})                                 // filter on + prompt
     .then(function(){return apAdd(function(p){return p.v&&ITEMS[first].m(p);});}).then(function(){return apWait(700);});
-  list.slice(1).forEach(function(k,ki){p=p.then(function(){return apHiList(k);}).then(function(){return apErase(input);}).then(function(){return apType(input,apTerm(k));}).then(apSubmit).then(function(){input.blur();return apWait(350);})
+  list.slice(1).forEach(function(k,ki){p=p.then(function(){return apHiList(k);}).then(function(){return apErase(input);}).then(function(){return apType(input,apTerm(k));}).then(apSubmit).then(function(){input.blur();return apWait(k==='burgers'?550:350);})
     .then(function(){var pk=DPICK[k];if(!pk)return apAdd(function(p){return p.v&&ITEMS[k].m(p);});
       return (k==='cookies'?apBrowse(pk):Promise.resolve()).then(function(){return apAddOid(pk,k==='cookies');});}).then(function(){return apWait(ki===list.length-2?200:600);});});
   p.then(function(){return apClick(apVisible('.finbtn')[0]);}).then(function(){return apWait(1000);})
