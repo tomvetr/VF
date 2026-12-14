@@ -1113,10 +1113,10 @@ function apHiList(k){var x=document.querySelector('#taskbar .ti[data-k="'+k+'"]'
 function apRect(r){return {left:r.left,top:r.top,width:r.width,height:r.height};}
 function apDbl(){apRipple();return apWait(130).then(function(){apRipple();return apWait(150);});}
 var DPIN=[493,629];
-var DPICK={cookies:5182,burgers:8381}; // demo: Back to Nature Peanut Butter Creme cookies, Beyond Meat Beast Burger
-// look over a few products slowly, as if choosing
-function apBrowse(skip){var seen={},cards=apVisible('[data-act="open"][data-id]').filter(function(e){var id=e.dataset.id;if(seen[id]||PRODUCTS[id].oid===skip)return false;seen[id]=1;var r=e.getBoundingClientRect();return r.top>90&&r.bottom<innerHeight-20;}).slice(0,4),p=Promise.resolve();
-  cards.forEach(function(c){p=p.then(function(){var r=c.getBoundingClientRect();return apMoveTo(r.left+r.width*0.5,r.top+r.height*0.5,1250);}).then(function(){return apWait(450);});});return p;}
+var DPICK={cookies:5160,burgers:8381}; // demo: Back to Nature Classic Creme cookies (the last one), Beyond Meat Beast Burger
+// look at the second product slowly, as if choosing
+function apBrowse(skip){var seen={},cards=apVisible('[data-act="open"][data-id]').filter(function(e){var id=e.dataset.id;if(seen[id]||PRODUCTS[id].oid===skip)return false;seen[id]=1;var r=e.getBoundingClientRect();return r.top>90&&r.bottom<innerHeight-20;}).slice(1,2),p=Promise.resolve();
+  cards.forEach(function(c){p=p.then(function(){var r=c.getBoundingClientRect();return apMoveTo(r.left+r.width*0.5,r.top+r.height*0.5,1400);}).then(function(){return apWait(500);});});return p;}
 function apAddOid(oid,fast){var b=apVisible('button[data-act="inc"][data-id]',function(e){return PRODUCTS[e.dataset.id].oid===oid;})[0];if(!b)return Promise.resolve();
   if(!fast)return apClick(b);var r=b.getBoundingClientRect();return apMoveTo(r.left+r.width/2,r.top+r.height*0.55,420).then(function(){apRipple();return apWait(110);}).then(function(){b.click();return apWait(180);});} // demo: these breads lead the 'bread' results
 var DICON={bread:'🍞',cookies:'🍪',burgers:'🍔',carrots:'🥕',potatoes:'🥔'}; // demo list icons
@@ -1225,7 +1225,7 @@ if(true){
   var _op=openProduct;openProduct=function(id){if(STUDY&&TASK){TASK.pages++;if(LABELS&&PRODUCTS[id].v)TASK.feature++;}_op(id);};
   var _sv=setVegan;setVegan=function(on){if(STUDY&&TASK&&on&&curVer()==='filter')TASK.feature++;_sv(on);if(DEMO&&on)veganPrompt();};
   if(DEMO){var _opD=openProduct;openProduct=function(id){_opD(id);var dl=document.querySelector('#modal dl');if(dl&&!document.querySelector('#modal .dingh'))dl.insertAdjacentHTML('beforebegin','<div class="dingh">'+({en:'Ingredient list',zh:'配料表',he:'רשימת רכיבים'}[lang]||'Ingredient list')+'</div>');};}
-  var _sq=setQty;setQty=function(id,q){_sq(id,q);if(STUDY&&SS&&SS.phase==='task'){studyRender();if(TASK&&!TASK.allf&&covered(true).length>=curList().length){TASK.allf=1;setTimeout(function(){if(SS.phase!=='task')return;if(DEMO)party();else toast(st('allFound'));document.querySelectorAll('.finbtn').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2600);});},700);}}};
+  var _sq=setQty;setQty=function(id,q){_sq(id,q);if(STUDY&&SS&&SS.phase==='task'){studyRender();if(TASK&&!TASK.allf&&covered(true).length>=curList().length){TASK.allf=1;setTimeout(function(){if(SS.phase!=='task')return;if(!DEMO)toast(st('allFound'));document.querySelectorAll('.finbtn').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2600);});},700);}}};
   $('#searchForm').addEventListener('submit',function(){if(STUDY&&TASK)TASK.searches++;});
   window.addEventListener('hashchange',function(){if(STUDY&&TASK&&curVer()==='category'&&/^#\/c\/plant(\/|$)/.test(location.hash))TASK.feature++;});
 }
