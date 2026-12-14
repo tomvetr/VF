@@ -239,14 +239,14 @@ function studyRender(){
   if(!SS)return allocRender();
   var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});document.documentElement.classList.add('intask');document.documentElement.classList.toggle('inshop',SS.phase==='task');
   if(DEMO){var gotD=covered(false); // demo: the shopping list only, no store name, timer or mistakes
-    bar.innerHTML='<div class="wrap tb"><div class="tb2"><span class="tbl"><span class="tbls dls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=gotD.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+'</div></div>';
+    bar.innerHTML='<div class="wrap tb"><div class="tb2"><span class="tbl"><span class="tbls dls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=gotD.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':(DICON[k]?'<span class="dico">'+DICON[k]+'</span> ':''))+L(ITEMS[k])+'</button>';}).join('')+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   else{
     var got=covered(false);
     bar.innerHTML='<div class="wrap tb"><div class="tb1"><span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>'+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+STATS()+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   var langSel=langSelHtml();
-  if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
+  if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+(DICON[k]?' <span class="dico">'+DICON[k]+'</span>':'')+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
   else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
   else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
   else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
@@ -309,14 +309,22 @@ function apType(input,text){input.focus();var p=Promise.resolve();text.split('')
 function apErase(input){input.focus();var p=Promise.resolve();input.value.split('').forEach(function(){p=p.then(function(){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(55+Math.random()*35);});});return p;}
 function apSubmit(){var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(500);}
 function apCircles(turns,rad,ms){return new Promise(function(res){var cx=AP.x-rad,cy=AP.y,t0=null,dur=ms/AP.speed;function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),a=k*turns*2*Math.PI,r=rad*(0.75+0.25*Math.sin(k*9));AP.x=cx+r*Math.cos(a);AP.y=cy+r*Math.sin(a)*0.8;apPlace();if(k<1)requestAnimationFrame(step);else res();}requestAnimationFrame(step);});}
-// circle the cursor around an element or rect (ellipse just outside it), easing in and out like a hand would
-function apOrbit(r,turns,ms,px,py){var cx=r.left+r.width/2,cy=r.top+r.height/2,rx=r.width/2+px,ry=r.height/2+py,a0=Math.PI*0.8;
-  return apMoveTo(cx+rx*Math.cos(a0),cy+ry*Math.sin(a0)).then(function(){return new Promise(function(res){var t0=null,dur=ms/AP.speed;
-    function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2,a=a0+e*turns*2*Math.PI,w=1+0.05*Math.sin(k*15);
-      AP.x=cx+rx*w*Math.cos(a);AP.y=cy+ry*w*Math.sin(a);apPlace();if(k<1)requestAnimationFrame(step);else res();}
+// circle the cursor around a rect, like an annoyed hand: uneven speed, wobbling radius, drifting centre and a little tremor
+function apOrbit(r,turns,ms,px,py){var cx=r.left+r.width/2,cy=r.top+r.height/2,rx=r.width/2+px,ry=r.height/2+py,a0=Math.PI*0.8,ph=Math.random()*6.28;
+  var R=function(k){var w=1+0.16*Math.sin(2*Math.PI*2.3*k+ph)+0.09*Math.sin(2*Math.PI*5.9*k+ph*1.7)+0.05*Math.sin(2*Math.PI*11.3*k);
+    var a=a0+turns*2*Math.PI*(k+0.05*Math.sin(2*Math.PI*3.1*k+ph)+0.025*Math.sin(2*Math.PI*8.3*k));
+    return [cx+7*Math.sin(2*Math.PI*1.4*k+ph)+rx*w*Math.cos(a),cy+5*Math.sin(2*Math.PI*1.9*k)+ry*w*(1+0.12*Math.sin(2*Math.PI*1.1*k))*Math.sin(a)];};
+  var st=R(0);
+  return apMoveTo(st[0],st[1]).then(function(){return new Promise(function(res){var t0=null,dur=ms/AP.speed,jx=0,jy=0;
+    function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<0.15?k*k/0.3:k>0.9?1-(1-k)*(1-k)/0.2:k,q=R(Math.max(0,Math.min(1,e)));
+      jx=jx*0.6+(Math.random()-0.5)*2.4;jy=jy*0.6+(Math.random()-0.5)*2.4;
+      AP.x=q[0]+jx;AP.y=q[1]+jy;apPlace();if(k<1)requestAnimationFrame(step);else res();}
     requestAnimationFrame(step);});});}
+// glow a shopping-list item (top bar) before searching for it
+function apHiList(k){var x=document.querySelector('#taskbar .ti[data-k="'+k+'"]');if(!x)return apWait(200);x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);return apWait(1100);}
 function apRect(r){return {left:r.left,top:r.top,width:r.width,height:r.height};}
 function apDbl(){apRipple();return apWait(130).then(function(){apRipple();return apWait(150);});}
+var DICON={bread:'🍞',cookies:'🍪',burgers:'🍔',carrots:'🥕',potatoes:'🥔'}; // demo list icons
 var AP_W={whey:{en:'whey',zh:'乳清',he:'מי גבינה'},milk:{en:'milk',zh:'奶',he:'חלב'}};
 function apWordRange(dd,w){var tn=dd.firstChild;if(!tn||tn.nodeType!==3)return null;var i=tn.data.toLowerCase().indexOf(w.toLowerCase());if(i<0)return null;var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+w.length);return {r:r,tn:tn,i:i};}
 function apCharRect(tn,i){var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,Math.min(tn.data.length,i+1));return r.getBoundingClientRect();}
@@ -335,8 +343,9 @@ function apSearch(q){var input=$('#q');return apClick(input).then(function(){ret
 function apAdd(test){return apClick(apVisible('button[data-act="inc"][data-id]',function(e){return test(PRODUCTS[e.dataset.id]);})[0]);}
 function apTerm(k){return (TERMS[k]&&(TERMS[k][lang]||TERMS[k].en))||k;}
 function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.documentElement.classList.add('autoplay');apCursor();
-  var list=curList(),first=list[0],input=$('#q'),p=apWait(700);
-  if(SS.phase==='intro')p=p.then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(400);});
+  var list=curList(),first=list[0],input=$('#q'),p=apWait(SS.phase==='intro'?2200:700);
+  if(SS.phase==='intro')p=p.then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1500);}); // the first list item glows (introFirst)
+  else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
     .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),2,2300,30,26);}).then(function(){return apWait(300);})                       // annoyed
     .then(function(){return apErase(input);}).then(function(){return apWait(200);}).then(function(){return apType(input,apTerm(first));}).then(apSubmit)  // "bread"
@@ -345,7 +354,7 @@ function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.docume
     .then(function(){glowFilter();return apWait(1300);})
     .then(function(){return apClick(apVisible('.vegan[data-act="vegan"]')[0]);}).then(function(){return apWait(2200);})                                // filter on + prompt
     .then(function(){return apAdd(function(p){return p.v&&ITEMS[first].m(p);});}).then(function(){return apWait(700);});
-  list.slice(1).forEach(function(k){p=p.then(function(){return apErase(input);}).then(function(){return apType(input,apTerm(k));}).then(apSubmit).then(function(){input.blur();return apWait(350);})
+  list.slice(1).forEach(function(k){p=p.then(function(){return apHiList(k);}).then(function(){return apErase(input);}).then(function(){return apType(input,apTerm(k));}).then(apSubmit).then(function(){input.blur();return apWait(350);})
     .then(function(){return apAdd(function(p){return p.v&&ITEMS[k].m(p);});}).then(function(){return apWait(600);});});
   p.then(function(){return apWait(3200);}).then(function(){return apClick(apVisible('.finbtn')[0]);}).then(function(){return apWait(1000);})
    .then(function(){var b=document.querySelector('#study .sbox');if(b){var r=b.getBoundingClientRect();return apMoveTo(r.right+80,r.bottom+40);}})

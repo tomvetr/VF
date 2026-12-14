@@ -168,6 +168,8 @@
   .sbox.note ul.dlist{list-style:none;margin:0;padding:0;}
   .sbox.note ul.dlist li{font-size:30px;line-height:40px;height:40px;font-weight:600;white-space:nowrap;}
   .sbox.note ul.dlist b{font-weight:inherit;color:inherit;}
+  .sbox.note ul.dlist .dico{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:26px;margin-inline-start:6px;display:inline-block;transform:rotate(-8deg);}
+  .tb .ti .dico{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-weight:400;}
   .sbox.note .tick{display:inline-block;width:19px;height:19px;border:2.5px solid #22386b;border-radius:3px;margin-inline-end:14px;vertical-align:-1px;transform:rotate(-4deg);opacity:.85;}
   .sbox.note .cta{margin-top:22px;}
   @media (max-width:480px){.sbox.note{max-width:calc(100% - 20px);} .sbox.note .paper{padding-inline-start:62px;padding-inline-end:20px;} .sbox.note .paper::before{inset-inline-start:44px;} .sbox.note ul.dlist li{font-size:28px;}}
