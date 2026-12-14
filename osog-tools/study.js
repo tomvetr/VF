@@ -345,7 +345,7 @@ var AP_W={whey:{en:'whey',zh:'乳清',he:'מי גבינה'},milk:{en:'milk',zh:'
 function apWordRange(dd,w){var tn=dd.firstChild;if(!tn||tn.nodeType!==3)return null;var i=tn.data.toLowerCase().indexOf(w.toLowerCase());if(i<0)return null;var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+w.length);return {r:r,tn:tn,i:i};}
 function apCharRect(tn,i){var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,Math.min(tn.data.length,i+1));return r.getBoundingClientRect();}
 function apInspect(oid,wk,cut){cut=cut||0; /* cut: ms taken off the reading moves */var pr=Object.values(PRODUCTS).find(function(x){return x.oid===oid;});if(!pr)return Promise.resolve();var id=pr.id,card=apVisible('[data-act="open"][data-id="'+id+'"]')[0]||document.querySelector('[data-act="open"][data-id="'+id+'"]');if(!card)return Promise.resolve();
-  return apClick(card).then(function(){return apWait(800);}).then(function(){
+  return apClick(card).then(function(){return apWait(1250);}).then(function(){
     var dd=document.querySelector('#modal dd');if(!dd)return;var f=apWordRange(dd,AP_W[wk][lang]||AP_W[wk].en);
     var d0=dd.getBoundingClientRect(),p=apMoveTo(d0.left+6,d0.top+12,1050);
     if(f){[0.3,0.62,0.85].forEach(function(fr){p=p.then(function(){var c=apCharRect(f.tn,Math.floor(f.i*fr));return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,1000-cut/3);});});
@@ -353,6 +353,13 @@ function apInspect(oid,wk,cut){cut=cut||0; /* cut: ms taken off the reading move
         .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,56,1.0);})
         .then(function(){return apWait(1100);}).then(function(){AP.word=null;});}
     return p.then(function(){return apClick(document.querySelector('#modal .x'));}).then(function(){var s=getSelection();if(s)s.removeAllRanges();return apWait(500);});});}
+function apGrow(id){ /* self-play video: the product window grows smoothly out of the clicked card, like a slow zoom, instead of popping up */
+  var m=$('#modal'),ov=$('#ov'),card=apVisible('[data-act="open"][data-id="'+id+'"]')[0];if(!m||!card)return;
+  var c=card.getBoundingClientRect();m.style.transition='none';m.style.opacity='1';m.style.transform='translate(-50%,-50%)';var r=m.getBoundingClientRect();
+  var sc=c.width/r.width,dx=(c.left+c.width/2)-(r.left+r.width/2),dy=(c.top+c.height/2)-(r.top+r.height/2);
+  m.style.transform='translate(-50%,-50%) translate('+dx+'px,'+dy+'px) scale('+sc+')';m.style.opacity='0';ov.style.transition='opacity 1.2s ease';void m.offsetWidth;
+  m.style.transition='transform 1.2s cubic-bezier(.45,0,.2,1),opacity .35s ease';m.style.transform='translate(-50%,-50%)';m.style.opacity='1';
+  setTimeout(function(){m.style.transition='';m.style.transform='';m.style.opacity='';ov.style.transition='';},1300);}
 function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
 function apSearch(q){var input=$('#q');return apClick(input).then(function(){return apType(input,q);}).then(function(){return apWait(250);})
   .then(function(){return apClick(document.querySelector('#searchForm button'));}).then(function(){return apWait(650);});}
@@ -445,7 +452,7 @@ document.addEventListener('click',function(e){
 if(true){
   var _op=openProduct;openProduct=function(id){if(STUDY&&TASK){TASK.pages++;if(LABELS&&PRODUCTS[id].v)TASK.feature++;}_op(id);};
   var _sv=setVegan;setVegan=function(on){if(STUDY&&TASK&&on&&curVer()==='filter')TASK.feature++;_sv(on);if(DEMO&&on)veganPrompt();};
-  if(DEMO){var _opD=openProduct;openProduct=function(id){_opD(id);var dl=document.querySelector('#modal dl');if(dl&&!document.querySelector('#modal .dingh'))dl.insertAdjacentHTML('beforebegin','<div class="dingh">'+({en:'Ingredient list',zh:'配料表',he:'רשימת רכיבים'}[lang]||'Ingredient list')+'</div>');};}
+  if(DEMO){var _opD=openProduct;openProduct=function(id){_opD(id);var dl=document.querySelector('#modal dl');if(dl&&!document.querySelector('#modal .dingh'))dl.insertAdjacentHTML('beforebegin','<div class="dingh">'+({en:'Ingredient list',zh:'配料表',he:'רשימת רכיבים'}[lang]||'Ingredient list')+'</div>');;if(AP.on)apGrow(id);};}
   var _sq=setQty;setQty=function(id,q){_sq(id,q);if(STUDY&&SS&&SS.phase==='task'){studyRender();if(TASK&&!TASK.allf&&covered(true).length>=curList().length){TASK.allf=1;setTimeout(function(){if(SS.phase!=='task')return;if(!DEMO)toast(st('allFound'));document.querySelectorAll('.finbtn').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2600);});},700);}}};
   $('#searchForm').addEventListener('submit',function(){if(STUDY&&TASK)TASK.searches++;});
   window.addEventListener('hashchange',function(){if(STUDY&&TASK&&curVer()==='category'&&/^#\/c\/plant(\/|$)/.test(location.hash))TASK.feature++;});
