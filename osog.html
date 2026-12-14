@@ -257,6 +257,13 @@
   .tb .ti .dico{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-weight:400;}
   .sbox.note .tick{display:inline-block;width:19px;height:19px;border:2.5px solid #22386b;border-radius:3px;margin-inline-end:14px;vertical-align:-1px;transform:rotate(-4deg);opacity:.85;}
   .sbox.note .cta{margin-top:22px;}
+  .sbox.note .paper{animation:ppop .6s cubic-bezier(.2,1.25,.4,1) both;}
+  .sbox.note ul.dlist li{animation:lpop .35s ease both;}
+  .sbox.note ul.dlist li:nth-child(1){animation-delay:.25s;} .sbox.note ul.dlist li:nth-child(2){animation-delay:.33s;} .sbox.note ul.dlist li:nth-child(3){animation-delay:.41s;} .sbox.note ul.dlist li:nth-child(4){animation-delay:.49s;}
+  @keyframes ppop{0%{opacity:0;transform:translateY(-140px) rotate(-14deg) scale(.55);}55%{opacity:1;}100%{opacity:1;transform:rotate(-1.4deg);}}
+  @keyframes lpop{from{opacity:0;transform:translateX(-14px);}to{opacity:1;transform:none;}}
+  .sbox.note.hold .paper,.sbox.note.hold ul.dlist li{animation:none;opacity:0;}
+  .sbox.note h2 .vg{color:#16a34a;}
   @media (max-width:480px){.sbox.note{max-width:calc(100% - 20px);} .sbox.note .paper{padding-inline-start:62px;padding-inline-end:20px;} .sbox.note .paper::before{inset-inline-start:44px;} .sbox.note ul.dlist li{font-size:28px;}}
 
   /* demo.html?auto=1: the simulated cursor */
@@ -827,7 +834,7 @@ en:{introT:"Online shopping study",
   "For questions about the study, contact Dr. Rakefet Cohen Ben-Arye at <a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>.",
   "## Consent",
   "By selecting “I agree to participate,” you confirm that you have read and understood the study information and agree to take part."],
- dlistT:'Grocery list',allVegan:'The entire supermarket is now vegan! 🌱',dgo:'Start shopping',notVd:'This item is not vegan.',allFoundD:'Everything on your list is in your cart!',dDoneT:'Woohoo! You did it!',dDoneP:'Everything in your cart is 100% vegan 💚',dDoneS:'Vegan shopping has never been this easy!',dAgain:'Shop again',
+ dlistT:'<span class="vg">Vegan</span> grocery list',allVegan:'The entire supermarket is now vegan! 🌱',dgo:'Start shopping',notVd:'This item is not vegan.',allFoundD:'Everything on your list is in your cart!',dDoneT:'Woohoo! You did it!',dDoneP:'Everything in your cart is 100% vegan 💚',dDoneS:'Vegan shopping has never been this easy!',dAgain:'Shop again',
  info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn’t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn’t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
  control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:function(n,m){return 'This product is not vegan. You can click on the items to check the ingredient list. Mistakes: '+m;},needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
@@ -853,7 +860,7 @@ zh:{introT:"网上购物研究",
   "如对本研究有任何疑问，请联系 Rakefet Cohen Ben-Arye 博士：<a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>。",
   "## 知情同意",
   "选择“我同意参加”，即表示你确认已阅读并理解本研究的说明，并同意参加。"],
- dlistT:'购物清单',allVegan:'整个超市现在都是纯素的！🌱',dgo:'开始购物',notVd:'这件商品不是纯素的。',allFoundD:'清单上的商品都已加入购物车！',dDoneT:'太棒了！你做到了！',dDoneP:'购物车里的商品100%纯素 💚',dDoneS:'纯素购物从来没有这么简单！',dAgain:'再逛一次',
+ dlistT:'<span class="vg">纯素</span>购物清单',allVegan:'整个超市现在都是纯素的！🌱',dgo:'开始购物',notVd:'这件商品不是纯素的。',allFoundD:'清单上的商品都已加入购物车！',dDoneT:'太棒了！你做到了！',dDoneP:'购物车里的商品100%纯素 💚',dDoneS:'纯素购物从来没有这么简单！',dAgain:'再逛一次',
  info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
  control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:function(n,m){return '这件商品不是纯素的。你可以点击商品查看配料表。错误：'+m;},needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
@@ -879,7 +886,7 @@ he:{introT:"מחקר קנייה אונליין",
   "לשאלות על המחקר אפשר לפנות לד\"ר רקפת כהן בן-אריה: <a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>.",
   "## הסכמה",
   "בבחירה ב\"אני מסכים/ה להשתתף\" אתם מאשרים שקראתם והבנתם את המידע על המחקר ומסכימים להשתתף בו."],
- dlistT:'רשימת קניות',allVegan:'כל הסופרמרקט טבעוני עכשיו! 🌱',dgo:'להתחיל לקנות',notVd:'המוצר הזה אינו טבעוני.',allFoundD:'כל הפריטים מהרשימה בעגלה!',dDoneT:'יש! הצלחתם!',dDoneP:'כל מה שבעגלה טבעוני ב-100% 💚',dDoneS:'קנייה טבעונית מעולם לא הייתה קלה כל כך!',dAgain:'לקנות שוב',
+ dlistT:'רשימת קניות <span class="vg">טבעונית</span>',allVegan:'כל הסופרמרקט טבעוני עכשיו! 🌱',dgo:'להתחיל לקנות',notVd:'המוצר הזה אינו טבעוני.',allFoundD:'כל הפריטים מהרשימה בעגלה!',dDoneT:'יש! הצלחתם!',dDoneP:'כל מה שבעגלה טבעוני ב-100% 💚',dDoneS:'קנייה טבעונית מעולם לא הייתה קלה כל כך!',dAgain:'לקנות שוב',
  info:'מידע נוסף',infoS:' על התשלום, הפרישה מהמחקר ואופן הטיפול בנתונים (באנגלית).',prepT:'מכינים את המחקר…',prepP:'זה ייקח כמה שניות.',connT:'בעיית חיבור',connP:'לא הצלחנו להתחבר לשרת המחקר. בדקו את החיבור לאינטרנט ונסו שוב.',connP2:'אם זה עדיין לא עובד, אפשר להמשיך בכל זאת.',retry:'נסו שוב',goLocal:'להמשיך בכל זאת',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
  start:'התחלה',taskT:function(n){return 'חנות '+n+' מתוך 3';},
  control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:function(n,m){return 'המוצר הזה אינו טבעוני. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים. טעויות: '+m;},needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
@@ -1037,7 +1044,7 @@ function studyRender(){
   else if(DEMO&&SS.phase==='done'){h='<div class="dhero" aria-hidden="true"><span>🎉</span><span>🌱</span><span>🥳</span></div><h2>'+st('dDoneT')+'</h2><p class="dbig">'+st('dDoneP')+'</p><p class="dsub">'+st('dDoneS')+'</p>';
     if(!studyRender.partied){studyRender.partied=1;setTimeout(function(){party(true);},250);}} // demo finale: one more confetti burst
   else if(SS.phase==='done')h='<h2>'+st('doneT')+'</h2><p>'+st('doneP')+'</p><button class="cta" data-act="ssurvey">'+st('doneB')+'</button>';
-  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+(DEMO&&SS.phase==='intro'?' note':'')+(DEMO&&SS.phase==='done'?' ddone':'')+'">'+h+'</div>';
+  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+(DEMO&&SS.phase==='intro'?' note'+(AUTOQ&&!AP.on?' hold':''):'')+(DEMO&&SS.phase==='done'?' ddone':'')+'">'+h+'</div>';
   if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
 }
 function startTask(){
@@ -1092,15 +1099,15 @@ function apCircles(turns,rad,ms){return new Promise(function(res){var cx=AP.x-ra
 // annoyed scribble around a rect: replays a real recorded mouse path (frantic, uneven loops), centred on the rect and
 // scaled so its average radius is rad px; dur = seconds of the 3.2 s recording to use. Smoothed with Catmull-Rom.
 var AP_SCRIB=[0.000,-0.19,0.71,0.109,0.18,-0.79,0.176,0.62,-0.05,0.209,0.66,0.84,0.276,0.44,1.25,0.343,-0.03,1.13,0.376,-0.58,0.41,0.443,-0.65,-0.37,0.476,-0.34,-0.81,0.543,0.05,-0.81,0.609,0.49,-0.35,0.643,0.66,0.54,0.709,0.34,1.28,0.743,0.11,1.23,0.809,-0.44,0.72,0.876,-0.60,-0.11,0.909,-0.40,-0.87,0.976,-0.01,-1.17,1.009,0.77,-0.54,1.076,1.12,0.47,1.143,1.01,1.41,1.176,0.65,1.67,1.243,0.09,1.29,1.276,-0.80,0.19,1.343,-0.93,-0.47,1.409,-0.64,-0.67,1.443,0.08,-0.38,1.509,0.54,0.18,1.543,0.51,0.57,1.609,0.03,1.00,1.676,-0.40,0.67,1.709,-0.72,-0.11,1.776,-0.59,-1.23,1.809,-0.15,-1.62,1.876,0.47,-0.98,1.943,0.98,0.07,1.976,0.66,0.70,2.043,0.13,0.81,2.076,-0.67,0.20,2.143,-0.86,-0.75,2.209,-0.56,-1.54,2.243,0.03,-1.56,2.309,0.65,-0.36,2.343,0.63,0.24,2.409,0.16,0.73,2.476,-0.57,0.59,2.509,-1.12,-0.14,2.576,-1.02,-1.05,2.609,-0.57,-1.55,2.676,0.25,-1.09,2.743,0.76,0.09,2.776,0.51,0.85,2.843,0.14,1.11,2.876,-0.44,0.62,2.943,-0.90,-0.70,3.009,-0.68,-1.26,3.043,-0.18,-1.12,3.109,0.47,-0.24,3.143,0.59,0.34,3.209,0.29,0.75];
-function apOrbit(r,rad,dur){var cx=r.left+r.width/2,cy=r.top+r.height/2,P=[];for(var i=0;i<AP_SCRIB.length;i+=3)P.push(AP_SCRIB.slice(i,i+3));
-  dur=Math.min(dur||9,P[P.length-1][0]);
+function apOrbit(r,rad,dur,rate){rate=rate||1.7;var cx=r.left+r.width/2,cy=r.top+r.height/2,P=[];for(var i=0;i<AP_SCRIB.length;i+=3)P.push(AP_SCRIB.slice(i,i+3));
+  dur=Math.min((dur||9)*rate,P[P.length-1][0]);
   var at=function(t){var i=1;while(i<P.length-1&&P[i][0]<t)i++;var p1=P[i-1],p2=P[i],p0=P[Math.max(0,i-2)],p3=P[Math.min(P.length-1,i+1)],u=Math.max(0,Math.min(1,(t-p1[0])/(p2[0]-p1[0]||1)));
     var cr=function(a,b,c,d){return 0.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);};
     return [cx+rad*cr(p0[1],p1[1],p2[1],p3[1]),cy+rad*cr(p0[2],p1[2],p2[2],p3[2])];};
-  var st=at(0);
-  return apMoveTo(st[0],st[1]).then(function(){return new Promise(function(res){var t0=null;
-    function step(t){if(t0===null)t0=t;var tt=Math.min(dur,(t-t0)/1000*AP.speed),q=at(tt);AP.x=q[0];AP.y=q[1];apPlace();if(tt<dur)requestAnimationFrame(step);else res();}
-    requestAnimationFrame(step);});});}
+  var st=at(0),ox=AP.x-st[0],oy=AP.y-st[1]; // offset from the cursor's spot, fades out in the first 0.2 s: a quick flick in, no slow approach
+  return new Promise(function(res){var t0=null;
+    function step(t){if(t0===null)t0=t;var tt=Math.min(dur,(t-t0)/1000*AP.speed*rate),q=at(tt),f=Math.max(0,1-tt/(0.2*rate));f*=f;AP.x=q[0]+ox*f;AP.y=q[1]+oy*f;apPlace();if(tt<dur)requestAnimationFrame(step);else res();}
+    requestAnimationFrame(step);});}
 // glow a shopping-list item (top bar) before searching for it
 function apHiList(k){var x=document.querySelector('#taskbar .ti[data-k="'+k+'"]');if(!x)return apWait(200);x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);return apWait(1100);}
 function apRect(r){return {left:r.left,top:r.top,width:r.width,height:r.height};}
@@ -1115,7 +1122,7 @@ function apInspect(oid,wk){var pr=Object.values(PRODUCTS).find(function(x){retur
     var d0=dd.getBoundingClientRect(),p=apMoveTo(d0.left+6,d0.top+12,900);
     if(f){[0.3,0.62,0.85].forEach(function(fr){p=p.then(function(){var c=apCharRect(f.tn,Math.floor(f.i*fr));return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,1000);});});
       p=p.then(function(){var c=f.r.getBoundingClientRect();return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,900);})
-        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,40,2.5);})
+        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,40,1.0);})
         .then(function(){return apWait(700);}).then(function(){AP.word=null;});}
     return p.then(function(){return apClick(document.querySelector('#modal .x'));}).then(function(){var s=getSelection();if(s)s.removeAllRanges();return apWait(500);});});}
 function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
@@ -1124,11 +1131,11 @@ function apSearch(q){var input=$('#q');return apClick(input).then(function(){ret
 function apAdd(test){return apClick(apVisible('button[data-act="inc"][data-id]',function(e){return test(PRODUCTS[e.dataset.id]);})[0]);}
 function apTerm(k){return (TERMS[k]&&(TERMS[k][lang]||TERMS[k].en))||k;}
 function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.documentElement.classList.add('autoplay');apCursor();
-  var list=curList(),first=list[0],input=$('#q'),p=apWait(SS.phase==='intro'?2200:700);
-  if(SS.phase==='intro')p=p.then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1500);}); // the first list item glows (introFirst)
+  var list=curList(),first=list[0],input=$('#q'),p=apWait(SS.phase==='intro'?1200:700);
+  if(SS.phase==='intro')p=p.then(function(){var n=document.querySelector('.sbox.note.hold');if(n)n.classList.remove('hold');return apWait(750);}).then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1500);}); // the first list item glows (introFirst)
   else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
-    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),62,3.2);}).then(function(){return apWait(300);})                       // annoyed
+    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),62,1.0);}).then(function(){return apWait(300);})                       // annoyed
     .then(function(){return apErase(input);}).then(function(){return apWait(200);}).then(function(){return apType(input,apTerm(first));}).then(apSubmit)  // "bread"
     .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(629,'whey');})                                               // Bunny Bread: whey
     .then(function(){return apInspect(493,'milk');})                                                                                                  // Arnold: milk
