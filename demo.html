@@ -1090,16 +1090,17 @@ function apType(input,text){input.focus();var p=Promise.resolve();text.split('')
 function apErase(input){input.focus();var p=Promise.resolve();input.value.split('').forEach(function(){p=p.then(function(){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(55+Math.random()*35);});});return p;}
 function apSubmit(){var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(500);}
 function apCircles(turns,rad,ms){return new Promise(function(res){var cx=AP.x-rad,cy=AP.y,t0=null,dur=ms/AP.speed;function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),a=k*turns*2*Math.PI,r=rad*(0.75+0.25*Math.sin(k*9));AP.x=cx+r*Math.cos(a);AP.y=cy+r*Math.sin(a)*0.8;apPlace();if(k<1)requestAnimationFrame(step);else res();}requestAnimationFrame(step);});}
-// circle the cursor around a rect, like an annoyed hand: uneven speed, wobbling radius, drifting centre and a little tremor
-function apOrbit(r,turns,ms,px,py){var cx=r.left+r.width/2,cy=r.top+r.height/2,rx=r.width/2+px,ry=r.height/2+py,a0=Math.PI*0.8,ph=Math.random()*6.28;
-  var R=function(k){var w=1+0.16*Math.sin(2*Math.PI*2.3*k+ph)+0.09*Math.sin(2*Math.PI*5.9*k+ph*1.7)+0.05*Math.sin(2*Math.PI*11.3*k);
-    var a=a0+turns*2*Math.PI*(k+0.05*Math.sin(2*Math.PI*3.1*k+ph)+0.025*Math.sin(2*Math.PI*8.3*k));
-    return [cx+7*Math.sin(2*Math.PI*1.4*k+ph)+rx*w*Math.cos(a),cy+5*Math.sin(2*Math.PI*1.9*k)+ry*w*(1+0.12*Math.sin(2*Math.PI*1.1*k))*Math.sin(a)];};
-  var st=R(0);
-  return apMoveTo(st[0],st[1]).then(function(){return new Promise(function(res){var t0=null,dur=ms/AP.speed,jx=0,jy=0;
-    function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<0.15?k*k/0.3:k>0.9?1-(1-k)*(1-k)/0.2:k,q=R(Math.max(0,Math.min(1,e)));
-      jx=jx*0.6+(Math.random()-0.5)*2.4;jy=jy*0.6+(Math.random()-0.5)*2.4;
-      AP.x=q[0]+jx;AP.y=q[1]+jy;apPlace();if(k<1)requestAnimationFrame(step);else res();}
+// annoyed scribble around a rect: replays a real recorded mouse path (frantic, uneven loops), centred on the rect and
+// scaled so its average radius is rad px; dur = seconds of the 3.2 s recording to use. Smoothed with Catmull-Rom.
+var AP_SCRIB=[0.000,-0.19,0.71,0.109,0.18,-0.79,0.176,0.62,-0.05,0.209,0.66,0.84,0.276,0.44,1.25,0.343,-0.03,1.13,0.376,-0.58,0.41,0.443,-0.65,-0.37,0.476,-0.34,-0.81,0.543,0.05,-0.81,0.609,0.49,-0.35,0.643,0.66,0.54,0.709,0.34,1.28,0.743,0.11,1.23,0.809,-0.44,0.72,0.876,-0.60,-0.11,0.909,-0.40,-0.87,0.976,-0.01,-1.17,1.009,0.77,-0.54,1.076,1.12,0.47,1.143,1.01,1.41,1.176,0.65,1.67,1.243,0.09,1.29,1.276,-0.80,0.19,1.343,-0.93,-0.47,1.409,-0.64,-0.67,1.443,0.08,-0.38,1.509,0.54,0.18,1.543,0.51,0.57,1.609,0.03,1.00,1.676,-0.40,0.67,1.709,-0.72,-0.11,1.776,-0.59,-1.23,1.809,-0.15,-1.62,1.876,0.47,-0.98,1.943,0.98,0.07,1.976,0.66,0.70,2.043,0.13,0.81,2.076,-0.67,0.20,2.143,-0.86,-0.75,2.209,-0.56,-1.54,2.243,0.03,-1.56,2.309,0.65,-0.36,2.343,0.63,0.24,2.409,0.16,0.73,2.476,-0.57,0.59,2.509,-1.12,-0.14,2.576,-1.02,-1.05,2.609,-0.57,-1.55,2.676,0.25,-1.09,2.743,0.76,0.09,2.776,0.51,0.85,2.843,0.14,1.11,2.876,-0.44,0.62,2.943,-0.90,-0.70,3.009,-0.68,-1.26,3.043,-0.18,-1.12,3.109,0.47,-0.24,3.143,0.59,0.34,3.209,0.29,0.75];
+function apOrbit(r,rad,dur){var cx=r.left+r.width/2,cy=r.top+r.height/2,P=[];for(var i=0;i<AP_SCRIB.length;i+=3)P.push(AP_SCRIB.slice(i,i+3));
+  dur=Math.min(dur||9,P[P.length-1][0]);
+  var at=function(t){var i=1;while(i<P.length-1&&P[i][0]<t)i++;var p1=P[i-1],p2=P[i],p0=P[Math.max(0,i-2)],p3=P[Math.min(P.length-1,i+1)],u=Math.max(0,Math.min(1,(t-p1[0])/(p2[0]-p1[0]||1)));
+    var cr=function(a,b,c,d){return 0.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);};
+    return [cx+rad*cr(p0[1],p1[1],p2[1],p3[1]),cy+rad*cr(p0[2],p1[2],p2[2],p3[2])];};
+  var st=at(0);
+  return apMoveTo(st[0],st[1]).then(function(){return new Promise(function(res){var t0=null;
+    function step(t){if(t0===null)t0=t;var tt=Math.min(dur,(t-t0)/1000*AP.speed),q=at(tt);AP.x=q[0];AP.y=q[1];apPlace();if(tt<dur)requestAnimationFrame(step);else res();}
     requestAnimationFrame(step);});});}
 // glow a shopping-list item (top bar) before searching for it
 function apHiList(k){var x=document.querySelector('#taskbar .ti[data-k="'+k+'"]');if(!x)return apWait(200);x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);return apWait(1100);}
@@ -1115,7 +1116,7 @@ function apInspect(oid,wk){var pr=Object.values(PRODUCTS).find(function(x){retur
     var d0=dd.getBoundingClientRect(),p=apMoveTo(d0.left+6,d0.top+12,900);
     if(f){[0.3,0.62,0.85].forEach(function(fr){p=p.then(function(){var c=apCharRect(f.tn,Math.floor(f.i*fr));return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,1000);});});
       p=p.then(function(){var c=f.r.getBoundingClientRect();return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,900);})
-        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,2,1900,16,13);})
+        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,40,2.5);})
         .then(function(){return apWait(700);}).then(function(){AP.word=null;});}
     return p.then(function(){return apClick(document.querySelector('#modal .x'));}).then(function(){var s=getSelection();if(s)s.removeAllRanges();return apWait(500);});});}
 function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
@@ -1128,7 +1129,7 @@ function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.docume
   if(SS.phase==='intro')p=p.then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1500);}); // the first list item glows (introFirst)
   else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
-    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),2,2300,30,26);}).then(function(){return apWait(300);})                       // annoyed
+    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),62,3.2);}).then(function(){return apWait(300);})                       // annoyed
     .then(function(){return apErase(input);}).then(function(){return apWait(200);}).then(function(){return apType(input,apTerm(first));}).then(apSubmit)  // "bread"
     .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(629,'whey');})                                               // Bunny Bread: whey
     .then(function(){return apInspect(493,'milk');})                                                                                                  // Arnold: milk
