@@ -325,6 +325,7 @@ function apOrbit(r,rad,dur,rate){rate=rate||1.7;var cx=r.left+r.width/2,cy=r.top
 function apHiList(k){var x=document.querySelector('#taskbar .ti[data-k="'+k+'"]');if(!x)return apWait(200);x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2500);return apWait(1100);}
 function apRect(r){return {left:r.left,top:r.top,width:r.width,height:r.height};}
 function apDbl(){apRipple();return apWait(130).then(function(){apRipple();return apWait(150);});}
+var DPIN=[493,629]; // demo: these breads lead the 'bread' results
 var DICON={bread:'🍞',cookies:'🍪',burgers:'🍔',carrots:'🥕',potatoes:'🥔'}; // demo list icons
 var AP_W={whey:{en:'whey',zh:'乳清',he:'מי גבינה'},milk:{en:'milk',zh:'奶',he:'חלב'}};
 function apWordRange(dd,w){var tn=dd.firstChild;if(!tn||tn.nodeType!==3)return null;var i=tn.data.toLowerCase().indexOf(w.toLowerCase());if(i<0)return null;var r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+w.length);return {r:r,tn:tn,i:i};}
@@ -335,7 +336,7 @@ function apInspect(oid,wk){var pr=Object.values(PRODUCTS).find(function(x){retur
     var d0=dd.getBoundingClientRect(),p=apMoveTo(d0.left+6,d0.top+12,900);
     if(f){[0.3,0.62,0.85].forEach(function(fr){p=p.then(function(){var c=apCharRect(f.tn,Math.floor(f.i*fr));return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,1000);});});
       p=p.then(function(){var c=f.r.getBoundingClientRect();return apMoveTo(c.left+c.width/2,c.top+c.height*0.6,900);})
-        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,40,1.0);})
+        .then(function(){var c=apRect(f.r.getBoundingClientRect());AP.word={k:wk,r:c};return apOrbit(c,56,1.0);})
         .then(function(){return apWait(700);}).then(function(){AP.word=null;});}
     return p.then(function(){return apClick(document.querySelector('#modal .x'));}).then(function(){var s=getSelection();if(s)s.removeAllRanges();return apWait(500);});});}
 function apVisible(sel,test){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();return !!e.offsetParent&&r.width>0&&(!test||test(e));});}
@@ -348,10 +349,10 @@ function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.docume
   if(SS.phase==='intro')p=p.then(function(){var n=document.querySelector('.sbox.note.hold');if(n)n.classList.remove('hold');return apWait(750);}).then(function(){return apClick(document.querySelector('#study [data-to="task"]'));}).then(function(){return apWait(1500);}); // the first list item glows (introFirst)
   else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
-    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),62,1.0);}).then(function(){return apWait(300);})                       // annoyed
+    .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),87,1.0);}).then(function(){return apWait(300);})                       // annoyed
     .then(function(){return apErase(input);}).then(function(){return apWait(200);}).then(function(){return apType(input,apTerm(first));}).then(apSubmit)  // "bread"
-    .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(629,'whey');})                                               // Bunny Bread: whey
-    .then(function(){return apInspect(493,'milk');})                                                                                                  // Arnold: milk
+    .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(493,'milk');})                                               // Arnold: milk
+    .then(function(){return apWait(500);}).then(function(){return apInspect(629,'whey');})                                                           // Bunny Bread: whey
     .then(function(){glowFilter();return apWait(1300);})
     .then(function(){return apClick(apVisible('.vegan[data-act="vegan"]')[0]);}).then(function(){return apWait(2200);})                                // filter on + prompt
     .then(function(){return apAdd(function(p){return p.v&&ITEMS[first].m(p);});}).then(function(){return apWait(700);});
@@ -475,6 +476,7 @@ function viewSearch(q){LEAD=5;
   if(!all.length&&!strict&&/[\u4e00-\u9fff]/.test(k)){var cj=k.replace(/[^\u4e00-\u9fff]/g,''),bi=[];for(var i=0;i<cj.length-1;i++)bi.push(cj.substr(i,2));
     all=PRODUCTS.filter(function(p){var h=hay(p);return bi.some(function(w){return h.indexOf(w)>=0;});});
     if(!all.length)all=PRODUCTS.filter(function(p){var h=hay(p);return cj.split('').some(function(c){return h.indexOf(c)>=0;});});}
+  if(DEMO&&!byPop.pin){var bp0=byPop;byPop=function(a,b){var i=DPIN.indexOf(a.oid),j=DPIN.indexOf(b.oid);return (i>=0||j>=0)?(i<0?99:i)-(j<0?99:j):bp0(a,b);};byPop.pin=1;} // demo: Arnold, then Bunny Bread first
   return '<div class="crumb"><a href="#/">'+t('home')+'</a> › '+t('search')+'</div>'+listView(all,'<h1>'+esc(t('results')(q))+'</h1>','',null);
 }
 
