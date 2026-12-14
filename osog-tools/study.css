@@ -177,6 +177,7 @@
   .sbox.note.hold .paper{animation:none;opacity:0;}
   html.autoplay .study.show .sbox.note{transform:translate(-128px,-84px);} /* self-play video: the note sits where the camera already is for the list highlight */
   .sbox.note h2 .vg{color:#16a34a;}
+  #modal .dingh{font-size:30px;font-weight:800;color:#111;margin:4px 0 10px;letter-spacing:-.3px;}
   @media (max-width:480px){.sbox.note{max-width:calc(100% - 20px);} .sbox.note .paper{padding-inline-start:62px;padding-inline-end:20px;} .sbox.note .paper::before{inset-inline-start:44px;} .sbox.note ul.dlist li{font-size:28px;}}
 
   /* demo.html?auto=1: the simulated cursor */
