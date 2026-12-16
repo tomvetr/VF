@@ -28,6 +28,20 @@ During a task, adding any non-vegan product is refused with a "Not vegan" messag
 - Group A: plain store, vegan filter, vegan label (small tag on the product page).
 - Group B: plain store, vegan filter, extra green "Plant-based" department.
 
+Shopping lists and store: every list has one plant-based item with 4 vegan options, one plant-based item with 8, and two other items with 8 each, so the three lists offer the same amount of choice. Each item has 5 non-vegan products for every vegan one (8 vegan + 40 non-vegan, or 4 + 20). The exceptions are burgers and chocolate milk, with 19 non-vegan each: that is every non-vegan burger and chocolate milk in the product database.
+
+| List | Plant-based, 8 vegan | Plant-based, 4 vegan | Other items, 8 vegan each |
+|---|---|---|---|
+| 1 | milk (4 plain + 4 chocolate) | sausage | bread, chocolate |
+| 2 | burger | yogurt | cookies, cereal |
+| 3 | ice cream (dairy-free frozen desserts) | chocolate milk | crackers, granola bar |
+
+- An item counts any product of its kind (e.g. any milk, including chocolate milk, counts as milk). Vegan products that are not one of these options were taken out of those shelves (e.g. sorbet and ice pops, pancake mix, canned coconut milk), so each item has exactly the number of vegan options above.
+- Every vegan option is found by searching for the item (e.g. "ice cream" or "vegan ice cream") in English, Chinese and Hebrew. Searches also show some vegan products of other kinds (e.g. "chocolate" shows chocolate milk and chocolate granola bars). Adding one of those is refused as not on the list.
+- In the category store, dairy-free ice cream is in Plant-based > Dairy alternatives.
+- No product name contains the word "vegan", and a "(Vegan)" note at the start of an ingredient list is removed.
+- The store has 1,169 products (296 vegan). The product set is in `osog-tools/ossel.json`. `demo.html` keeps the earlier 1,000-product set (`osog-tools/ossel_demo.json`) so the demo video still matches; `osog-tools/build_osog.py` builds all three pages.
+
 ## Fields sent to the survey
 
 Every field arrives as a URL parameter. Create a Zoho variable with exactly this name for each one.

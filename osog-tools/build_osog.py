@@ -1,7 +1,10 @@
 import sys,os,json,re
 S=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,S)
 import osog
-sel=set(json.load(open(S+'/ossel.json')))
+# ossel.json: the study store (osog.html, study.html). ossel_demo.json: the product set the demo video was recorded with,
+# kept frozen so demo.html does not change when the study store does (built in a second pass, see the end of this file)
+ONLY=os.environ.get('OSONLY','')
+sel=set(json.load(open(S+'/'+('ossel_demo.json' if ONLY=='demo' else 'ossel.json'))))
 rows=[x for x in osog.rows if x['id'] in sel]
 import oscat,collections
 for x in rows: x['nd'],x['ns']=oscat.newcat(x)
@@ -17,10 +20,14 @@ for x in rows: cnt[x['nd']][x['cls']]+=1
 print({k:(v['v'],v['n']) for k,v in cnt.items()})
 def cl(t): return re.sub(r'\s+',' ',t.replace('NULL','')).strip()
 # split joined plant-milk names so natural searches work: 'Almondmilk' -> 'Almond milk'
-def nm(t): return re.sub(r'\b(Almond|Soy|Oat|Coconut|Hemp|Cashew|Rice|Hazelnut|Pea|Flax)(milk)\b', lambda m: m.group(1)+' '+m.group(2), cl(t), flags=re.I)
+def nm(t):
+    t=re.sub(r'\b(Almond|Soy|Oat|Coconut|Hemp|Cashew|Rice|Hazelnut|Pea|Flax)(milk)\b', lambda m: m.group(1)+' '+m.group(2), cl(t), flags=re.I)
+    return re.sub(r',\s*Vegan\b|\bVegan\s+','',t)  # no product is called 'vegan' (e.g. 'Field Roast Sausage, Breakfast, Vegan, Apple Maple')
+# a '(Vegan)' note in an ingredient list works like a label, so it is left out (ingredients such as 'Natural Vegan Pork Flavor' stay)
+def ing(t): return re.sub(r'\s*\(vegan\)','',re.sub(r'^\(vegan\):\s*','',cl(t),flags=re.I),flags=re.I)
 data=[]
 for x in sorted(rows,key=lambda x:(di[x['nd']],si[(x['nd'],x['ns'])],x['h'])):
-    data.append([int(x['id']),nm(x['name']),cl(x['size']),float(x['price']),1 if x['cls']=='v' else 0,di[x['nd']],si[(x['nd'],x['ns'])],cl(x['ingredients'])])
+    data.append([int(x['id']),nm(x['name']),cl(x['size']),float(x['price']),1 if x['cls']=='v' else 0,di[x['nd']],si[(x['nd'],x['ns'])],ing(x['ingredients'])])
 s=open('/home/user/VF/supermarket.html',encoding='utf8').read()
 a=s.index('var TARGET=1000;'); b=s.index('var NVEG=PRODUCTS')
 new='''var DEPTS=%s;
@@ -101,16 +108,19 @@ r("/* ---------- init ---------- */","var TRD="+json.dumps(TRD,ensure_ascii=Fals
 r("'<div class=\"meta\">'+esc(p.size)+'</div>'","'<div class=\"meta\">'+esc(sizeT(p.size))+'</div>'")
 r("  \n  try{var c=JSON.parse(localStorage.getItem('os_cart')","  initLang(qs);\n  if(!STUDY)try{var c=JSON.parse(localStorage.getItem('os_cart')")
 r("  if(qs.get('vegan')==='1')setVegan(true);else route();","  if(STUDY)studyInit(qs);else if(qs.get('vegan')==='1')setVegan(true);else route();")
-open('/home/user/VF/osog.html','w',encoding='utf8').write(s)
+if ONLY!='demo':  # the search box gives the real number of products
+    n='{:,}'.format(len(data))
+    for a,b in (('Search 1,000 products','Search %s products'%n),('搜索 1000 件商品','搜索 %d 件商品'%len(data)),('חיפוש בין 1,000 מוצרים','חיפוש בין %s מוצרים'%n)): r(a,b,s.count(a) or 1)
+    open('/home/user/VF/osog.html','w',encoding='utf8').write(s)
 r("var STUDY=false;","var STUDY=true;")
-open('/home/user/VF/study.html','w',encoding='utf8').write(s)
+if ONLY!='demo': open('/home/user/VF/study.html','w',encoding='utf8').write(s)
 r("var DEMO=false;","var DEMO=true;")  # demo.html: the vegan-filter store alone, for screen recordings
 # demo only: exactly 5 vegan cookies (all named 'cookies', so a search finds all 5; the cookie baking kit is left out) and vegan burgers (6, incl. Beyond Meat); appended so existing product ids are unchanged
 dmeat=[d['k'] for d in depts].index('meat'); dsn=[d['k'] for d in depts].index('snacks')
 smeat=[x['en'] for x in depts[dmeat]['subs']].index('Sausages, Burgers & Deli'); scook=[x['en'] for x in depts[dsn]['subs']].index('Cookies')
 osr={x['id']:x for x in osog.rows}
-DEMO_EXTRA=[[int(i),nm(osr[i]['name']),cl(osr[i]['size']),float(osr[i]['price']),1,dsn,scook,cl(osr[i]['ingredients'])] for i in ('5376','5160','5182','5318')]+[
- [int(i),nm(osr[i]['name']),cl(osr[i]['size']),float(osr[i]['price']),1,dmeat,smeat,cl(osr[i]['ingredients'])] for i in ('8381','8380')]  # Beyond Meat Beast Burger, Amy's California Veggie Burger
+DEMO_EXTRA=[[int(i),nm(osr[i]['name']),cl(osr[i]['size']),float(osr[i]['price']),1,dsn,scook,ing(osr[i]['ingredients'])] for i in ('5376','5160','5182','5318')]+[
+ [int(i),nm(osr[i]['name']),cl(osr[i]['size']),float(osr[i]['price']),1,dmeat,smeat,ing(osr[i]['ingredients'])] for i in ('8381','8380')]  # Beyond Meat Beast Burger, Amy's California Veggie Burger
 dj=json.dumps(data,ensure_ascii=False,separators=(',',':'))
 DEMO_DROP={5484,5373,195}  # Mi del Snaps, Annas Thins (no "cookie" in name), Scratch & Grain cookie kit
 r("var DATA="+dj+";","var DATA="+json.dumps([x for x in data if x[0] not in DEMO_DROP]+DEMO_EXTRA,ensure_ascii=False,separators=(',',':'))+";")
@@ -122,5 +132,7 @@ for L,m in DEMO_TR.items():
 for k,b in (('5376','Enjoy Life'),('5160','Back to Nature'),('5182','Back to Nature'),('5318','Archway'),('8381','Beyond Meat'),('8380','Amys')): TRD['br'][k]=b
 r("var TRD="+trd_old+";","var TRD="+json.dumps(TRD,ensure_ascii=False,separators=(',',':'))+";")
 r('</head>','<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Amatic+SC:wght@700&family=Ma+Shan+Zheng&display=swap">\n</head>')  # handwriting for the demo's paper list only
-open('/home/user/VF/demo.html','w',encoding='utf8').write(s)
+if ONLY=='demo' or not os.path.exists(S+'/ossel_demo.json'): open('/home/user/VF/demo.html','w',encoding='utf8').write(s)
+if ONLY=='':
+    import subprocess; subprocess.run([sys.executable,os.path.abspath(__file__)],env=dict(os.environ,OSONLY='demo'),check=True)
 print(len(s),len(data),sum(d[4] for d in data))
