@@ -109,7 +109,7 @@ he:{introT:"מחקר קנייה אונליין",
 function st(k){var v=ST[lang][k];return v===undefined?ST.en[k]:v;}
 function secIs(p,n){return p.s.en===n;}
 var ITEMS={
- milk:{en:'<b>Vegan</b> milk',zh:'<b>纯素</b>牛奶',he:'חלב <b>טבעוני</b>',m:function(p){return secIs(p,'Milk');}},
+ milk:{en:'<b>Vegan</b> milk',zh:'<b>纯素</b>牛奶',he:'חלב <b>טבעוני</b>',m:function(p){return secIs(p,'Milk')&&!/chocolate/i.test(p.b.en);}}, // chocolate milk is its own item
  chocmilk:{en:'<b>Vegan</b> chocolate milk',zh:'<b>纯素</b>巧克力牛奶',he:'שוקו <b>טבעוני</b>',m:function(p){return secIs(p,'Milk')&&/chocolate/i.test(p.b.en);}},
  sausages:{en:'<b>Vegan</b> sausage',zh:'<b>纯素</b>香肠',he:'נקניק <b>טבעוני</b>',m:function(p){return secIs(p,'Sausages, Burgers & Deli')&&/sausage|dog|frank|link|brat|chorizo|kielbasa|andouille|wiener/i.test(p.b.en);}},
  bread:{en:'<b>Vegan</b> bread',zh:'<b>纯素</b>面包',he:'לחם <b>טבעוני</b>',m:function(p){return secIs(p,'Bread');}},
@@ -125,7 +125,7 @@ var ITEMS={
  bacon:{en:'<b>Vegan</b> bacon',zh:'<b>纯素</b>培根',he:'בייקון <b>טבעוני</b>',m:function(p){return /bacon/i.test(p.b.en);}},
  crackers:{en:'<b>Vegan</b> crackers',zh:'<b>纯素</b>咸饼干',he:'קרקרים <b>טבעוניים</b>',m:function(p){return secIs(p,'Crackers');}},
  bars:{en:'<b>Vegan</b> granola bar',zh:'<b>纯素</b>燕麦棒',he:'חטיף גרנולה <b>טבעוני</b>',m:function(p){return secIs(p,'Bars');}}};
-var NSYN={en:{icecream:["frozen dessert"],sausages:["hot dog","frank"]},
+var NSYN={en:{icecream:["frozen dessert"],sausages:["hot dog","frank"],bars:["nut butter bar","snack bar"]},
  he:{milk:["משקה שקדים","משקה סויה","משקה שיבולת","משקה אורז","משקה קוקוס","משקה קשיו","משקה קנבוס"],icecream:["קינוח קפוא"],crackers:["קרקרי"],bread:["פיתה","פיתות"],cereal:["גרנולה","דייסה"],bars:["חטיפי גרנולה","חטיפי דגנים","חטיף דגנים","חטיפי חלבון","חטיף חלבון"]},
  zh:{milk:["豆奶","杏仁奶","燕麦奶","椰奶","米奶","腰果奶","大麻籽奶"],chocmilk:["巧克力豆奶","巧克力杏仁奶","巧克力椰奶","巧克力大麻籽奶","巧克力牛奶饮品"],icecream:["冷冻甜点","雪糕"],sausages:["热狗","肉肠"],bread:["皮塔饼"],cereal:["谷物","燕麦"],bars:["格兰诺拉棒","谷物棒"]}};
 var TERMS={"milk": {"en": "milk", "zh": "牛奶", "he": "חלב"}, "sausages": {"en": "sausage", "zh": "香肠", "he": "נקניק"}, "bread": {"en": "bread", "zh": "面包", "he": "לחם"}, "chocolate": {"en": "chocolate", "zh": "巧克力", "he": "שוקולד"}, "yogurt": {"en": "yogurt", "zh": "酸奶", "he": "יוגורט"}, "burgers": {"en": "burger", "zh": "汉堡", "he": "המבורגר"}, "cookies": {"en": "cookie", "zh": "曲奇", "he": "עוגיות"}, "cereal": {"en": "cereal", "zh": "麦片", "he": "דגני בוקר"}, "creamer": {"en": "creamer", "zh": "奶精", "he": "מלבין"}, "bacon": {"en": "bacon", "zh": "培根", "he": "בייקון"}, "crackers": {"en": "cracker", "zh": "饼干", "he": "קרקרים"}, "bars": {"en": "granola bar", "zh": "燕麦棒", "he": "חטיף גרנולה"}, "icecream": {"en": "ice cream", "zh": "冰淇淋", "he": "גלידה"}, "chocmilk": {"en": "chocolate milk", "zh": "巧克力牛奶", "he": "שוקו"}};
@@ -569,6 +569,9 @@ function viewSearch(q){LEAD=5;
   if(!all.length&&!strict&&/[\u4e00-\u9fff]/.test(k)){var cj=k.replace(/[^\u4e00-\u9fff]/g,''),bi=[];for(var i=0;i<cj.length-1;i++)bi.push(cj.substr(i,2));
     all=PRODUCTS.filter(function(p){var h=hay(p);return bi.some(function(w){return h.indexOf(w)>=0;});});
     if(!all.length)all=PRODUCTS.filter(function(p){var h=hay(p);return cj.split('').some(function(c){return h.indexOf(c)>=0;});});}
+  // a "chocolate" or "milk" search leaves out chocolate milk (its own list item); "chocolate milk", 巧克力牛奶 or שוקו still find it
+  if(!DEMO){var CW=/chocolate|cocoa|cacao|巧克力|可可|שוקו/,MW=/milk|奶|חלב|משקה/;
+    if((CW.test(k)||MW.test(k))&&!(CW.test(k)&&MW.test(k))&&!/שוקו(?!לד)/.test(k)){var nc=all.filter(function(p){return !ITEMS.chocmilk.m(p);});if(nc.length)all=nc;}}
   if(DEMO&&!byPop.pin){var bp0=byPop;byPop=function(a,b){var i=DPIN.indexOf(a.oid),j=DPIN.indexOf(b.oid);return (i>=0||j>=0)?(i<0?99:i)-(j<0?99:j):bp0(a,b);};byPop.pin=1;} // demo: Arnold, then Bunny Bread first
   return '<div class="crumb"><a href="#/">'+t('home')+'</a> › '+t('search')+'</div>'+listView(all,'<h1>'+esc(t('results')(q))+'</h1>','',null);
 }

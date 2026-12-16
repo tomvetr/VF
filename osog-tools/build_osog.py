@@ -24,7 +24,7 @@ def nm(t):
     t=re.sub(r'\b(Almond|Soy|Oat|Coconut|Hemp|Cashew|Rice|Hazelnut|Pea|Flax)(milk)\b', lambda m: m.group(1)+' '+m.group(2), cl(t), flags=re.I)
     return re.sub(r',\s*Vegan\b|\bVegan\s+','',t)  # no product is called 'vegan' (e.g. 'Field Roast Sausage, Breakfast, Vegan, Apple Maple')
 # a '(Vegan)' note in an ingredient list works like a label, so it is left out (ingredients such as 'Natural Vegan Pork Flavor' stay)
-def ing(t): return re.sub(r'\s*\(vegan\)','',re.sub(r'^\(vegan\):\s*','',cl(t),flags=re.I),flags=re.I)
+def ing(t): return re.sub(r'\s*\(vegan\)','',re.sub(r'^\(vegan\):\s*|^\(that we are proud of!\)\s*','',cl(t),flags=re.I),flags=re.I)
 data=[]
 for x in sorted(rows,key=lambda x:(di[x['nd']],si[(x['nd'],x['ns'])],x['h'])):
     data.append([int(x['id']),nm(x['name']),cl(x['size']),float(x['price']),1 if x['cls']=='v' else 0,di[x['nd']],si[(x['nd'],x['ns'])],ing(x['ingredients'])])
