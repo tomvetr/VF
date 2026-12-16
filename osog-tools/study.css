@@ -214,3 +214,13 @@
   @keyframes dpop{0%{transform:scale(.4);opacity:0;}100%{transform:scale(1);opacity:1;}}
   @keyframes dbounce{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-14px) rotate(-6deg);}}
   @media (max-width:600px){.sbox.ddone{padding:30px 20px 32px;}.sbox.ddone .dhero{font-size:60px;}.sbox.ddone .dhero span:nth-child(2){font-size:68px;}.sbox.ddone h2{font-size:38px;}.sbox.ddone p.dbig{font-size:23px;}.sbox.ddone p.dsub{font-size:18px;}}
+
+/* demo easter eggs */
+html.demo .drev{margin-left:14px;font-size:13px;color:#e8a317;vertical-align:7px;white-space:nowrap;letter-spacing:1px;}
+html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-spacing:0;}
+#dcow{position:fixed;right:22px;bottom:16px;z-index:9000;font-size:34px;line-height:1;pointer-events:none;opacity:0;transform:translateY(70px);}
+#dcow i{font-style:normal;font-size:22px;display:inline-block;transform-origin:70% 85%;}
+#dcow.show{animation:dcowIn 1.9s ease both;}
+#dcow.show i{animation:dcowWave .35s ease-in-out .35s 4 alternate;}
+@keyframes dcowIn{0%{opacity:0;transform:translateY(70px)}18%,82%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(70px)}}
+@keyframes dcowWave{from{transform:rotate(-20deg)}to{transform:rotate(25deg)}}

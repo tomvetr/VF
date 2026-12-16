@@ -226,7 +226,15 @@ function studyInit(qs){
   allocRun();
 }
 // demo.html: the vegan-filter store on its own, starting at the grocery list; every load starts afresh
+// demo only: small easter eggs for the video (269 g bread, $6.70 / $2.69, 42 results, 80,000 reviews, a waving cow)
+function demoEggs(){
+  PRODUCTS.forEach(function(p){if(!p)return;if(p.oid===493){p.size='269 g';p.price=6.70;}if(p.oid===14119)p.price=2.69;});
+  var it=T.en.items,hd=T.en.hidden,isB=function(){return /^#\/s\/bread$/.test(location.hash);};
+  T.en.items=function(n){return it(isB()&&n===35?42:n);};T.en.hidden=function(n){return hd(isB()&&n===29?36:n);};}
+function demoCow(){var c=document.getElementById('dcow');if(!c){c=document.createElement('div');c.id='dcow';c.setAttribute('aria-hidden','true');c.innerHTML='<span>🐮</span><i>👋</i>';document.body.appendChild(c);}
+  c.classList.remove('show');void c.offsetWidth;c.classList.add('show');}
 function demoInit(qs){
+  demoEggs();
   NSYN.zh.cookies=[]; // demo: the 5 vegan cookies are all named 曲奇, so 饼干 (crackers, baking mixes) is not needed
   document.documentElement.classList.add('instudy','demo');
   AUTOQ=qs.get('auto')==='1';AP.speed=Math.max(0.25,Math.min(4,parseFloat(qs.get('speed'))||1));
@@ -457,8 +465,8 @@ document.addEventListener('click',function(e){
 },true);
 if(true){
   var _op=openProduct;openProduct=function(id){if(STUDY&&TASK){TASK.pages++;if(LABELS&&PRODUCTS[id].v)TASK.feature++;}_op(id);};
-  var _sv=setVegan;setVegan=function(on){if(STUDY&&TASK&&on&&curVer()==='filter')TASK.feature++;_sv(on);if(DEMO&&on)veganPrompt();};
-  if(DEMO){var _opD=openProduct;openProduct=function(id){_opD(id);var dl=document.querySelector('#modal dl');if(dl&&!document.querySelector('#modal .dingh'))dl.insertAdjacentHTML('beforebegin','<div class="dingh">'+({en:'Ingredient list',zh:'配料表',he:'רשימת רכיבים'}[lang]||'Ingredient list')+'</div>');;if(AP.on)apGrow(id);};}
+  var _sv=setVegan;setVegan=function(on){if(STUDY&&TASK&&on&&curVer()==='filter')TASK.feature++;_sv(on);if(DEMO&&on){veganPrompt();demoCow();}};
+  if(DEMO){var _opD=openProduct;openProduct=function(id){_opD(id);var dl=document.querySelector('#modal dl');if(dl&&!document.querySelector('#modal .dingh'))dl.insertAdjacentHTML('beforebegin','<div class="dingh">'+({en:'Ingredient list',zh:'配料表',he:'רשימת רכיבים'}[lang]||'Ingredient list')+'</div>');;var pp=PRODUCTS[id],pr=document.querySelector('#modal .pinfo .price');if(pp&&pp.oid===493&&pr&&!document.querySelector('#modal .drev'))pr.insertAdjacentHTML('afterend','<span class="drev">★★★★☆<u>80,000 reviews</u></span>');if(AP.on)apGrow(id);};}
   var _sq=setQty;setQty=function(id,q){_sq(id,q);if(STUDY&&SS&&SS.phase==='task'){studyRender();if(TASK&&!TASK.allf&&covered(true).length>=curList().length){TASK.allf=1;setTimeout(function(){if(SS.phase!=='task')return;if(!DEMO)toast(st('allFound'));document.querySelectorAll('.finbtn').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2600);});},700);}}};
   $('#searchForm').addEventListener('submit',function(){if(STUDY&&TASK)TASK.searches++;});
   window.addEventListener('hashchange',function(){if(STUDY&&TASK&&curVer()==='category'&&/^#\/c\/plant(\/|$)/.test(location.hash))TASK.feature++;});
