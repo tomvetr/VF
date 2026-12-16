@@ -224,3 +224,30 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #dcow.show i{animation:dcowWave .35s ease-in-out .35s 4 alternate;}
 @keyframes dcowIn{0%{opacity:0;transform:translateY(70px)}18%,82%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(70px)}}
 @keyframes dcowWave{from{transform:rotate(-20deg)}to{transform:rotate(25deg)}}
+/* study: the shopping list in the task bar is a reminder only (not clickable) */
+.tb span.ti{cursor:default;}
+.tb span.ti:hover{border-color:#ecd9a3;background:#fff;}
+.tb span.ti.ok:hover{background:var(--green-l);border-color:#b7e1c6;}
+/* study: quick visual guide before the first store */
+#guide{position:fixed;inset:0;z-index:9000;}
+#guide .gblock{position:absolute;inset:0;}
+#gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 3px #fbbf24,0 0 0 9px rgba(251,191,36,.35),0 0 0 200vmax rgba(12,18,32,.62);transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;pointer-events:none;animation:gpulse 1.6s ease-in-out infinite;}
+#gspot.gnone{box-shadow:0 0 0 200vmax rgba(12,18,32,.62);animation:none;}
+@keyframes gpulse{0%,100%{box-shadow:0 0 0 3px #fbbf24,0 0 0 9px rgba(251,191,36,.35),0 0 0 200vmax rgba(12,18,32,.62);}50%{box-shadow:0 0 0 3px #fbbf24,0 0 0 15px rgba(251,191,36,.12),0 0 0 200vmax rgba(12,18,32,.62);}}
+#gtip{position:fixed;width:min(350px,calc(100vw - 20px));background:#fff;border-radius:16px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:left .35s ease,top .35s ease;color:var(--ink,#1b1f27);}
+#gtip.gcenter{width:min(420px,calc(100vw - 20px));padding:22px 24px 18px;}
+#gtip h3{margin:6px 0 6px;font-size:17px;}
+#gtip.gcenter h3{font-size:21px;}
+#gtip p{margin:0 0 14px;font-size:14.5px;line-height:1.5;}
+#gtip .gbtns{display:flex;justify-content:space-between;gap:10px;}
+#gtip .gbtns .cta{margin:0;width:auto;display:inline-block;padding:9px 18px;font-size:14px;min-width:96px;}
+#gtip .gdots{display:flex;gap:5px;}
+#gtip .gdots span{width:7px;height:7px;border-radius:50%;background:#dfe3ea;}
+#gtip .gdots span.done{background:#9cc9ad;}
+#gtip .gdots span.on{background:var(--green,#16a34a);width:18px;border-radius:4px;}
+#gtip .garr{position:absolute;width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg);display:none;}
+#gtip[data-side=top] .garr{display:block;top:-7px;}
+#gtip[data-side=bottom] .garr{display:block;bottom:-7px;}
+#gtip.gcenter .garr{display:none;}
+mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;box-shadow:0 0 0 2px #f59e0b;font-weight:700;}
+@media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}}

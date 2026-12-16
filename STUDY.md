@@ -21,9 +21,9 @@ Optional link settings:
 
 Live or test: a session is live only when it carries a real Prolific ID (24 hexadecimal characters) and none of `test`, `reset` or `group`. Everything else is a test session and never uses up live configurations.
 
-Flow: intro → three stores (plain, vegan filter, and either label or category), each with its own shopping list, in the store order and list order the allocation assigns → one question after each store → redirect to the Zoho survey.
+Flow: intro (short; the details are on the Additional information page) → a quick visual guide (first time only, about a minute, no timer: a dimmed store with a highlighted spotlight and an arrowed tip on the shopping list, timer and mistakes, search, departments, an example product (egg pasta, with "Eggs" highlighted in the ingredients), Add to cart, the "not vegan" message, and Cart/Checkout; Next/Back buttons or the arrow keys; nothing on the page can be clicked meanwhile) → three stores (plain, vegan filter, and either label or category), each with its own shopping list, in the store order and list order the allocation assigns → one question after each store → redirect to the Zoho survey.
 
-During a task, adding any non-vegan product is refused with a "Not vegan" message and counts as a mistake; adding a vegan product that is not on the list is refused with a message that points to the list (which flashes). A store ends when the participant presses Checkout. When all four items are found, a message tells them to press Checkout; if they press it earlier, they are asked to confirm.
+During a task, adding any non-vegan product is refused with a "Not vegan" message and counts as a mistake; adding a vegan product that is not on the list is refused with a message that points to the list (which flashes). A store ends when the participant presses Checkout. When all four items are found, a message tells them to press Checkout; if they press it earlier, they are asked to confirm, and the timer is paused while that question is open (the recorded time leaves it out). The shopping list in the task bar is a reminder only: its items cannot be clicked.
 
 - Group A: plain store, vegan filter, vegan label (small tag on the product page).
 - Group B: plain store, vegan filter, extra green "Plant-based" department.

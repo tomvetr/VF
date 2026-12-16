@@ -35,18 +35,23 @@ var ALLOC={url:'',key:'',timeout:8000,tries:3,fallback:true};
 var STORE_KEY='vf_study_v2',PEND_KEY='vf_study_v2_pending';
 var ST={
 en:{introT:"Online shopping study",
- intro:["In this study, you will shop in a simulated online supermarket three times. Each time, the store will work a little differently.",
-  "Imagine a vegan friend is coming to stay with you. Each time, you will receive a short shopping list. Add one vegan product for each of the four items to your cart. Vegan products contain no animal-derived ingredients, including meat, fish, dairy, eggs or honey. You can click any product to view its ingredients.",
-  "When you have added all four items, press Checkout. After each store, you will answer one quick question, followed by a short survey at the end. The whole study takes approximately 10–15 minutes.",
-  "You will not make real purchases or provide payment details.",
-  "## Participation and privacy",
-  "We will record your shopping activity—including time spent, clicks and product selections—along with your survey responses and Prolific ID. These data will be used to study how people use different online supermarket designs.",
-  "Your responses will be treated confidentially and linked using your Prolific ID rather than your name.",
-  "Participation is voluntary, and you may stop at any time.",
+ gTag:'Quick guide · the timer is not running',gNext:'Next',gBack:'Back',gGo:'Got it',
+ g:[['Quick guide 👋','Before the three stores, here is a one-minute tour of the shop. The timer is not running yet.'],
+  ['Your shopping list','For each item on the list, find one vegan product and add it to your cart.'],
+  ['Timer and {MIST}','The timer runs only while you shop in a store. “{MIST}” counts the non-vegan products you try to add.'],
+  ['Search','Type a product name here to search…'],
+  ['Departments','…or browse the store by department.'],
+  ['Products','Click a product’s picture or name to open it. Example: egg pasta.'],
+  ['Check the ingredients','Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey. This pasta contains <b>eggs</b>, so it is <b>not vegan</b>.'],
+  ['Add to cart','Press <b>+</b> or “{ADD}” to put a product in your cart.'],
+  ['Not vegan?','If you try to add a product that is not vegan, you will see this message, and it counts as a mistake. Products that are not on your list cannot be added either.'],
+  ['Cart and {FIN}','Your cart shows what you have added. When all the items are in your cart, press “{FIN}”.'],
+  ['You’re ready! 🎉','Each store works a little differently. Before each store, you will see what is different. The timer starts when you enter the store.']],
+ intro:["You will shop in a simulated online supermarket three times, and each store works a little differently. Each time, your task is to add one vegan product for each item on a short shopping list. A short guide will show you how the store works. The whole study takes about 10–15 minutes, and you will not buy anything.",
+  "We record your shopping activity (such as time, clicks and the products you choose), your survey answers and your Prolific ID, only for this research. Taking part is voluntary, and you can stop at any time.",
   "{INFO}",
-  "For questions about the study, contact Dr. Rakefet Cohen Ben-Arye at <a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>.",
-  "## Consent",
-  "By selecting “I agree to participate,” you confirm that you have read and understood the study information and agree to take part."],
+  "By selecting “I agree to participate,” you confirm that you have read the study information and agree to take part."],
+
  dlistT:'<span class="vg">Vegan</span> grocery list',allVegan:'The entire supermarket is now vegan! 🌱',dgo:'Start shopping',notVd:'This item is not vegan.',allFoundD:'Everything on your list is in your cart!',dDoneT:'Woohoo! You did it!',dDoneP:'Everything in your cart is 100% vegan 💚',dDoneS:'Vegan shopping has never been this easy!',dAgain:'Shop again',
  info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn’t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn’t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
@@ -61,18 +66,23 @@ en:{introT:"Online shopping study",
  next:'Continue',doneT:'Thank you!',doneP:'You have finished shopping. Now please answer a short survey.',doneB:'Continue to the survey',restart:'Restart',skip:'Skip store',restartQ:'Start the study again from the beginning?',
  bar:function(n){return 'Store '+n+' of 3 · Shopping list:';}},
 zh:{introT:"网上购物研究",
- intro:["在本研究中，你将在一家模拟网上超市购物三次。每一次，超市的功能都会略有不同。",
-  "想象一位纯素食的朋友要来你家住几天。每次你会收到一份简短的购物清单。请为清单上的四项各选一件纯素商品加入购物车。纯素商品不含任何动物来源的成分，包括肉、鱼、奶制品、蛋和蜂蜜。点击任意商品即可查看配料表。",
-  "四项商品都加入购物车后，请点击“结账”。每家店购物结束后你将回答一个简单问题，最后还有一份简短问卷。整个研究约需 10–15 分钟。",
-  "你不会进行真实购买，也无需提供任何付款信息。",
-  "## 参与和隐私",
-  "我们将记录你的购物行为（包括所用时间、点击和所选商品）以及你的问卷回答和 Prolific ID。这些数据将用于研究人们如何使用不同设计的网上超市。",
-  "你的回答将被保密处理，并通过你的 Prolific ID（而非姓名）进行关联。",
-  "参与完全自愿，你可以随时退出。",
+ gTag:'使用指南 · 尚未开始计时',gNext:'下一步',gBack:'上一步',gGo:'明白了',
+ g:[['使用指南 👋','进入三家商店之前，先用一分钟了解这家网店怎么用。现在还没有开始计时。'],
+  ['你的购物清单','请为清单上的每一项找到一件纯素商品，并加入购物车。'],
+  ['计时与{MIST}','只有在商店里购物时才会计时。“{MIST}”记录你尝试加入购物车的非纯素商品数量。'],
+  ['搜索','在这里输入商品名称进行搜索……'],
+  ['商品分类','……或按分类浏览商店。'],
+  ['商品','点击商品图片或名称即可打开商品页面。例如：鸡蛋面。'],
+  ['查看配料表','纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。这款面含有<b>鸡蛋</b>，所以<b>不是纯素</b>的。'],
+  ['加入购物车','点击 <b>+</b> 或“{ADD}”即可把商品放进购物车。'],
+  ['不是纯素？','如果你尝试加入非纯素商品，会看到这条提示，并计为一次错误。不在购物清单上的商品也无法加入。'],
+  ['购物车和{FIN}','购物车会显示你已加入的商品。清单上的商品都加入后，请点击“{FIN}”。'],
+  ['准备好了！🎉','每家商店的功能略有不同。进入每家商店之前，你会看到它的不同之处。进入商店后才开始计时。']],
+ intro:["你将在一家模拟网上超市购物三次，每家店的功能都略有不同。每次的任务是：为简短购物清单上的每一项各选一件纯素商品加入购物车。开始前有一个简短的使用指南。整个研究约需 10–15 分钟，你不会进行任何真实购买。",
+  "我们会记录你的购物行为（如所用时间、点击和所选商品）、问卷回答和 Prolific ID，仅用于本研究。参与完全自愿，你可以随时退出。",
   "{INFO}",
-  "如对本研究有任何疑问，请联系 Rakefet Cohen Ben-Arye 博士：<a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>。",
-  "## 知情同意",
-  "选择“我同意参加”，即表示你确认已阅读并理解本研究的说明，并同意参加。"],
+  "选择“我同意参加”，即表示你确认已阅读本研究的说明，并同意参加。"],
+
  dlistT:'<span class="vg">纯素</span>购物清单',allVegan:'整个超市现在都是纯素的！🌱',dgo:'开始购物',notVd:'这件商品不是纯素的。',allFoundD:'清单上的商品都已加入购物车！',dDoneT:'太棒了！你做到了！',dDoneP:'购物车里的商品100%纯素 💚',dDoneS:'纯素购物从来没有这么简单！',dAgain:'再逛一次',
  info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
@@ -87,18 +97,23 @@ zh:{introT:"网上购物研究",
  next:'继续',doneT:'谢谢！',doneP:'购物已完成。接下来请填写一份简短问卷。',doneB:'前往问卷',restart:'重新开始',skip:'跳过本店',restartQ:'要从头重新开始吗？',
  bar:function(n){return '第 '+n+'/3 家店 · 购物清单：';}},
 he:{introT:"מחקר קנייה אונליין",
- intro:["במחקר הזה תעשו קניות בסופרמרקט אונליין מדומה שלוש פעמים. בכל פעם החנות תעבוד קצת אחרת.",
-  "דמיינו שחבר טבעוני מגיע להתארח אצלכם. בכל פעם תקבלו רשימת קניות קצרה. הוסיפו לעגלה מוצר טבעוני אחד לכל אחד מארבעת הפריטים. מוצרים טבעוניים אינם מכילים רכיבים שמקורם בבעלי חיים, כולל בשר, דגים, מוצרי חלב, ביצים או דבש. אפשר ללחוץ על כל מוצר כדי לראות את רשימת הרכיבים שלו.",
-  "אחרי שהוספתם את כל ארבעת הפריטים, לחצו על \"לקופה\". אחרי כל חנות תענו על שאלה קצרה אחת, ובסוף על שאלון קצר. המחקר כולו נמשך כ-10–15 דקות.",
-  "לא תבצעו רכישה אמיתית ולא תתבקשו למסור פרטי תשלום.",
-  "## השתתפות ופרטיות",
-  "נתעד את פעילות הקנייה שלכם – כולל משך הזמן, הלחיצות והמוצרים שבחרתם – יחד עם התשובות שלכם לשאלון ומזהה ה-Prolific שלכם. הנתונים ישמשו לחקר האופן שבו אנשים משתמשים בעיצובים שונים של סופרמרקטים אונליין.",
-  "התשובות שלכם יישמרו בסודיות ויקושרו באמצעות מזהה ה-Prolific שלכם ולא באמצעות שמכם.",
-  "ההשתתפות היא מרצון, ואפשר להפסיק בכל שלב.",
+ gTag:'מדריך קצר · הטיימר עוד לא פועל',gNext:'הבא',gBack:'הקודם',gGo:'הבנתי',
+ g:[['מדריך קצר 👋','לפני שלוש החנויות, הנה סיור של דקה בחנות. הטיימר עוד לא פועל.'],
+  ['רשימת הקניות שלכם','לכל פריט ברשימה, מצאו מוצר טבעוני אחד והוסיפו אותו לעגלה.'],
+  ['טיימר ו{MIST}','הטיימר פועל רק בזמן שאתם קונים בחנות. "{MIST}" סופר מוצרים לא טבעוניים שניסיתם להוסיף לעגלה.'],
+  ['חיפוש','הקלידו כאן שם של מוצר כדי לחפש…'],
+  ['מחלקות','…או עיינו בחנות לפי מחלקות.'],
+  ['מוצרים','לחצו על התמונה או על השם של מוצר כדי לפתוח אותו. לדוגמה: פסטת ביצים.'],
+  ['בדקו את הרכיבים','מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש. הפסטה הזו מכילה <b>ביצים</b>, ולכן היא <b>לא טבעונית</b>.'],
+  ['הוספה לעגלה','לחצו על <b>+</b> או על "{ADD}" כדי להכניס מוצר לעגלה.'],
+  ['לא טבעוני?','אם תנסו להוסיף מוצר לא טבעוני, תופיע ההודעה הזו והיא תיספר כטעות. גם מוצרים שאינם ברשימת הקניות אי אפשר להוסיף.'],
+  ['עגלה ו{FIN}','בעגלה תראו מה הוספתם. כשכל הפריטים בעגלה, לחצו על "{FIN}".'],
+  ['אתם מוכנים! 🎉','כל חנות עובדת קצת אחרת. לפני כל חנות תראו מה שונה בה. הטיימר מתחיל כשנכנסים לחנות.']],
+ intro:["תעשו קניות בסופרמרקט אונליין מדומה שלוש פעמים, ובכל פעם החנות תעבוד קצת אחרת. בכל פעם המשימה היא להוסיף לעגלה מוצר טבעוני אחד לכל פריט ברשימת קניות קצרה. מדריך קצר יראה לכם איך החנות עובדת. המחקר כולו נמשך כ-10–15 דקות, ולא תבצעו רכישה אמיתית.",
+  "נתעד את פעילות הקנייה שלכם (כמו זמן, לחיצות והמוצרים שבחרתם), את התשובות לשאלון ואת מזהה ה-Prolific שלכם, לצורך המחקר הזה בלבד. ההשתתפות היא מרצון, ואפשר להפסיק בכל שלב.",
   "{INFO}",
-  "לשאלות על המחקר אפשר לפנות לד\"ר רקפת כהן בן-אריה: <a href=\"mailto:rakefetc.biu@gmail.com\">rakefetc.biu@gmail.com</a>.",
-  "## הסכמה",
-  "בבחירה ב\"אני מסכים/ה להשתתף\" אתם מאשרים שקראתם והבנתם את המידע על המחקר ומסכימים להשתתף בו."],
+  "בבחירה ב\"אני מסכים/ה להשתתף\" אתם מאשרים שקראתם את המידע על המחקר ומסכימים להשתתף בו."],
+
  dlistT:'רשימת קניות <span class="vg">טבעונית</span>',allVegan:'כל הסופרמרקט טבעוני עכשיו! 🌱',dgo:'להתחיל לקנות',notVd:'המוצר הזה אינו טבעוני.',allFoundD:'כל הפריטים מהרשימה בעגלה!',dDoneT:'יש! הצלחתם!',dDoneP:'כל מה שבעגלה טבעוני ב-100% 💚',dDoneS:'קנייה טבעונית מעולם לא הייתה קלה כל כך!',dAgain:'לקנות שוב',
  info:'מידע נוסף',infoS:' על התשלום, הפרישה מהמחקר ואופן הטיפול בנתונים (באנגלית).',prepT:'מכינים את המחקר…',prepP:'זה ייקח כמה שניות.',connT:'בעיית חיבור',connP:'לא הצלחנו להתחבר לשרת המחקר. בדקו את החיבור לאינטרנט ונסו שוב.',connP2:'אם זה עדיין לא עובד, אפשר להמשיך בכל זאת.',retry:'נסו שוב',goLocal:'להמשיך בכל זאת',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
  start:'התחלה',taskT:function(n){return 'חנות '+n+' מתוך 3';},
@@ -173,7 +188,7 @@ function newSS(id,c,info){
 }
 function beginStudy(PF){
   SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});ssave();
-  if(SS.phase==='task'||SS.phase==='q')SS.phase='brief';
+  if(SS.phase==='task'||SS.phase==='q'||SS.phase==='confirm')SS.phase='brief';
   applyVersion(curVer());
   studyRender();
 }
@@ -251,11 +266,13 @@ function studyRender(){
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   else{
     var got=covered(false);
-    bar.innerHTML='<div class="wrap tb"><div class="tb1"><span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>'+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</button>';}).join('')+STATS()+'</div></div>';
-    bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
+    bar.innerHTML='<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<span class="ti'+(ok?' ok':'')+'" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</span>';}).join('')+STATS()+'</div></div>';
+    bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}
+    if(SS.phase==='guide'){box.classList.remove('show');gShow();return;}}
+  if(G.on)gEnd(true);
   var langSel=langSelHtml();
   if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+(DICON[k]?' <span class="dico">'+DICON[k]+'</span>':'')+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
-  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
+  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="'+(SS.guided?'brief':'guide')+'">'+st('agree')+'</button></div>';
   else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
   else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
@@ -418,16 +435,65 @@ function errToast(m,kind){var e=$('#toast');e.innerHTML='<span class="tmsg"></sp
   e.classList.remove('err','warn');e.classList.add('show',kind||'err');clearTimeout(errT);clearTimeout(toastT);errT=setTimeout(hideErr,kind==='warn'?4500:3500);}
 function flashList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');setTimeout(function(){t.classList.remove('flash');},1600);}
 function onList(p){return curList().some(function(k){return ITEMS[k].m(p);});}
+/* ---------- quick visual guide before the first store: spotlight, arrow and an example product (the timer is not running) ---------- */
+var G={i:0,on:false,ex:null,mid:null,t:null};
+var GQ={en:'egg pasta',zh:'鸡蛋面',he:'פסטת ביצים'},GW={en:'Eggs',zh:'鸡蛋',he:'ביצים'},GEX=6779; // Bechtle Egg Pasta: "Durum Wheat Semolina, Eggs."
+var GSTEPS=[{},{sel:'.tb2'},{sel:'.tbst'},{sel:'#searchForm'},{sel:'#deptbar'},{sel:'card',ex:1},{sel:'#modal .pinfo dl dd',ex:1,modal:1},
+  {sel:'#modal .buy',ex:1,modal:1},{sel:'#toast',ex:1,modal:1,toast:1},{sel:'.cartbtn, .finbtn'},{}];
+function gTxt(x){return x.replace(/\{MIST\}/g,st('mist')).replace(/\{FIN\}/g,st('fin')).replace(/\{ADD\}/g,t('add'));}
+function gVis(sel){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();var cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&(e.offsetParent!==null||cs.position==='fixed');});}
+function gEls(s){if(!s.sel)return [];if(s.sel==='card'){var c=document.querySelector('#app [data-act="open"][data-id="'+G.ex.id+'"]');c=c&&c.closest('article');if(!c)c=gVis('#app article')[0];return c?[c]:[];}
+  var v=gVis(s.sel);return s.sel==='.tbst'||s.sel==='#modal .pinfo dl dd'?v.slice(0,1):v;}
+function gStart(){G.on=true;G.i=0;applyVersion('control');
+  for(var k in PRODUCTS){if(PRODUCTS[k]&&PRODUCTS[k].oid===GEX){G.ex=PRODUCTS[k];break;}}
+  var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gtip" role="dialog" aria-live="polite"></div>';document.body.appendChild(d);}
+  document.documentElement.classList.add('inguide');}
+function gShow(){if(!G.on)gStart();var s=GSTEPS[G.i],n=GSTEPS.length,tx=st('g')[G.i],last=G.i===n-1;
+  if(s.ex&&!G.ex)s={};
+  var tip=document.getElementById('gtip');
+  tip.innerHTML='<i class="garr"></i><div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===G.i?' class="on"':j<G.i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><div class="gbtns">'+(G.i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'<span></span>')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></div>';
+  tip.classList.toggle('gcenter',!s.sel);
+  // the scene: the example search page, the example product window and the "not vegan" message
+  var want=s.ex?'#/s/'+encodeURIComponent(GQ[lang]||GQ.en):'#/',moved=false;
+  if(location.hash!==want&&!(want==='#/'&&(location.hash===''||location.hash==='#'))){location.hash=want;moved=true;}if(!s.ex){var q0=document.getElementById('q');if(q0)q0.value='';}
+  if(s.modal){if(G.mid!==G.ex.id||!$('#modal').classList.contains('show')){openProduct(G.ex.id);G.mid=G.ex.id;moved=true;
+      var dd=document.querySelector('#modal .pinfo dl dd'),w=GW[lang]||GW.en;if(dd&&dd.innerHTML.indexOf(w)>=0)dd.innerHTML=dd.innerHTML.replace(w,'<mark class="gmark">'+w+'</mark>');}}
+  else if(G.mid){closeAll();G.mid=null;moved=true;}
+  if(s.toast){errToast(st('notV')(pname(G.ex),1));clearTimeout(errT);}else hideErr();
+  clearTimeout(G.t);G.t=setTimeout(function(){var el=gEls(s)[0];if(el&&!s.modal&&!s.toast){var r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'center'});}gPlace();},moved?320:30);setTimeout(gPlace,480);
+  gPlace();var b=tip.querySelector('[data-act="gnext"]');if(b)try{b.focus({preventScroll:true});}catch(e){}}
+function gPlace(){if(!G.on)return;var s=GSTEPS[G.i],els=gEls(s),spot=document.getElementById('gspot'),tip=document.getElementById('gtip');if(!spot||!tip)return;
+  var vw=innerWidth,vh=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
+  if(!els.length||!s.sel){spot.className='gnone';spot.style.left=vw/2+'px';spot.style.top=vh/2+'px';spot.style.width='0px';spot.style.height='0px';
+    tip.style.left=Math.max(10,(vw-tw)/2)+'px';tip.style.top=Math.max(10,(vh-th)/2)+'px';tip.dataset.side='';return;}
+  var L=1e9,T=1e9,R=-1e9,B=-1e9;els.forEach(function(e){var r=e.getBoundingClientRect();L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom);});
+  var pad=7;L=Math.max(4,L-pad);T=Math.max(4,T-pad);R=Math.min(vw-4,R+pad);B=Math.min(vh-4,B+pad);
+  spot.className='';spot.style.left=L+'px';spot.style.top=T+'px';spot.style.width=(R-L)+'px';spot.style.height=(B-T)+'px';
+  var gap=16,below=B+gap+th<=vh-8,above=T-gap-th>=8,side,top;
+  if(below&&(B<vh*0.6||!above)){side='top';top=B+gap;}else if(above){side='bottom';top=T-gap-th;}else{side='';top=Math.max(8,Math.min(vh-th-8,B-th-12));}
+  var cx=(L+R)/2,left=Math.max(10,Math.min(vw-tw-10,cx-tw/2));
+  tip.style.left=left+'px';tip.style.top=top+'px';tip.dataset.side=side;
+  var a=tip.querySelector('.garr');if(a)a.style.left=Math.max(18,Math.min(tw-18,cx-left))+'px';}
+function gGo(d){if(!G.on)return;var n=GSTEPS.length;if(G.i+d>=n)return gEnd();G.i=Math.max(0,G.i+d);gShow();}
+function gEnd(quiet){clearTimeout(G.t);G.on=false;G.mid=null;var g=document.getElementById('guide');if(g)g.remove();document.documentElement.classList.remove('inguide');
+  hideErr();closeAll();if(quiet)return;
+  var q=document.getElementById('q');if(q)q.value='';
+  SS.guided=1;SS.phase='brief';applyVersion(curVer());window.scrollTo(0,0);ssave();studyRender();}
+window.addEventListener('resize',function(){if(G.on)gPlace();});
+window.addEventListener('scroll',function(){if(G.on)gPlace();},{passive:true});
+document.addEventListener('keydown',function(e){if(!G.on)return;var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))t.blur();
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();gGo((e.key==='ArrowRight')!==(document.documentElement.dir==='rtl')?1:-1);}
+  else if(e.key==='Escape'||e.key==='Tab'&&!(t&&t.closest&&t.closest('#gtip'))){e.preventDefault();e.stopImmediatePropagation();}},true);
 function studyFinish(){
   if(SS.phase!=='task')return;
   var h=covered(true).length,n=curList().length;if(REQUIRE_ALL&&h<n){toast(st('needAll')(h,n));return;}
-  if(h<n){closeAll();SS.phase='confirm';studyRender();return;}
+  if(h<n){closeAll();if(TASK)TASK.pauseAt=Date.now();SS.phase='confirm';studyRender();return;}
   endTask();
 }
 function endTask(){
   var ids=Object.keys(cart),k=VK[curVer()],o=SS.res[k]||{};
   o.list=SS.lists[SS.step]+1;o.pos=SS.step+1;
-  if(TASK){o.time=Math.round((Date.now()-TASK.t0)/1000);o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
+  if(TASK){o.time=Math.round(((TASK.pauseAt||Date.now())-TASK.t0)/1000);o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
   o.items=ids.length;o.found=covered(true).length;o.nonvegan=TASK?TASK.mistakes:0;o.offlist=TASK?TASK.offlist:0;
   o.cart=ids.map(function(id){return DATA[id][0];}).join('-');
   hideErr();
@@ -444,13 +510,14 @@ document.addEventListener('click',function(e){
   if(!STUDY||!SS)return;
   if(TASK&&SS.phase==='task')TASK.clicks++;
   var el=e.target.closest('[data-act]');if(!el)return;var a=el.dataset.act;
+  if(a==='gnext'||a==='gback'){e.stopImmediatePropagation();gGo(a==='gnext'?1:-1);return;}
   if(a==='slist'){e.stopImmediatePropagation();closeAll();location.hash='#/s/'+encodeURIComponent(L(TERMS[el.dataset.k]));return;}
   if(a==='tclose'){e.stopImmediatePropagation();hideErr();return;}
   if(a==='inc'&&SS.phase==='task'&&!cart[el.dataset.id]){var pr=PRODUCTS[el.dataset.id];
     if(!pr.v){e.stopImmediatePropagation();e.preventDefault();if(TASK)TASK.mistakes++;updStats();errToast(DEMO?st('notVd'):st('notV')(pname(pr),TASK?TASK.mistakes:0));return;}
     if(!DEMO&&!onList(pr)){e.stopImmediatePropagation();e.preventDefault();if(TASK)TASK.offlist++;errToast(st('offL')(pname(pr)),'warn');flashList();return;}}
   if(a==='sgo'){var to=el.dataset.to;if(to==='exit'||to==='intro'){SS.phase=to;ssave();studyRender();return;}
-    if(to==='task'){if(SS.phase==='confirm'){SS.phase='task';studyRender();}else startTask();}
+    if(to==='task'){if(SS.phase==='confirm'){if(TASK&&TASK.pauseAt){TASK.t0+=Date.now()-TASK.pauseAt;delete TASK.pauseAt;}SS.phase='task';studyRender();}else startTask();}
     else if(to==='q')endTask();
     else{SS.phase=to;ssave();studyRender();}}
   else if(a==='sfinish')studyFinish();
@@ -520,7 +587,7 @@ function viewSearch(q){LEAD=5;
 /* ---------- timer and mistake counter in the task bar ---------- */
 function STATS(){return '<span class="tbst"><span class="tbt">⏱ <b class="tbTime">'+fmtT(statT())+'</b></span><span class="tbm">'+st('mist')+': <b class="tbMist">'+statM()+'</b></span></span>';}
 function curRes(){return (SS&&SS.res[VK[curVer()]])||{};}
-function statT(){if(TASK)return (Date.now()-TASK.t0)/1000;var o=curRes();return SS&&SS.phase==='brief'?0:(o.time||0);}
+function statT(){if(TASK)return ((TASK.pauseAt||Date.now())-TASK.t0)/1000;var o=curRes();return SS&&SS.phase==='brief'?0:(o.time||0);}
 function statM(){if(TASK)return TASK.mistakes;var o=curRes();return SS&&SS.phase==='brief'?0:(o.nonvegan||0);}
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function updStats(){var tt=fmtT(statT()),m=String(statM());document.querySelectorAll('.tbTime').forEach(function(a){a.textContent=tt;});document.querySelectorAll('.tbMist').forEach(function(b){if(b.textContent!==m){b.textContent=m;var w=b.parentNode;w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}});}
