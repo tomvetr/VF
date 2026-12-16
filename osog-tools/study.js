@@ -420,7 +420,7 @@ function flashList(){var t=document.querySelector('.tb2');if(!t)return;t.classLi
 function onList(p){return curList().some(function(k){return ITEMS[k].m(p);});}
 /* ---------- quick visual guide before the first store: spotlight, arrow and an example product (the timer is not running) ---------- */
 var G={i:0,on:false,ex:null,mid:null,t:null};
-var GQ={en:'egg pasta',zh:'鸡蛋面',he:'פסטת ביצים'},GW={en:'Eggs',zh:'鸡蛋',he:'ביצים'},GEX=6779; // Bechtle Egg Pasta: "Durum Wheat Semolina, Eggs."
+var GW={en:'Milk',zh:'牛奶',he:'חלב'},GEX=4257; // Nestle Malted Milk (first card of the Milk & Dairy row on the main page): "Wheat Flour And Malted Barley Extracts, Milk, ..."
 var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1},{sel:'#modal .pinfo dl dd',ex:1,modal:1}];
 function gTxt(x){return x.replace(/\{MIST\}/g,st('mist')).replace(/\{FIN\}/g,st('fin')).replace(/\{ADD\}/g,t('add'));}
 function gVis(sel){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();var cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&(e.offsetParent!==null||cs.position==='fixed');});}
@@ -435,9 +435,9 @@ function gShow(){if(!G.on)gStart();var s=GSTEPS[G.i],n=GSTEPS.length,tx=st('g')[
   var tip=document.getElementById('gtip');
   tip.innerHTML='<i class="garr"></i><div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===G.i?' class="on"':j<G.i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><div class="gbtns">'+(last?'<span></span>':'<button class="gskip" data-act="gskip">'+st('gSkip')+'</button>')+'<span class="gnav">'+(G.i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></span></div>';
   tip.classList.toggle('gcenter',!s.sel);
-  // the scene: the example search page, the example product window and the "not vegan" message
-  var want=s.ex?'#/s/'+encodeURIComponent(GQ[lang]||GQ.en):'#/',moved=false;
-  if(location.hash!==want&&!(want==='#/'&&(location.hash===''||location.hash==='#'))){location.hash=want;moved=true;}if(!s.ex){var q0=document.getElementById('q');if(q0)q0.value='';}
+  // the scene: the main page, with the example product's card and then its product window
+  var want='#/',moved=false;
+  if(location.hash!==want&&location.hash!==''&&location.hash!=='#'){location.hash=want;moved=true;}var q0=document.getElementById('q');if(q0)q0.value='';
   if(s.modal){if(G.mid!==G.ex.id||!$('#modal').classList.contains('show')){openProduct(G.ex.id);G.mid=G.ex.id;moved=true;
       var dd=document.querySelector('#modal .pinfo dl dd'),w=GW[lang]||GW.en;if(dd&&dd.innerHTML.indexOf(w)>=0)dd.innerHTML=dd.innerHTML.replace(w,'<mark class="gmark">'+w+'</mark>');}}
   else if(G.mid){closeAll();G.mid=null;moved=true;}
