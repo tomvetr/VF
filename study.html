@@ -888,6 +888,7 @@ en:{introT:"Online shopping study",
  confirm:function(h,n){return 'You haven\'t found all the items on your list yet ('+h+' of '+n+' found). Are you sure you want to check out?';},keep:'Keep shopping',fin:'Checkout',allFound:'You found all the items! Press Checkout to continue.',
  q1:'How easy was it to find the items on your list?',q1a:'Very difficult',q1b:'Very easy',
  q2:'How sure are you that everything in your cart is vegan?',q2a:'Not sure at all',q2b:'Completely sure',
+ q3:'How much choice did you feel you had when looking for vegan products in this store?',q3a:'Very little choice',q3b:'A great deal of choice',
  next:'Continue',doneT:'Thank you!',doneP:'You have finished shopping. Now please answer a short survey.',doneB:'Continue to the survey',restart:'Restart',skip:'Skip store',restartQ:'Start the study again from the beginning?',
  bar:function(n){return 'Store '+n+' of 3 · Shopping list:';}},
 zh:{introT:"网上购物研究",
@@ -911,6 +912,7 @@ zh:{introT:"网上购物研究",
  confirm:function(h,n){return '你还没有找到清单上的所有商品（已找到 '+n+' 项中的 '+h+' 项）。确定要结账吗？';},keep:'继续购物',fin:'结账',allFound:'你已找到所有商品！请点击"结账"继续。',
  q1:'找到清单上的商品有多容易？',q1a:'非常困难',q1b:'非常容易',
  q2:'你有多确定购物车里的所有商品都是纯素的？',q2a:'完全不确定',q2b:'完全确定',
+ q3:'在这家店寻找纯素商品时，你觉得自己有多少选择？',q3a:'选择很少',q3b:'选择非常多',
  next:'继续',doneT:'谢谢！',doneP:'购物已完成。接下来请填写一份简短问卷。',doneB:'前往问卷',restart:'重新开始',skip:'跳过本店',restartQ:'要从头重新开始吗？',
  bar:function(n){return '第 '+n+'/3 家店 · 购物清单：';}},
 he:{introT:"מחקר קנייה אונליין",
@@ -934,6 +936,7 @@ he:{introT:"מחקר קנייה אונליין",
  confirm:function(h,n){return 'עדיין לא מצאתם את כל הפריטים ברשימה (נמצאו '+h+' מתוך '+n+'). אתם בטוחים שאתם רוצים לעבור לקופה?';},keep:'המשך קנייה',fin:'לקופה',allFound:'מצאתם את כל הפריטים! לחצו על "לקופה" כדי להמשיך.',
  q1:'עד כמה היה קל למצוא את הפריטים ברשימה?',q1a:'קשה מאוד',q1b:'קל מאוד',
  q2:'עד כמה אתם בטוחים שכל המוצרים בעגלה טבעוניים?',q2a:'בכלל לא בטוח/ה',q2b:'בטוח/ה לגמרי',
+ q3:'כמה אפשרויות בחירה הרגשתם שיש לכם כשחיפשתם מוצרים טבעוניים בחנות הזו?',q3a:'מעט מאוד אפשרויות',q3b:'הרבה מאוד אפשרויות',
  next:'המשך',doneT:'תודה!',doneP:'סיימתם את הקניות. עכשיו נשמח שתענו על שאלון קצר.',doneB:'מעבר לשאלון',restart:'התחלה מחדש',skip:'דילוג על החנות',restartQ:'להתחיל את המחקר מחדש מההתחלה?',
  bar:function(n){return 'חנות '+n+'/3 · רשימת קניות:';}}};
 function st(k){var v=ST[lang][k];return v===undefined?ST.en[k]:v;}
@@ -1087,7 +1090,7 @@ function studyRender(){
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
   else if(SS.phase==='q'){var r=SS.res[VK[curVer()]]||{};
     var sc=function(key,qa,qb,q){return '<div class="q">'+st(q)+'</div><div class="scale">'+[1,2,3,4,5,6,7].map(function(n){return '<button data-act="sans" data-k="'+key+'" data-v="'+n+'" class="'+(r[key]===n?'on':'')+'">'+n+'</button>';}).join('')+'</div><div class="scl"><span>'+st(qa)+'</span><span>'+st(qb)+'</span></div>';};
-    h='<h2>'+st('finishedT')+'</h2>'+sc('ease','q1a','q1b','q1')+'<button class="cta" data-act="snext"'+(r.ease?'':' disabled')+'>'+st('next')+'</button>';}
+    h='<h2>'+st('finishedT')+'</h2>'+sc('ease','q1a','q1b','q1')+sc('choice','q3a','q3b','q3')+'<button class="cta" data-act="snext"'+(r.ease&&r.choice?'':' disabled')+'>'+st('next')+'</button>';}
   else if(DEMO&&SS.phase==='done'){h='<div class="dhero" aria-hidden="true"><span>🎉</span><span>🌱</span><span>🥳</span></div><h2>'+st('dDoneT')+'</h2><p class="dbig">'+st('dDoneP')+'</p><p class="dsub">'+st('dDoneS')+'</p>';
     if(!studyRender.partied){studyRender.partied=1;setTimeout(function(){party(true);},250);}} // demo finale: one more confetti burst
   else if(SS.phase==='done')h='<h2>'+st('doneT')+'</h2><p>'+st('doneP')+'</p><button class="cta" data-act="ssurvey">'+st('doneB')+'</button>';
@@ -1310,7 +1313,7 @@ function endTask(){
 function surveyUrl(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
-  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','ease','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
+  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','ease','choice','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
   var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
   return SURVEY_URL+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
@@ -1331,7 +1334,7 @@ document.addEventListener('click',function(e){
     else{SS.phase=to;ssave();studyRender();}}
   else if(a==='sfinish')studyFinish();
   else if(a==='sans'){var r=SS.res[VK[curVer()]];r[el.dataset.k]=+el.dataset.v;ssave();
-    el.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===el);});var nb=document.querySelector('[data-act=snext]');if(nb)nb.disabled=!r.ease;}
+    el.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===el);});var nb=document.querySelector('[data-act=snext]');if(nb)nb.disabled=!(r.ease&&r.choice);}
   else if(a==='snext'){if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
   else if(a==='sskip'){clearTimeout(AUTO);AUTO=null;TASK=null;hideErr();closeAll();var o=SS.res[VK[curVer()]]||{};o.skipped=1;SS.res[VK[curVer()]]=o;
     if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
