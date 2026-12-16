@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HEXIAN Market — Online Supermarket</title>
+<title>HEXIAN Market - Online Supermarket</title>
 <style>
   :root{
     --brand:#1456d8; --brand-d:#0e41a8; --brand-l:#e8f0ff;
@@ -312,7 +312,7 @@
 
 <script>
 /* =====================================================================
-   禾鲜汇 HEXIAN MARKET — a realistic demo supermarket with a vegan filter.
+   禾鲜汇 HEXIAN MARKET - a realistic demo supermarket with a vegan filter.
    Single self-contained file. 1,000 fictional products are generated from
    the compact catalogue below (brands, prices and products are made up).
    Catalogue line format:
@@ -948,8 +948,8 @@ var NVEG=PRODUCTS.filter(function(p){return p.v;}).length;
 
 /* ---------- i18n ---------- */
 var T={
-zh:{title:'禾鲜汇 — 网上超市',logo:'禾鲜汇',stripL:'🎉 新人首单立减 ¥20 · 满 ¥99 免配送费',stripR:'客服热线 400-000-0000 · 每日 7:00–23:00 配送',
- loc:'配送至 上海市 浦东新区',ph:'搜索 1000 件商品，如“豆腐”“方便面”',search:'搜索',vegan:'纯素筛选',lang:'EN',login:'登录 / 注册',cart:'购物车',
+zh:{title:'禾鲜汇 - 网上超市',logo:'禾鲜汇',stripL:'🎉 新人首单立减 ¥20 · 满 ¥99 免配送费',stripR:'客服热线 400-000-0000 · 每日 7:00–23:00 配送',
+ loc:'配送至 上海市 浦东新区',ph:'搜索 1000 件商品，如"豆腐""方便面"',search:'搜索',vegan:'纯素筛选',lang:'EN',login:'登录 / 注册',cart:'购物车',
  vnote:function(n){return '🌱 纯素筛选已开启 · 已为你隐藏 '+n+' 件含动物成分的商品';},vnoteOff:'关闭筛选',
  home:'首页',cats:'分类',me:'我的',all:'全部',
  heroH:'新鲜好物，最快 30 分钟送达',heroP:'每日清晨直采 · 1000 件商品任你选 · 满 ¥99 免运费',heroB:'逛逛蔬菜水果',
@@ -959,7 +959,7 @@ zh:{title:'禾鲜汇 — 网上超市',logo:'禾鲜汇',stripL:'🎉 新人首�
  deals:'限时特惠',dealsS:'每日 10 点上新',hot:'热卖',seeAll:'查看全部 ›',
  items:function(n){return '共 '+n+' 件商品';},hidden:function(n){return '已隐藏 '+n+' 件非纯素';},
  sort:'排序',sPop:'综合推荐',sAsc:'价格从低到高',sDesc:'价格从高到低',sSold:'销量优先',onlyDeal:'只看特惠',more:'加载更多',
- results:function(q){return '“'+q+'”的搜索结果';},none:'没有找到相关商品',noneV:'纯素筛选已开启，可能有商品被隐藏',
+ results:function(q){return '"'+q+'"的搜索结果';},none:'没有找到相关商品',noneV:'纯素筛选已开启，可能有商品被隐藏',
  sold:function(n){return '月售 '+(n>=1000?(n/1000).toFixed(1)+'k':n)+'+';},
  tagDeal:'特惠',tagNew:'新品',tagOrg:'有机',tagOwn:'自有品牌',vb:'纯素',
  add:'加入购物车',added:function(n){return '已加入购物车：'+n;},ing:'配料表',origin:'产地',store:'储存方式',life:'保质期',brand:'品牌',spec:'规格',rating:'评分',
@@ -970,15 +970,15 @@ zh:{title:'禾鲜汇 — 网上超市',logo:'禾鲜汇',stripL:'🎉 新人首�
  demo:'这是演示网站：商品、价格与品牌均为虚构，订单不会真实提交，也不会扣款。',submit:'提交订单',okT:'演示订单已生成',okP:'感谢体验！这只是一个演示，不会有真实配送。',back:'继续逛逛',
  demoToast:'演示网站：该功能未开放',
  f1:'购物指南',f1a:'新手入门',f1b:'会员权益',f1c:'优惠券说明',f2:'配送服务',f2a:'配送范围',f2b:'配送时间',f2c:'运费说明',f3:'售后服务',f3a:'退换货政策',f3b:'发票服务',f3c:'联系客服',f4:'关于我们',f4a:'品牌故事',f4b:'食品安全',f4c:'加入我们',
- disc:'演示网站 · 禾鲜汇为虚构品牌，所有商品、品牌、价格与配料表仅用于演示“纯素筛选”功能，不构成真实销售或营养建议。',
+ disc:'演示网站 · 禾鲜汇为虚构品牌，所有商品、品牌、价格与配料表仅用于演示"纯素筛选"功能，不构成真实销售或营养建议。',
  originV:['上海','山东','云南','广东','四川','浙江','江苏','福建'],storeV:{produce:'冷藏 0–8℃',meat:'冷藏 0–4℃',seafood:'冷藏或冷冻',dairy:'冷藏 2–6℃',bakery:'常温避光',tofu:'冷藏 0–8℃',pantry:'阴凉干燥处',instant:'常温或冷冻',snacks:'阴凉干燥处',drinks:'常温避光',home:'阴凉干燥处'},
  lifeV:{produce:'3–7 天',meat:'3–5 天',seafood:'2–4 天',dairy:'7–21 天',bakery:'3–7 天',tofu:'5–10 天',pantry:'12–24 个月',instant:'6–12 个月',snacks:'9–12 个月',drinks:'12 个月',home:'36 个月'}},
-en:{title:'HEXIAN Market — Online Supermarket',logo:'HEXIAN',stripL:'🎉 ¥20 off your first order · Free delivery over ¥99',stripR:'Hotline 400-000-0000 · Delivery 7:00–23:00 daily',
+en:{title:'HEXIAN Market - Online Supermarket',logo:'HEXIAN',stripL:'🎉 ¥20 off your first order · Free delivery over ¥99',stripR:'Hotline 400-000-0000 · Delivery 7:00–23:00 daily',
  loc:'Deliver to Pudong, Shanghai',ph:'Search 1,000 products, e.g. "tofu", "noodles"',search:'Search',vegan:'Vegan filter',lang:'中文',login:'Sign in',cart:'Cart',
  vnote:function(n){return '🌱 Vegan filter is on · '+n+' products with animal ingredients are hidden';},vnoteOff:'Turn off',
  home:'Home',cats:'Categories',me:'Account',all:'All',
  heroH:'Fresh groceries, delivered in 30 minutes',heroP:'Sourced every morning · 1,000 products · Free delivery over ¥99',heroB:'Shop fruit & veg',
- vheroH:'Vegan filter is on',vheroP:function(n){return 'Showing '+n+' vegan products — every ingredient list checked';},vheroB:'Shop tofu & plant-based',
+ vheroH:'Vegan filter is on',vheroP:function(n){return 'Showing '+n+' vegan products - every ingredient list checked';},vheroB:'Shop tofu & plant-based',
  p1:'New customers',p1s:'¥20 off your first order',p2:'Member Wednesday',p2s:'12% off storewide',
  t1:'30-minute delivery',t1s:'Within 3 km of a store',t2:'Quality promise',t2s:'Refund if not happy',t3:'Free delivery over ¥99',t3s:'Otherwise ¥6',t4:'Easy returns',t4s:'Live support',
  deals:'Deals of the day',dealsS:'New every day at 10:00',hot:'Popular',seeAll:'See all ›',
@@ -992,7 +992,7 @@ en:{title:'HEXIAN Market — Online Supermarket',logo:'HEXIAN',stripL:'🎉 ¥20
  cartT:'Your cart',cartEmpty:'Your cart is empty',cartEmptyS:'Have a look around and pick something nice',goShop:'Start shopping',subtotal:'Subtotal',ship:'Delivery',free:'Free',total:'Total',
  shipMore:function(v){return 'Add ¥'+v+' more for free delivery';},shipOk:'You have free delivery 🎉',checkout:'Checkout',nv:'Not vegan',remove:'Remove',
  coT:'Confirm order',addr:'Delivery address',addrV:'100 Century Avenue, Pudong, Shanghai · Mr. Zhang 138****0000',time:'Delivery time',timeV:'Today, as soon as possible (about 30 min)',pay:'Payment',wx:'WeChat Pay',ali:'Alipay',card:'Bank card',
- demo:'This is a demo site: products, prices and brands are fictional. No real order is placed and nothing is charged.',submit:'Place order',okT:'Demo order created',okP:'Thanks for trying it out! This is only a demo — nothing will be delivered.',back:'Keep shopping',
+ demo:'This is a demo site: products, prices and brands are fictional. No real order is placed and nothing is charged.',submit:'Place order',okT:'Demo order created',okP:'Thanks for trying it out! This is only a demo - nothing will be delivered.',back:'Keep shopping',
  demoToast:'Demo site: this feature is not available',
  f1:'Shopping guide',f1a:'Getting started',f1b:'Membership',f1c:'Coupons',f2:'Delivery',f2a:'Delivery area',f2b:'Delivery times',f2c:'Delivery fees',f3:'After-sales',f3a:'Returns',f3b:'Invoices',f3c:'Contact us',f4:'About',f4a:'Our story',f4b:'Food safety',f4c:'Careers',
  disc:'Demo site · HEXIAN Market is a fictional brand. All products, brands, prices and ingredient lists exist only to demonstrate the "vegan filter" concept and are not real offers or dietary advice.',

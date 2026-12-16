@@ -6,7 +6,7 @@ T.he={title:'HEXIAN – סופרמרקט אונליין',logo:'HEXIAN',ph:'חי�
  add:'הוספה לעגלה',added:function(n){return 'נוסף לעגלה: '+n;},ing:'רכיבים',spec:'גודל',vok:'🌱 טבעוני · הרכיבים נבדקו, ללא רכיבים מן החי',cartT:'העגלה שלך',cartEmpty:'העגלה ריקה',cartEmptyS:'אפשר להתחיל לקנות',goShop:'להתחיל לקנות',
  subtotal:'סכום ביניים',ship:'משלוח',free:'חינם',total:'סה"כ',checkout:'לתשלום',nv:'לא טבעוני',coT:'אישור הזמנה',addr:'כתובת למשלוח',addrV:'הכתובת השמורה שלך',time:'זמן משלוח',timeV:'היום, בהקדם האפשרי',
  pay:'תשלום',wx:'כרטיס אשראי',ali:'PayPal',card:'Apple Pay',demo:'זהו אתר הדגמה: לא תתבצע הזמנה אמיתית ולא יבוצע חיוב.',submit:'ביצוע הזמנה',okT:'הזמנת הדגמה נוצרה',okP:'תודה! זו רק הדגמה.',back:'המשך קנייה',demoToast:'אתר הדגמה: האפשרות אינה זמינה'};
-(function(){var z=T.zh;z.title='HEXIAN 网上超市';z.logo='HEXIAN';z.ph='搜索 1000 件商品，如“意面”“麦片”';z.hot='';z.addrV='您保存的地址';z.timeV='今天，尽快送达';z.wx='信用卡';z.ali='PayPal';z.card='Apple Pay';z.demo='这是演示网站：订单不会真实提交，也不会扣款。';})();
+(function(){var z=T.zh;z.title='HEXIAN 网上超市';z.logo='HEXIAN';z.ph='搜索 1000 件商品，如"意面""麦片"';z.hot='';z.addrV='您保存的地址';z.timeV='今天，尽快送达';z.wx='信用卡';z.ali='PayPal';z.card='Apple Pay';z.demo='这是演示网站：订单不会真实提交，也不会扣款。';})();
 function setLang(v){if(!T[v])v='en';lang=v;try{localStorage.setItem('vf_lang',v);}catch(e){}
   document.documentElement.dir=v==='he'?'rtl':'ltr';chrome();route();if(STUDY)studyRender();}
 function initLang(qs){var v=(qs.get('lang')||'').toLowerCase();if(!T[v]){try{v=localStorage.getItem('vf_lang')||'';}catch(e){v='';}}
@@ -43,15 +43,15 @@ en:{introT:"Online shopping study",
  intro:["You will shop in a simulated online supermarket three times, and each store works a little differently. Each time, your task is to add one vegan product for each item on a short shopping list. A short guide will show you how the store works. The whole study takes about 10–15 minutes, and you will not buy anything.",
   "We record your shopping activity (such as time, clicks and the products you choose), your survey answers and your Prolific ID, only for this research. Taking part is voluntary, and you can stop at any time.",
   "{INFO}",
-  "By selecting “I agree to participate,” you confirm that you have read the study information and agree to take part."],
+  "By selecting \"I agree to participate,\" you confirm that you have read the study information and agree to take part."],
 
  dlistT:'<span class="vg">Vegan</span> grocery list',allVegan:'The entire supermarket is now vegan! 🌱',dgo:'Start shopping',notVd:'This item is not vegan.',allFoundD:'Everything on your list is in your cart!',dDoneT:'Woohoo! You did it!',dDoneP:'Everything in your cart is 100% vegan 💚',dDoneS:'Vegan shopping has never been this easy!',dAgain:'Shop again',
  info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn’t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn’t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
  control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:function(n,m){return 'This product is not vegan. You can click on the items to check the ingredient list. Mistakes: '+m;},needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
  filter:'Turn on the filter to see only vegan products.',
- label:'Vegan products have a “Vegan” label under the ingredient list on the product page.',
- category:'The “Plant-based” category has vegan milk and meat alternatives.',
+ label:'Vegan products have a "Vegan" label under the ingredient list on the product page.',
+ category:'The "Plant-based" category has vegan milk and meat alternatives.',
  listP:'Buy one vegan product for each item:',go:'Go to the store',finish:'Checkout',finishedT:'Finished!',mist:'Mistakes',
  confirm:function(h,n){return 'You haven\'t found all the items on your list yet ('+h+' of '+n+' found). Are you sure you want to check out?';},keep:'Keep shopping',fin:'Checkout',allFound:'You found all the items! Press Checkout to continue.',
  q1:'How easy was it to find the items on your list?',q1a:'Very difficult',q1b:'Very easy',
@@ -67,17 +67,17 @@ zh:{introT:"网上购物研究",
  intro:["你将在一家模拟网上超市购物三次，每家店的功能都略有不同。每次的任务是：为简短购物清单上的每一项各选一件纯素商品加入购物车。开始前有一个简短的使用指南。整个研究约需 10–15 分钟，你不会进行任何真实购买。",
   "我们会记录你的购物行为（如所用时间、点击和所选商品）、问卷回答和 Prolific ID，仅用于本研究。参与完全自愿，你可以随时退出。",
   "{INFO}",
-  "选择“我同意参加”，即表示你确认已阅读本研究的说明，并同意参加。"],
+  "选择\"我同意参加\"，即表示你确认已阅读本研究的说明，并同意参加。"],
 
  dlistT:'<span class="vg">纯素</span>购物清单',allVegan:'整个超市现在都是纯素的！🌱',dgo:'开始购物',notVd:'这件商品不是纯素的。',allFoundD:'清单上的商品都已加入购物车！',dDoneT:'太棒了！你做到了！',dDoneP:'购物车里的商品100%纯素 💚',dDoneS:'纯素购物从来没有这么简单！',dAgain:'再逛一次',
  info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
  control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:function(n,m){return '这件商品不是纯素的。你可以点击商品查看配料表。错误：'+m;},needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
  filter:'打开筛选，只显示纯素商品。',
- label:'纯素商品的详情页上，配料表下方有“纯素”标签。',
- category:'“植物基”分类里有纯素的植物奶和植物肉。',
+ label:'纯素商品的详情页上，配料表下方有"纯素"标签。',
+ category:'"植物基"分类里有纯素的植物奶和植物肉。',
  listP:'请为每一项各买一件纯素商品：',go:'进入超市',finish:'结账',finishedT:'完成了！',mist:'错误',
- confirm:function(h,n){return '你还没有找到清单上的所有商品（已找到 '+n+' 项中的 '+h+' 项）。确定要结账吗？';},keep:'继续购物',fin:'结账',allFound:'你已找到所有商品！请点击“结账”继续。',
+ confirm:function(h,n){return '你还没有找到清单上的所有商品（已找到 '+n+' 项中的 '+h+' 项）。确定要结账吗？';},keep:'继续购物',fin:'结账',allFound:'你已找到所有商品！请点击"结账"继续。',
  q1:'找到清单上的商品有多容易？',q1a:'非常困难',q1b:'非常容易',
  q2:'你有多确定购物车里的所有商品都是纯素的？',q2a:'完全不确定',q2b:'完全确定',
  next:'继续',doneT:'谢谢！',doneP:'购物已完成。接下来请填写一份简短问卷。',doneB:'前往问卷',restart:'重新开始',skip:'跳过本店',restartQ:'要从头重新开始吗？',
@@ -245,7 +245,7 @@ function studyRender(){
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   else{
     var got=covered(false);
-    bar.innerHTML='<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> — '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<span class="ti'+(ok?' ok':'')+'" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</span>';}).join('')+STATS()+'</div></div>';
+    bar.innerHTML='<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<span class="ti'+(ok?' ok':'')+'" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</span>';}).join('')+STATS()+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}
     if(SS.phase==='guide'){box.classList.remove('show');gShow();return;}}
   if(G.on)gEnd(true);
