@@ -1097,7 +1097,7 @@ function apTo(el){if(!el)return Promise.resolve(false);var r=el.getBoundingClien
 function apNatClick(el,extra,pre){if(!el)return Promise.resolve(); // human-ish: a slightly curved move that lands a few px off, then a small correction
   var r=el.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height*0.55,dist=Math.hypot(tx-AP.x,ty-AP.y),d=Math.min(1000,Math.max(450,250+dist*0.9))+(extra||0);
   return apMoveTo(tx+11,ty+7,d-190).then(function(){return apMoveTo(tx+2,ty+1,190,true);}).then(function(){return apWait(pre||0);})
-    .then(function(){apRipple();if(el.getBoundingClientRect().width<240)el.classList.add('appress');setTimeout(function(){el.classList.remove('appress');},200);return apWait(110);}).then(function(){el.click();return apWait(180);});}
+    .then(function(){apRipple();el.classList.add('appress');setTimeout(function(){el.classList.remove('appress');},200);return apWait(110);}).then(function(){el.click();return apWait(180);});}
 function apRipple(){var c=document.createElement('div');c.className='apclick';c.style.left=AP.x+'px';c.style.top=AP.y+'px';document.body.appendChild(c);setTimeout(function(){c.remove();},650);
   AP.el.classList.add('press');setTimeout(function(){AP.el.classList.remove('press');},170);}
 function apClick(el,pre){return apTo(el).then(function(ok){if(!ok)return;return apWait(pre||0).then(function(){apRipple();if(el.getBoundingClientRect().width<240)el.classList.add('appress');setTimeout(function(){el.classList.remove('appress');},200);return apWait(110);}).then(function(){el.click();return apWait(180);});});} // pre: ms to rest on the target before clicking
@@ -1112,8 +1112,8 @@ function apDelLead(input,term){var v=input.value,i=v.toLowerCase().lastIndexOf(t
 function apErase(input){input.focus();var p=Promise.resolve();input.value.split('').forEach(function(){p=p.then(function(){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input',{bubbles:true}));return apWait(55+Math.random()*35);});});return p;}
 function apSubmit(){var b=document.querySelector('#searchForm button');if(b&&b.offsetParent)return apClick(b).then(function(){return apWait(320);}); // click the Search button
   var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(500);}
-function apEnter(){var b=document.querySelector('#searchForm button');if(b){b.classList.add('appress');setTimeout(function(){b.classList.remove('appress');},160);} // press Enter: the Search button dips, no mouse trip
-  var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(300);}
+function apEnter(w){var b=document.querySelector('#searchForm button');if(b){b.classList.add('appress');setTimeout(function(){b.classList.remove('appress');},160);} // press Enter: the Search button dips, no mouse trip
+  var f=$('#searchForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));return apWait(w==null?300:w);}
 function apCircles(turns,rad,ms){return new Promise(function(res){var cx=AP.x-rad,cy=AP.y,t0=null,dur=ms/AP.speed;function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),a=k*turns*2*Math.PI,r=rad*(0.75+0.25*Math.sin(k*9));AP.x=cx+r*Math.cos(a);AP.y=cy+r*Math.sin(a)*0.8;apPlace();if(k<1)requestAnimationFrame(step);else res();}requestAnimationFrame(step);});}
 // annoyed scribble around a rect: replays a real recorded mouse path (frantic, uneven loops), centred on the rect and
 // scaled so its average radius is rad px; dur = seconds of the 3.2 s recording to use. Smoothed with Catmull-Rom.
@@ -1169,8 +1169,8 @@ function apRun(){if(AP.on||!DEMO)return;AP.on=true;AP.done=false;document.docume
   else p=p.then(function(){return apHiList(first);});
   p=p.then(function(){return apClick(input);}).then(function(){return apType(input,AP_VQ[lang]||AP_VQ.en);}).then(function(){return apWait(350);}).then(apSubmit) // "vegan bread": nothing
     .then(function(){return apWait(700);}).then(function(){var e=document.querySelector('#view .empty b')||document.querySelector('.empty b');if(!e)return apCircles(2.5,24,1700);e.classList.add('aphl');return apOrbit(apRect(e.getBoundingClientRect()),87,1.0,1.7,0.4);}).then(function(){return apWait(300);})                       // annoyed
-    .then(function(){return apDelLead(input,apTerm(first));}).then(apSubmit)  // "bread"
-    .then(function(){return apWait(300);}).then(function(){input.blur();return apInspect(493,'milk',240);})                                               // Arnold: milk
+    .then(function(){return apDelLead(input,apTerm(first));}).then(function(){return apEnter(60);})  // "bread"
+    .then(function(){input.blur();return apInspect(493,'milk',240);})                                               // Arnold: milk
     .then(function(){return apInspect(629,'whey',-260);})                                                           // Bunny Bread: whey
     .then(function(){glowFilter();return apWait(1500);})
     .then(function(){var f=apVisible('.vegan[data-act="vegan"]')[0];return apTo(f).then(function(){apRipple();f.classList.add('appress');setTimeout(function(){f.classList.remove('appress');},200);return apWait(110);}).then(function(){var h=document.documentElement;h.classList.add('vswap');setTimeout(function(){h.classList.remove('vswap');},1300);f.click();return apWait(180);});}).then(function(){return apWait(867);})                                 // filter on + prompt
