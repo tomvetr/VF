@@ -239,7 +239,10 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #gtip h3{margin:6px 0 6px;font-size:17px;}
 #gtip.gcenter h3{font-size:21px;}
 #gtip p{margin:0 0 14px;font-size:14.5px;line-height:1.5;}
-#gtip .gbtns{display:flex;justify-content:space-between;gap:10px;}
+#gtip .gbtns{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+#gtip .gnav{display:flex;gap:8px;}
+#gtip .gskip{background:none;border:0;padding:6px 2px;font:inherit;font-size:13.5px;color:#6b7280;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+#gtip .gskip:hover{color:#1b1f27;}
 #gtip .gbtns .cta{margin:0;width:auto;display:inline-block;padding:9px 18px;font-size:14px;min-width:96px;}
 #gtip .gdots{display:flex;gap:5px;}
 #gtip .gdots span{width:7px;height:7px;border-radius:50%;background:#dfe3ea;}
@@ -251,3 +254,5 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #gtip.gcenter .garr{display:none;}
 mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;box-shadow:0 0 0 2px #f59e0b;font-weight:700;}
 @media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}}
+/* the Checkout button glows 3 times once every item on the list is in the cart */
+.tooli3{animation:toolglow 1.2s ease-in-out 3;position:relative;z-index:2;}
