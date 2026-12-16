@@ -36,6 +36,8 @@ Shopping lists and store: every list has one plant-based item with 4 vegan optio
 | 2 | burger | yogurt | cookies, cereal |
 | 3 | ice cream (dairy-free frozen desserts) | chocolate milk | crackers, granola bar |
 
+- Each list is shown in the same fixed order for everyone: the plant-based item with 8 options first, the one with 4 options second, then the other two (list 1: milk, sausage, bread, chocolate; list 2: burger, yogurt, cookies, cereal; list 3: ice cream, chocolate milk, crackers, granola bar). Which list goes with which store is balanced by the allocation.
+
 - An item counts any product of its kind (e.g. any yogurt counts as yogurt). Milk and chocolate milk are separate items: chocolate milk does not count as milk. Vegan products that are not one of these options were taken out of those shelves (e.g. sorbet and ice pops, pancake mix, canned coconut milk), so each item has exactly the number of vegan options above.
 - Searching for a list item shows exactly that item's products (all its vegan options and non-vegan products) and nothing else. This works with the item's name on the list or its search word, in English, Chinese or Hebrew, with or without "vegan", e.g. "milk", "vegan milk", 牛奶, חלב טבעוני. So "chocolate" shows no chocolate milk, cookies or ice cream, and "chocolate milk" (שוקו) shows only chocolate milk. The one exception is 饼干, which in Chinese means both cookies and crackers, so it shows both. A search that contains an item's name or a local name for it (e.g. "almond milk", "peanut butter cookies", 豆奶, משקה שקדים) keeps only that item's matching products. Adding a vegan product that is not on the list is refused.
 - In the category store, dairy-free ice cream is in Plant-based > Dairy alternatives.

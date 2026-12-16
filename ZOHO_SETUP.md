@@ -57,7 +57,7 @@ Example: `c_time`, `f_time`, `a_time`.
 
 Shopping lists (number of vegan options in the store for each item; see `STUDY.md`):
 - List 1: milk (8), sausage (4), bread (8), chocolate (8)
-- List 2: yogurt (4), burger (8), cookies (8), cereal (8)
+- List 2: burger (8), yogurt (4), cookies (8), cereal (8)
 - List 3: ice cream (8), chocolate milk (4), crackers (8), granola bar (8)
 
 ## Recommended survey questions
