@@ -1377,6 +1377,21 @@ function sizeT(s){if(lang==='en'||!s)return s;
   if((m=s.match(/(\d+(?:\.\d+)?)\s*lbs?\b/i)))return pre+fmt(parseFloat(m[1])*453.6,'g');
   if((m=s.match(/^(\d+)\s*(?:each|ct|count|pk|pack|bags?)\b/i)))return m[1]+' '+U.pc;
   return s;}
+// the names of the shopping-list items in every language (search term and list label, without "vegan"; English plurals too)
+var ITN=null;function itemOf(q){if(!ITN){ITN={};var add=function(n,ik){(ITN[n]=ITN[n]||[]).indexOf(ik)<0&&ITN[n].push(ik);};
+  var ks=[];LISTS.forEach(function(l){l.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x);});});
+  ks.forEach(function(ik){var T_=TERMS[ik]||{};['en','zh','he'].forEach(function(L){[T_[L],ITEMS[ik][L]].forEach(function(n){if(!n)return;
+    n=n.replace(/<[^>]+>/g,'').toLowerCase().replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim();if(!n)return;
+    add(n,ik);if(L==='en')add(n+'s',ik);});});});
+  add('饼干','cookies');add('hamburger','burgers');add('hamburgers','burgers');} // 饼干 means both cookies and crackers
+ return ITN[q.replace(/\s+/g,' ')]||null;}
+// the shopping-list items whose names appear in a search (whole words; Chinese: anywhere), e.g. "almond milk" -> milk
+function itemsIn(q){itemOf('');var S=[],sp=' '+q.replace(/[^a-z0-9\u0590-\u05ff\u4e00-\u9fff]+/g,' ')+' ';
+ var hit=function(n){return /[\u4e00-\u9fff]/.test(n)?q.indexOf(n)>=0:sp.indexOf(' '+n+' ')>=0;},put=function(ik){if(S.indexOf(ik)<0&&ITEMS[ik])S.push(ik);};
+ for(var n in ITN)if(hit(n))ITN[n].forEach(put);
+ // also the local names for products named differently (豆奶, משקה שקדים, frozen dessert ...) and "bar"; not the cereal ones (granola, oats are wider)
+ for(var L in NSYN)for(var ik in NSYN[L])if(ik!=='cereal')NSYN[L][ik].forEach(function(n){if(hit(n.toLowerCase()))put(ik);});
+ if(hit('bar')||hit('bars'))put('bars');return S;}
 function viewSearch(q){LEAD=5;
   // words must all match (AND); if nothing matches, any word may match (OR)
   var k=q.toLowerCase().trim();
@@ -1395,8 +1410,13 @@ function viewSearch(q){LEAD=5;
   if(!all.length&&words.length>1)all=PRODUCTS.filter(function(p){return words.every(function(w){return has(p,w);});});
   // "vegan ..." searches: no product name says vegan, so search for the rest (e.g. "vegan ice cream" finds ice cream, not everything with "ice" or "cream")
   var core=k.replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim(),cw=core.split(' ');
+  // a search for a shopping-list item (e.g. "milk", "vegan milk", 牛奶, חלב טבעוני) shows exactly that item's products, nothing else
+  var iks=DEMO?null:itemOf(core||k);if(iks)all=PRODUCTS.filter(function(p){return iks.some(function(ik){return ITEMS[ik].m(p);});});
   if(!all.length&&!DEMO&&core&&core!==k){all=PRODUCTS.filter(function(p){return has(p,core);});
     if(!all.length&&cw.length>1)all=PRODUCTS.filter(function(p){return cw.every(function(w){return has(p,w);});});}
+  // a search that names a list item (e.g. "almond milk", "chocolate chip cookies", 豆奶 is not one) keeps only that item's products, if any match
+  if(!iks&&!DEMO){var S=itemsIn(core||k);if(S.length){var inS=function(p){return S.some(function(ik){return ITEMS[ik].m(p);});};
+    var f=all.filter(inS);if(!f.length&&cw.length>1)f=PRODUCTS.filter(function(p){return inS(p)&&cw.every(function(w){return has(p,w);});});if(f.length)all=f;else if(!all.length)all=PRODUCTS.filter(inS);}}
   var strict=DEMO&&/\bvegan\b|纯素|素食|טבעונ/i.test(k); // demo only: no looser matches for a "vegan …" search
   if(!all.length&&words.length>1&&!strict)all=PRODUCTS.filter(function(p){return words.some(function(w){return has(p,w);});});
   // Chinese has no spaces: fall back to 2-character pieces, then single characters
