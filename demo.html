@@ -872,8 +872,7 @@ en:{introT:"Online shopping study",
  gTag:'Quick guide · the timer is not running',gNext:'Next',gBack:'Back',gGo:'Got it',gSkip:'Skip guide',
  g:[['Your shopping list','For each item on the list, find one vegan product and add it to your cart.'],
   ['Products','Click a product\'s picture to see the ingredient list.'],
-  ['Check the ingredients','Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey. This pasta contains eggs, so it is not vegan.'],
-  ['You\'re ready! 🎉','Each store works a little differently. Before each store, you will see what is different. The timer starts when you enter the store.']],
+  ['Check the ingredients','Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey. This pasta contains eggs, so it is not vegan.']],
  intro:["You will shop in a simulated online supermarket three times, and each store works a little differently. Each time, your task is to add one vegan product for each item on a short shopping list. The whole study takes about 10–15 minutes, and you will not buy anything.",
   "We record your shopping activity (such as time, clicks and the products you choose), your survey answers and your Prolific ID, only for this research. Taking part is voluntary, and you can stop at any time.",
   "{INFO}",
@@ -896,8 +895,7 @@ zh:{introT:"网上购物研究",
  gTag:'使用指南 · 尚未开始计时',gNext:'下一步',gBack:'上一步',gGo:'明白了',gSkip:'跳过指南',
  g:[['你的购物清单','请为清单上的每一项找到一件纯素商品，并加入购物车。'],
   ['商品','点击商品图片即可查看配料表。'],
-  ['查看配料表','纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。这款面含有鸡蛋，所以不是纯素的。'],
-  ['准备好了！🎉','每家商店的功能略有不同。进入每家商店之前，你会看到它的不同之处。进入商店后才开始计时。']],
+  ['查看配料表','纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。这款面含有鸡蛋，所以不是纯素的。']],
  intro:["你将在一家模拟网上超市购物三次，每家店的功能都略有不同。每次的任务是：为简短购物清单上的每一项各选一件纯素商品加入购物车。整个研究约需 10–15 分钟，你不会进行任何真实购买。",
   "我们会记录你的购物行为（如所用时间、点击和所选商品）、问卷回答和 Prolific ID，仅用于本研究。参与完全自愿，你可以随时退出。",
   "{INFO}",
@@ -920,8 +918,7 @@ he:{introT:"מחקר קנייה אונליין",
  gTag:'מדריך קצר · הטיימר עוד לא פועל',gNext:'הבא',gBack:'הקודם',gGo:'הבנתי',gSkip:'דילוג על המדריך',
  g:[['רשימת הקניות שלכם','לכל פריט ברשימה, מצאו מוצר טבעוני אחד והוסיפו אותו לעגלה.'],
   ['מוצרים','לחצו על התמונה של מוצר כדי לראות את רשימת הרכיבים.'],
-  ['בדקו את הרכיבים','מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש. הפסטה הזו מכילה ביצים, ולכן היא לא טבעונית.'],
-  ['אתם מוכנים! 🎉','כל חנות עובדת קצת אחרת. לפני כל חנות תראו מה שונה בה. הטיימר מתחיל כשנכנסים לחנות.']],
+  ['בדקו את הרכיבים','מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש. הפסטה הזו מכילה ביצים, ולכן היא לא טבעונית.']],
  intro:["תעשו קניות בסופרמרקט אונליין מדומה שלוש פעמים, ובכל פעם החנות תעבוד קצת אחרת. בכל פעם המשימה היא להוסיף לעגלה מוצר טבעוני אחד לכל פריט ברשימת קניות קצרה. המחקר כולו נמשך כ-10–15 דקות, ולא תבצעו רכישה אמיתית.",
   "נתעד את פעילות הקנייה שלכם (כמו זמן, לחיצות והמוצרים שבחרתם), את התשובות לשאלון ואת מזהה ה-Prolific שלכם, לצורך המחקר הזה בלבד. ההשתתפות היא מרצון, ואפשר להפסיק בכל שלב.",
   "{INFO}",
@@ -1251,7 +1248,7 @@ function onList(p){return curList().some(function(k){return ITEMS[k].m(p);});}
 /* ---------- quick visual guide before the first store: spotlight, arrow and an example product (the timer is not running) ---------- */
 var G={i:0,on:false,ex:null,mid:null,t:null};
 var GQ={en:'egg pasta',zh:'鸡蛋面',he:'פסטת ביצים'},GW={en:'Eggs',zh:'鸡蛋',he:'ביצים'},GEX=6779; // Bechtle Egg Pasta: "Durum Wheat Semolina, Eggs."
-var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1},{sel:'#modal .pinfo dl dd',ex:1,modal:1},{}];
+var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1},{sel:'#modal .pinfo dl dd',ex:1,modal:1}];
 function gTxt(x){return x.replace(/\{MIST\}/g,st('mist')).replace(/\{FIN\}/g,st('fin')).replace(/\{ADD\}/g,t('add'));}
 function gVis(sel){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();var cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&(e.offsetParent!==null||cs.position==='fixed');});}
 function gEls(s){if(!s.sel)return [];if(s.sel==='card'){var c=document.querySelector('#app [data-act="open"][data-id="'+G.ex.id+'"]');c=c&&c.closest('article');if(!c)c=gVis('#app article')[0];return c?[c]:[];}
