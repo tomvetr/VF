@@ -38,7 +38,7 @@ en:{introT:"Online shopping study",
  gTag:'Quick guide · the timer is not running',gNext:'Next',gBack:'Back',gGo:'Got it',gSkip:'Skip guide',
  g:[['Your shopping list','For each item on the list, find one vegan product and add it to your cart.'],
   ['Products','Click a product\'s picture to see the ingredient list.'],
-  ['Check the ingredients are vegan','Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey.']],
+  ['Check the item is vegan','Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey.']],
  intro:["You will shop in a simulated online supermarket three times, and each store works a little differently. Each time, your task is to add one vegan product for each item on a short shopping list. The whole study takes about 12–16 minutes, and you will not buy anything.",
   "We record your shopping activity (such as time, clicks and the products you choose), your survey answers and your Prolific ID, only for this research. Taking part is voluntary, and you can stop at any time.",
   "{INFO}",
@@ -62,7 +62,7 @@ zh:{introT:"网上购物研究",
  gTag:'使用指南 · 尚未开始计时',gNext:'下一步',gBack:'上一步',gGo:'明白了',gSkip:'跳过指南',
  g:[['你的购物清单','请为清单上的每一项找到一件纯素商品，并加入购物车。'],
   ['商品','点击商品图片即可查看配料表。'],
-  ['查看配料是否纯素','纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。']],
+  ['检查商品是否纯素','纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。']],
  intro:["你将在一家模拟网上超市购物三次，每家店的功能都略有不同。每次的任务是：为简短购物清单上的每一项各选一件纯素商品加入购物车。整个研究约需 12–16 分钟，你不会进行任何真实购买。",
   "我们会记录你的购物行为（如所用时间、点击和所选商品）、问卷回答和 Prolific ID，仅用于本研究。参与完全自愿，你可以随时退出。",
   "{INFO}",
@@ -86,7 +86,7 @@ he:{introT:"מחקר קנייה אונליין",
  gTag:'מדריך קצר · הטיימר עוד לא פועל',gNext:'הבא',gBack:'הקודם',gGo:'הבנתי',gSkip:'דילוג על המדריך',
  g:[['רשימת הקניות שלכם','לכל פריט ברשימה, מצאו מוצר טבעוני אחד והוסיפו אותו לעגלה.'],
   ['מוצרים','לחצו על התמונה של מוצר כדי לראות את רשימת הרכיבים.'],
-  ['בדקו שהרכיבים טבעוניים','מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש.']],
+  ['בדקו שהמוצר טבעוני','מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש.']],
  intro:["תעשו קניות בסופרמרקט אונליין מדומה שלוש פעמים, ובכל פעם החנות תעבוד קצת אחרת. בכל פעם המשימה היא להוסיף לעגלה מוצר טבעוני אחד לכל פריט ברשימת קניות קצרה. המחקר כולו נמשך כ-12–16 דקות, ולא תבצעו רכישה אמיתית.",
   "נתעד את פעילות הקנייה שלכם (כמו זמן, לחיצות והמוצרים שבחרתם), את התשובות לשאלון ואת מזהה ה-Prolific שלכם, לצורך המחקר הזה בלבד. ההשתתפות היא מרצון, ואפשר להפסיק בכל שלב.",
   "{INFO}",
@@ -421,11 +421,11 @@ function onList(p){return curList().some(function(k){return ITEMS[k].m(p);});}
 /* ---------- quick visual guide before the first store: spotlight, arrow and an example product (the timer is not running) ---------- */
 var G={i:0,on:false,ex:null,mid:null,t:null};
 var GW={en:'Milk',zh:'牛奶',he:'חלב'},GEX=4257; // Nestle Malted Milk (first card of the Milk & Dairy row on the main page): "Wheat Flour And Malted Barley Extracts, Milk, ..."
-var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1},{sel:'#modal .pinfo dl dd',ex:1,modal:1}];
+var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1},{sel:'#modal',ex:1,modal:1}];
 function gTxt(x){return x.replace(/\{MIST\}/g,st('mist')).replace(/\{FIN\}/g,st('fin')).replace(/\{ADD\}/g,t('add'));}
 function gVis(sel){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();var cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&(e.offsetParent!==null||cs.position==='fixed');});}
 function gEls(s){if(!s.sel)return [];if(s.sel==='card'){var c=document.querySelector('#app [data-act="open"][data-id="'+G.ex.id+'"]');c=c&&c.closest('article');if(!c)c=gVis('#app article')[0];return c?[c]:[];}
-  var v=gVis(s.sel);return s.sel==='.tbst'||s.sel==='#modal .pinfo dl dd'?v.slice(0,1):v;}
+  var v=gVis(s.sel);return s.sel==='.tbst'||s.sel==='#modal'?v.slice(0,1):v;}
 function gStart(){G.on=true;G.i=0;applyVersion('control');
   for(var k in PRODUCTS){if(PRODUCTS[k]&&PRODUCTS[k].oid===GEX){G.ex=PRODUCTS[k];break;}}
   var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gtip" role="dialog" aria-live="polite"></div>';document.body.appendChild(d);}
@@ -452,8 +452,14 @@ function gPlace(){if(!G.on)return;var s=GSTEPS[G.i],els=gEls(s),spot=document.ge
   var pad=7;L=Math.max(4,L-pad);T=Math.max(4,T-pad);R=Math.min(vw-4,R+pad);B=Math.min(vh-4,B+pad);
   spot.className='';spot.style.left=L+'px';spot.style.top=T+'px';spot.style.width=(R-L)+'px';spot.style.height=(B-T)+'px';
   var gap=16,below=B+gap+th<=vh-8,above=T-gap-th>=8,side,top;
-  if(below&&(B<vh*0.6||!above)){side='top';top=B+gap;}else if(above){side='bottom';top=T-gap-th;}else{side='';top=Math.max(8,Math.min(vh-th-8,B-th-12));}
-  var cx=(L+R)/2,left=Math.max(10,Math.min(vw-tw-10,cx-tw/2));
+  var cx=(L+R)/2;
+  if(below&&(B<vh*0.6||!above)){side='top';top=B+gap;}else if(above){side='bottom';top=T-gap-th;}
+  else{side='';top=Math.max(8,Math.min(vh-th-8,B-th-12));
+    // the product window fills the screen (phones, short screens): keep the ingredient list visible, the arrow on the highlighted word
+    var dd=s.modal&&document.querySelector('#modal .pinfo dl dd');
+    if(dd){var dr=dd.getBoundingClientRect(),mr=(document.querySelector('#modal .gmark')||dd).getBoundingClientRect();
+      if(dr.top-gap-th>=8){side='bottom';top=dr.top-gap-th;cx=(mr.left+mr.right)/2;}else if(dr.bottom+gap+th<=vh-8){side='top';top=dr.bottom+gap;cx=(mr.left+mr.right)/2;}}}
+  var left=Math.max(10,Math.min(vw-tw-10,cx-tw/2));
   tip.style.left=left+'px';tip.style.top=top+'px';tip.dataset.side=side;
   var a=tip.querySelector('.garr');if(a)a.style.left=Math.max(18,Math.min(tw-18,cx-left))+'px';}
 function gGo(d){if(!G.on)return;var n=GSTEPS.length;if(G.i+d>=n)return gEnd();G.i=Math.max(0,G.i+d);gShow();}
