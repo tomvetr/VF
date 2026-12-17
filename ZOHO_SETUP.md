@@ -53,7 +53,6 @@ Example: `c_time`, `f_time`, `a_time`.
 | `_offlist` | Times the participant tried to add a vegan product that is not on the list (refused). Non-vegan products count under `_nonvegan` instead |
 | `_ease` | Answer to "How easy was it to find the items on your list?" (1 = very difficult, 7 = very easy; version 1 used a 1–5 scale) |
 | `_choice` | Answer to "How much choice did you feel you had when looking for vegan products in this store?" (1 = very little choice, 7 = a great deal of choice) |
-| `_lead` | Where the first vegan product appeared when searching each list item (filter off), in list order, e.g. `8-6-12-9`: a random place from 6 to 12, drawn once per participant and item |
 | `_cart` | Product IDs in the cart, separated by `-` (for detailed analysis) |
 
 Shopping lists (number of vegan options in the store for each item; see `STUDY.md`):
