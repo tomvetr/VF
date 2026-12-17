@@ -253,6 +253,15 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #gtip[data-side=bottom] .garr{display:block;bottom:-7px;}
 #gtip.gcenter .garr{display:none;}
 mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;box-shadow:0 0 0 2px #f59e0b;font-weight:700;}
-@media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}}
+#gcur{position:fixed;left:0;top:0;width:30px;height:30px;pointer-events:none;opacity:0;transition:opacity .25s ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));will-change:transform;}
+#gcur.on{opacity:1;}
+#gcur.move{transition:opacity .25s ease,transform .9s cubic-bezier(.45,.05,.25,1);}
+#gcur svg{display:block;width:100%;height:100%;transform-origin:15% 10%;transition:transform .12s ease;}
+#gcur.press svg{transform:scale(.78);}
+#gring{position:fixed;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #fbbf24;background:rgba(251,191,36,.25);pointer-events:none;opacity:0;}
+#gring.go{animation:gring .6s ease-out;}
+@keyframes gring{0%{opacity:1;transform:scale(.25);}100%{opacity:0;transform:scale(1.5);}}
+#app article.gpress{transform:scale(.97);transition:transform .12s ease;}
+@media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}#gcur.move{transition:opacity .25s ease;}#gring.go{animation:none;}}
 /* the Checkout button glows 3 times once every item on the list is in the cart */
 .tooli3{animation:toolglow 1.2s ease-in-out 3;position:relative;z-index:2;}

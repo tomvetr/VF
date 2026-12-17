@@ -270,8 +270,8 @@ function studyRender(){
 }
 function startTask(){
   TASK={t0:Date.now(),clicks:0,pages:0,searches:0,feature:0,mistakes:0,offlist:0};SS.phase='task';ssave();studyRender();
-  if(SS.step===0)setTimeout(DEMO?introFirst:introList,320);
-  if(!DEMO)setTimeout(introTool,SS.step===0?900:320); // in the demo the filter glows when Z is pressed
+  if(SS.step===0&&DEMO)setTimeout(introFirst,320); // the study: the guide has just shown the shopping list, so it is not highlighted again
+  if(!DEMO)setTimeout(introTool,320); // in the demo the filter glows when Z is pressed
 }
 // demo.html: press R to restart: empty cart, filter off, Home page, and the grocery list again (not while typing)
 function demoRestart(){
@@ -419,31 +419,45 @@ function errToast(m,kind){var e=$('#toast');e.innerHTML='<span class="tmsg"></sp
 function flashList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');setTimeout(function(){t.classList.remove('flash');},1600);}
 function onList(p){return curList().some(function(k){return ITEMS[k].m(p);});}
 /* ---------- quick visual guide before the first store: spotlight, arrow and an example product (the timer is not running) ---------- */
-var G={i:0,on:false,ex:null,mid:null,t:null};
+var G={i:0,on:false,ex:null,mid:null,t:null,at:[]};
 var GW={en:'Milk',zh:'牛奶',he:'חלב'},GEX=4257; // Nestle Malted Milk (first card of the Milk & Dairy row on the main page): "Wheat Flour And Malted Barley Extracts, Milk, ..."
-var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1},{sel:'#modal',ex:1,modal:1}];
+var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1,anim:1},{sel:'#modal',ex:1,modal:1}]; // step 2: a cursor clicks the product's picture and its window opens
 function gTxt(x){return x.replace(/\{MIST\}/g,st('mist')).replace(/\{FIN\}/g,st('fin')).replace(/\{ADD\}/g,t('add'));}
 function gVis(sel){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();var cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&(e.offsetParent!==null||cs.position==='fixed');});}
-function gEls(s){if(!s.sel)return [];if(s.sel==='card'){var c=document.querySelector('#app [data-act="open"][data-id="'+G.ex.id+'"]');c=c&&c.closest('article');if(!c)c=gVis('#app article')[0];return c?[c]:[];}
+function gEls(s){if(!s.sel)return [];if(s.sel==='card'){if(s.anim&&G.mid&&$('#modal').classList.contains('show'))return [$('#modal')];var c=document.querySelector('#app [data-act="open"][data-id="'+G.ex.id+'"]');c=c&&c.closest('article');if(!c)c=gVis('#app article')[0];return c?[c]:[];}
   var v=gVis(s.sel);return s.sel==='.tbst'||s.sel==='#modal'?v.slice(0,1):v;}
 function gStart(){G.on=true;G.i=0;applyVersion('control');
   for(var k in PRODUCTS){if(PRODUCTS[k]&&PRODUCTS[k].oid===GEX){G.ex=PRODUCTS[k];break;}}
-  var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gtip" role="dialog" aria-live="polite"></div>';document.body.appendChild(d);}
+  var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gtip" role="dialog" aria-live="polite"></div><div id="gring"></div><div id="gcur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 3.3 7.1 3-1.4-3.3-7h6.3z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div>';document.body.appendChild(d);}
   document.documentElement.classList.add('inguide');}
 function gShow(){if(!G.on)gStart();var s=GSTEPS[G.i],n=GSTEPS.length,tx=st('g')[G.i],last=G.i===n-1;
   if(s.ex&&!G.ex)s={};
+  gStop();
   var tip=document.getElementById('gtip');
   tip.innerHTML='<i class="garr"></i><div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===G.i?' class="on"':j<G.i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><div class="gbtns">'+(last?'<span></span>':'<button class="gskip" data-act="gskip">'+st('gSkip')+'</button>')+'<span class="gnav">'+(G.i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></span></div>';
   tip.classList.toggle('gcenter',!s.sel);
   // the scene: the main page, with the example product's card and then its product window
   var want='#/',moved=false;
   if(location.hash!==want&&location.hash!==''&&location.hash!=='#'){location.hash=want;moved=true;}var q0=document.getElementById('q');if(q0)q0.value='';
-  if(s.modal){if(G.mid!==G.ex.id||!$('#modal').classList.contains('show')){openProduct(G.ex.id);G.mid=G.ex.id;moved=true;
-      var dd=document.querySelector('#modal .pinfo dl dd'),w=GW[lang]||GW.en;if(dd&&dd.innerHTML.indexOf(w)>=0)dd.innerHTML=dd.innerHTML.replace(w,'<mark class="gmark">'+w+'</mark>');}}
+  if(s.modal){if(G.mid!==G.ex.id||!$('#modal').classList.contains('show')){openProduct(G.ex.id);G.mid=G.ex.id;moved=true;}
+    var dd=document.querySelector('#modal .pinfo dl dd'),w=GW[lang]||GW.en;if(dd&&!dd.querySelector('.gmark')&&dd.innerHTML.indexOf(w)>=0)dd.innerHTML=dd.innerHTML.replace(w,'<mark class="gmark">'+w+'</mark>');}
   else if(G.mid){closeAll();G.mid=null;moved=true;}
   if(s.toast){errToast(st('notV')(pname(G.ex),1));clearTimeout(errT);}else hideErr();
   clearTimeout(G.t);G.t=setTimeout(function(){var el=gEls(s)[0];if(el&&!s.modal&&!s.toast){var r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'center'});}gPlace();},moved?320:30);setTimeout(gPlace,480);
-  gPlace();var b=tip.querySelector('[data-act="gnext"]');if(b)try{b.focus({preventScroll:true});}catch(e){}}
+  gPlace();var b=tip.querySelector('[data-act="gnext"]');if(b)try{b.focus({preventScroll:true});}catch(e){}
+  if(s.anim&&!G.mid)gAnim(moved?560:260);}
+// step 2: the cursor appears near the card, glides to its picture, clicks (the card presses in, a ring pulses), then the product window opens
+function gStop(){G.at.forEach(clearTimeout);G.at=[];var c=document.getElementById('gcur');if(c)c.className='';document.querySelectorAll('#app article.gpress').forEach(function(a){a.classList.remove('gpress');});}
+function gAnim(d0){var cur=document.getElementById('gcur'),ring=document.getElementById('gring');if(!cur||!ring)return;
+  var red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var T=function(f,ms){G.at.push(setTimeout(function(){if(G.on&&GSTEPS[G.i].anim&&!G.mid)f();},ms));};
+  var pt=function(){var c=gEls({sel:'card'})[0],th=c&&(c.querySelector('.thumb')||c);if(!th)return null;var r=th.getBoundingClientRect();return {c:c,x:r.left+r.width*0.5,y:r.top+r.height*0.55};};
+  var at=function(x,y){cur.style.transform='translate('+Math.round(x-4)+'px,'+Math.round(y-3)+'px)';}; // the arrow's tip is about 4,3 px from its corner
+  T(function(){var p=pt();if(!p)return;cur.className='';at(red?p.x:Math.min(innerWidth-40,p.x+(innerWidth>600?170:150)),red?p.y:Math.min(innerHeight-40,p.y+50)); /* starts over the next picture, away from the + button */void cur.offsetWidth;cur.className='on';
+    T(function(){var p=pt();if(!p)return;if(!red)cur.className='on move';at(p.x,p.y);
+      T(function(){var p=pt();if(!p)return;cur.className='on press';p.c.classList.add('gpress');ring.style.left=p.x+'px';ring.style.top=p.y+'px';ring.className='';void ring.offsetWidth;ring.className='go';
+        T(function(){p.c.classList.remove('gpress');cur.className='on';openProduct(G.ex.id);G.mid=G.ex.id;gPlace();
+          G.at.push(setTimeout(gPlace,60),setTimeout(gPlace,420),setTimeout(function(){cur.className='';},450));},260);},red?250:1000);},red?150:450);},d0);}
 function gPlace(){if(!G.on)return;var s=GSTEPS[G.i],els=gEls(s),spot=document.getElementById('gspot'),tip=document.getElementById('gtip');if(!spot||!tip)return;
   var vw=innerWidth,vh=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
   if(!els.length||!s.sel){spot.className='gnone';spot.style.left=vw/2+'px';spot.style.top=vh/2+'px';spot.style.width='0px';spot.style.height='0px';
@@ -456,14 +470,14 @@ function gPlace(){if(!G.on)return;var s=GSTEPS[G.i],els=gEls(s),spot=document.ge
   if(below&&(B<vh*0.6||!above)){side='top';top=B+gap;}else if(above){side='bottom';top=T-gap-th;}
   else{side='';top=Math.max(8,Math.min(vh-th-8,B-th-12));
     // the product window fills the screen (phones, short screens): keep the ingredient list visible, the arrow on the highlighted word
-    var dd=s.modal&&document.querySelector('#modal .pinfo dl dd');
+    var dd=(s.modal||s.anim&&G.mid)&&document.querySelector('#modal .pinfo dl dd');
     if(dd){var dr=dd.getBoundingClientRect(),mr=(document.querySelector('#modal .gmark')||dd).getBoundingClientRect();
       if(dr.top-gap-th>=8){side='bottom';top=dr.top-gap-th;cx=(mr.left+mr.right)/2;}else if(dr.bottom+gap+th<=vh-8){side='top';top=dr.bottom+gap;cx=(mr.left+mr.right)/2;}}}
   var left=Math.max(10,Math.min(vw-tw-10,cx-tw/2));
   tip.style.left=left+'px';tip.style.top=top+'px';tip.dataset.side=side;
   var a=tip.querySelector('.garr');if(a)a.style.left=Math.max(18,Math.min(tw-18,cx-left))+'px';}
 function gGo(d){if(!G.on)return;var n=GSTEPS.length;if(G.i+d>=n)return gEnd();G.i=Math.max(0,G.i+d);gShow();}
-function gEnd(quiet){clearTimeout(G.t);G.on=false;G.mid=null;var g=document.getElementById('guide');if(g)g.remove();document.documentElement.classList.remove('inguide');
+function gEnd(quiet){clearTimeout(G.t);gStop();G.on=false;G.mid=null;var g=document.getElementById('guide');if(g)g.remove();document.documentElement.classList.remove('inguide');
   hideErr();closeAll();if(quiet)return;
   var q=document.getElementById('q');if(q)q.value='';
   SS.guided=1;SS.phase='brief';applyVersion(curVer());window.scrollTo(0,0);ssave();studyRender();}
