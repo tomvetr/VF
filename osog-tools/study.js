@@ -167,6 +167,7 @@ function allocLocal(reason){
 function newSS(id,c,info){
   var alt=c.group==='A'?'label':'category',map={c:'control',f:'filter',a:alt};
   SS={pid:id,group:c.group,alt:alt,order:String(c.store_order).split('').map(function(x){return map[x];}),lists:String(c.list_order).split('').map(function(x){return +x-1;}),step:0,phase:'intro',res:{},t0:Date.now(),alloc:info};
+  LISTS.slice(0,3).forEach(function(l){l.forEach(leadPos);});
   ALST=null;ssave();try{localStorage.removeItem(PEND_KEY);}catch(e){}
 }
 function beginStudy(PF){
@@ -478,13 +479,14 @@ function endTask(){
   if(TASK){o.time=Math.round(((TASK.pauseAt||Date.now())-TASK.t0)/1000);o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
   o.items=ids.length;o.found=covered(true).length;o.nonvegan=TASK?TASK.mistakes:0;o.offlist=TASK?TASK.offlist:0;
   o.cart=ids.map(function(id){return DATA[id][0];}).join('-');
+  o.lead=curList().map(function(k){return leadPos(k);}).join('-');
   hideErr();
   SS.res[k]=o;TASK=null;SS.phase=DEMO?'done':'q';closeAll();ssave();studyRender();
 }
 function surveyUrl(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
-  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','ease','choice','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
+  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','ease','choice','lead','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
   var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
   return SURVEY_URL+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
@@ -543,7 +545,16 @@ function sizeT(s){if(lang==='en'||!s)return s;
   if((m=s.match(/(\d+(?:\.\d+)?)\s*lbs?\b/i)))return pre+fmt(parseFloat(m[1])*453.6,'g');
   if((m=s.match(/^(\d+)\s*(?:each|ct|count|pk|pack|bags?)\b/i)))return m[1]+' '+U.pc;
   return s;}
-function viewSearch(q){LEAD=5;
+// the shopping-list item a search is for: its search word or list label, any language, with or without "vegan" (English plurals too)
+var ITN=null;function itemOf(q){if(!ITN){ITN={};var ks=[];LISTS.slice(0,3).forEach(function(l){l.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x);});});
+  ks.forEach(function(ik){var T_=TERMS[ik]||{};['en','zh','he'].forEach(function(L){[T_[L],ITEMS[ik][L]].forEach(function(n){if(!n)return;
+    n=n.replace(/<[^>]+>/g,'').toLowerCase().replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim();if(!n)return;
+    if(!ITN[n])ITN[n]=ik;if(L==='en'&&!ITN[n+'s'])ITN[n+'s']=ik;});});});}
+ return ITN[q.replace(/\s+/g,' ')]||null;}
+// where the first vegan product appears in a search (filter off): a random place from 6 to 12, drawn once per participant and item
+// (other searches get their own draw), kept with the session
+var LPOS={};function leadPos(key){var m=STUDY&&window.SS?(SS.lead=SS.lead||{}):LPOS;if(!m[key]){m[key]=6+Math.floor(Math.random()*7);if(STUDY&&window.SS)ssave();}return m[key];}
+function viewSearch(q){LEAD=5;LEADX=0;
   // words must all match (AND); if nothing matches, any word may match (OR)
   var k=q.toLowerCase().trim();
   var words=k.replace(/(纯素|素食)/g,' $1 ').split(/\s+/).filter(Boolean);
@@ -552,7 +563,9 @@ function viewSearch(q){LEAD=5;
   // plus a few same-language words for products named differently (e.g. plant milks are called משקה / 豆奶)
   // (study store, English: a plural also counts, e.g. "cookies", and a few English words for products named differently, e.g. "frozen dessert" for ice cream)
   var isT=function(x,w){x=x.toLowerCase();return x===w||(!DEMO&&!NAT&&x+'s'===w);};
-  var syn=function(w){var out=[w];for(var tk in TERMS){var T_=TERMS[tk];if([T_.en,T_.zh,T_.he].some(function(x){return isT(x,w);})){if(NAT){if(isT(T_[lang],w))out=out.concat(NSYN[lang][tk]||[]);}else{out.push(T_.en);if(!DEMO)out=out.concat(NSYN.en[tk]||[]);}}}return out;};
+  // the item's name on the shopping list (without "vegan") counts as its search word too, e.g. 汉堡肉饼 finds what 汉堡 finds
+  var isL=function(tk,w){var l=!DEMO&&ITEMS[tk]&&ITEMS[tk][lang];return !!l&&l.replace(/<[^>]+>/g,'').toLowerCase().replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim()===w;};
+  var syn=function(w){var out=[w];for(var tk in TERMS){var T_=TERMS[tk],lb=isL(tk,w);if(lb||[T_.en,T_.zh,T_.he].some(function(x){return isT(x,w);})){if(NAT){if(lb)out.push(T_[lang]);if(lb||isT(T_[lang],w))out=out.concat(NSYN[lang][tk]||[]);}else{out.push(T_.en);if(!DEMO)out=out.concat(NSYN.en[tk]||[]);}}}return out;};
   // in the Hebrew and Chinese stores the brand is not shown, so it must not match either (e.g. 'Hamburger Helper' for המבורגר)
   var noBrand=function(p){var b=lang!=='en'&&TRD.br&&TRD.br[p.oid];if(!b)return p.b.en;var i=p.b.en.toLowerCase().indexOf(b.toLowerCase());return i<0?p.b.en:p.b.en.slice(0,i)+p.b.en.slice(i+b.length);};
   var hay=function(p,w){return (NAT&&!/[a-z]/.test(w||'')?pname(p):noBrand(p)+' '+pname(p)).toLowerCase();};
@@ -561,6 +574,7 @@ function viewSearch(q){LEAD=5;
   if(!all.length&&words.length>1)all=PRODUCTS.filter(function(p){return words.every(function(w){return has(p,w);});});
   // "vegan ..." searches: no product name says vegan, so search for the rest (e.g. "vegan ice cream" finds ice cream, not everything with "ice" or "cream")
   var core=k.replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim(),cw=core.split(' ');
+  if(!DEMO&&(core||k)){LEAD=leadPos(itemOf(core||k)||'q:'+(core||k))-1;LEADX=1;}
   if(!all.length&&!DEMO&&core&&core!==k){all=PRODUCTS.filter(function(p){return has(p,core);});
     if(!all.length&&cw.length>1)all=PRODUCTS.filter(function(p){return cw.every(function(w){return has(p,w);});});}
   var strict=DEMO&&/\bvegan\b|纯素|素食|טבעונ/i.test(k); // demo only: no looser matches for a "vegan …" search
