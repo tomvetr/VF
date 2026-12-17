@@ -234,12 +234,15 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 3px #fbbf24,0 0 0 9px rgba(251,191,36,.35),0 0 0 200vmax rgba(12,18,32,.62);transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;pointer-events:none;animation:gpulse 1.6s ease-in-out infinite;}
 #gspot.gnone{box-shadow:0 0 0 200vmax rgba(12,18,32,.62);animation:none;}
 @keyframes gpulse{0%,100%{box-shadow:0 0 0 3px #fbbf24,0 0 0 9px rgba(251,191,36,.35),0 0 0 200vmax rgba(12,18,32,.62);}50%{box-shadow:0 0 0 3px #fbbf24,0 0 0 15px rgba(251,191,36,.12),0 0 0 200vmax rgba(12,18,32,.62);}}
-#gtip{position:fixed;width:min(350px,calc(100vw - 20px));background:#fff;border-radius:16px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:left .35s ease,top .35s ease;color:var(--ink,#1b1f27);}
+#gtip{position:fixed;display:flex;flex-direction:column;width:min(400px,calc(100vw - 20px));background:#fff;border-radius:16px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:left .35s ease,top .35s ease;color:var(--ink,#1b1f27);}
 #gtip.gcenter{width:min(420px,calc(100vw - 20px));padding:22px 24px 18px;}
 #gtip h3{margin:6px 0 6px;font-size:17px;}
 #gtip.gcenter h3{font-size:21px;}
 #gtip p{margin:0 0 14px;font-size:14.5px;line-height:1.5;}
-#gtip .gbtns{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+#gtip .gbtns{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;}
+#gtip .ghint{margin-top:8px;font-size:12.5px;color:#9ca3af;text-align:end;}
+@media (hover:none) and (pointer:coarse){#gtip .ghint{display:none;}} /* no arrow keys on touch screens */
+@media (max-height:700px){#gtip{padding:12px 14px 10px;}#gtip h3{font-size:15.5px;margin:4px 0;}#gtip p{font-size:13.5px;line-height:1.42;margin-bottom:9px;}#gtip .gst{font-size:13px;padding:6px 9px;margin:-3px 0 9px;}#gtip .gbtns .cta{padding:7px 14px;min-width:84px;font-size:13.5px;}#gtip .ghint{margin-top:5px;}} /* short screens: a more compact box */
 #gtip .gnav{display:flex;gap:8px;}
 #gtip .gskip{background:none;border:0;padding:6px 2px;font:inherit;font-size:13.5px;color:#6b7280;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 #gtip .gskip:hover{color:#1b1f27;}
@@ -248,9 +251,10 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #gtip .gdots span{width:7px;height:7px;border-radius:50%;background:#dfe3ea;}
 #gtip .gdots span.done{background:#9cc9ad;}
 #gtip .gdots span.on{background:var(--green,#16a34a);width:18px;border-radius:4px;}
-#gtip .garr{position:absolute;width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg);display:none;}
-#gtip[data-side=top] .garr{display:block;top:-7px;}
-#gtip[data-side=bottom] .garr{display:block;bottom:-7px;}
+#gtip .garr{position:absolute;width:16px;height:16px;background:#fff;transform:translate(-50%,-50%) rotate(45deg);display:none;transition:left .3s ease,top .3s ease;}
+#gtip[data-side=top] .garr,#gtip[data-side=bottom] .garr,#gtip[data-side=left] .garr,#gtip[data-side=right] .garr{display:block;}
+html.inguide .modal{transition:opacity .25s,transform .25s;} /* the guide places the product window itself, with no slide */
+@media (min-width:761px){html.inguide .pd .pimg{min-height:0;}}
 #gtip.gcenter .garr{display:none;}
 mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;box-shadow:0 0 0 2px #f59e0b;font-weight:700;}
 #gcur{position:fixed;left:0;top:0;width:30px;height:30px;pointer-events:none;opacity:0;transition:opacity .25s ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));will-change:transform;}
