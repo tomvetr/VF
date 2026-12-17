@@ -36,9 +36,10 @@ var STORE_KEY='vf_study_v2',PEND_KEY='vf_study_v2_pending';
 var ST={
 en:{introT:"Online shopping study",
  gTag:'Quick guide · the timer is not running',gNext:'Next',gBack:'Back',gGo:'Got it',gSkip:'Skip guide',
- g:[['Your shopping list','For each item on the list, find one vegan product and add it to your cart.'],
-  ['Products','Click a product\'s picture to see the ingredient list.'],
-  ['Check the item is vegan','Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey.']],
+ g:[['Your shopping list','For each item on your list, find one vegan product and add it to your cart. Here is a practice list with one item.'],
+  ['Search for the item','Type the item in the search box and press Enter.'],
+  ['Check the ingredients','Click a product\'s picture to see its ingredients. Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey.','This pasta contains eggs, so it is not vegan.'],
+  ['Add a vegan product','Close the product and check the next one.','No animal ingredients: this pasta is vegan. Add it to your cart.','Added to your cart, and ticked on your list.']],
  intro:["You will shop in a simulated online supermarket three times, and each store works a little differently. Each time, your task is to add one vegan product for each item on a short shopping list. The whole study takes about 12–16 minutes, and you will not buy anything.",
   "We record your shopping activity (such as time, clicks and the products you choose), your survey answers and your Prolific ID, only for this research. Taking part is voluntary, and you can stop at any time.",
   "{INFO}",
@@ -60,9 +61,10 @@ en:{introT:"Online shopping study",
  bar:function(n){return 'Store '+n+' of 3 · Shopping list:';}},
 zh:{introT:"网上购物研究",
  gTag:'使用指南 · 尚未开始计时',gNext:'下一步',gBack:'上一步',gGo:'明白了',gSkip:'跳过指南',
- g:[['你的购物清单','请为清单上的每一项找到一件纯素商品，并加入购物车。'],
-  ['商品','点击商品图片即可查看配料表。'],
-  ['检查商品是否纯素','纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。']],
+ g:[['你的购物清单','请为清单上的每一项找到一件纯素商品，并加入购物车。这是一份只有一项的练习清单。'],
+  ['搜索商品','在搜索框中输入商品名称，然后按回车键。'],
+  ['查看配料表','点击商品图片即可查看配料表。纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。','这款意大利面含有鸡蛋，所以不是纯素的。'],
+  ['加入一件纯素商品','关闭这件商品，查看下一件。','不含动物来源的成分：这款意大利面是纯素的。把它加入购物车。','已加入购物车，清单上的这一项已打勾。']],
  intro:["你将在一家模拟网上超市购物三次，每家店的功能都略有不同。每次的任务是：为简短购物清单上的每一项各选一件纯素商品加入购物车。整个研究约需 12–16 分钟，你不会进行任何真实购买。",
   "我们会记录你的购物行为（如所用时间、点击和所选商品）、问卷回答和 Prolific ID，仅用于本研究。参与完全自愿，你可以随时退出。",
   "{INFO}",
@@ -84,9 +86,10 @@ zh:{introT:"网上购物研究",
  bar:function(n){return '第 '+n+'/3 家店 · 购物清单：';}},
 he:{introT:"מחקר קנייה אונליין",
  gTag:'מדריך קצר · הטיימר עוד לא פועל',gNext:'הבא',gBack:'הקודם',gGo:'הבנתי',gSkip:'דילוג על המדריך',
- g:[['רשימת הקניות שלכם','לכל פריט ברשימה, מצאו מוצר טבעוני אחד והוסיפו אותו לעגלה.'],
-  ['מוצרים','לחצו על התמונה של מוצר כדי לראות את רשימת הרכיבים.'],
-  ['בדקו שהמוצר טבעוני','מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש.']],
+ g:[['רשימת הקניות שלכם','לכל פריט ברשימה, מצאו מוצר טבעוני אחד והוסיפו אותו לעגלה. זוהי רשימת תרגול עם פריט אחד.'],
+  ['חפשו את הפריט','הקלידו את הפריט בתיבת החיפוש והקישו Enter.'],
+  ['בדקו את הרכיבים','לחצו על התמונה של מוצר כדי לראות את הרכיבים שלו. מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש.','הפסטה הזו מכילה ביצים, ולכן היא לא טבעונית.'],
+  ['הוסיפו מוצר טבעוני','סגרו את המוצר ובדקו את הבא.','אין רכיבים מן החי: הפסטה הזו טבעונית. הוסיפו אותה לעגלה.','נוספה לעגלה, והפריט מסומן ברשימה.']],
  intro:["תעשו קניות בסופרמרקט אונליין מדומה שלוש פעמים, ובכל פעם החנות תעבוד קצת אחרת. בכל פעם המשימה היא להוסיף לעגלה מוצר טבעוני אחד לכל פריט ברשימת קניות קצרה. המחקר כולו נמשך כ-12–16 דקות, ולא תבצעו רכישה אמיתית.",
   "נתעד את פעילות הקנייה שלכם (כמו זמן, לחיצות והמוצרים שבחרתם), את התשובות לשאלון ואת מזהה ה-Prolific שלכם, לצורך המחקר הזה בלבד. ההשתתפות היא מרצון, ואפשר להפסיק בכל שלב.",
   "{INFO}",
@@ -124,6 +127,7 @@ var ITEMS={
  creamer:{en:'<b>Vegan</b> creamer',zh:'<b>纯素</b>奶精',he:'מלבין <b>טבעוני</b>',m:function(p){return /creamer/i.test(p.b.en);}},
  bacon:{en:'<b>Vegan</b> bacon',zh:'<b>纯素</b>培根',he:'בייקון <b>טבעוני</b>',m:function(p){return /bacon/i.test(p.b.en);}},
  crackers:{en:'<b>Vegan</b> crackers',zh:'<b>纯素</b>咸饼干',he:'קרקרים <b>טבעוניים</b>',m:function(p){return secIs(p,'Crackers');}},
+ pasta:{en:'<b>Vegan</b> pasta',zh:'<b>纯素</b>意大利面',he:'פסטה <b>טבעונית</b>',m:function(p){return secIs(p,'Pasta');}}, // the guide's practice item only
  bars:{en:'<b>Vegan</b> granola bar',zh:'<b>纯素</b>燕麦棒',he:'חטיף גרנולה <b>טבעוני</b>',m:function(p){return secIs(p,'Bars');}}};
 var NSYN={en:{icecream:["frozen dessert"],sausages:["hot dog","frank"],bars:["nut butter bar","snack bar"]},
  he:{milk:["משקה שקדים","משקה סויה","משקה שיבולת","משקה אורז","משקה קוקוס","משקה קשיו","משקה קנבוס"],icecream:["קינוח קפוא"],crackers:["קרקרי"],bread:["פיתה","פיתות"],cereal:["גרנולה","דייסה"],bars:["חטיפי גרנולה","חטיפי דגנים","חטיף דגנים","חטיפי חלבון","חטיף חלבון"]},
@@ -192,7 +196,7 @@ document.addEventListener('click',function(e){
   else if(el.dataset.act==='alocal'){e.stopImmediatePropagation();allocLocal('connection');}
 },true);
 function curVer(){return SS.order[SS.step];}
-function curList(){return LISTS[SS.lists[SS.step]];}
+function curList(){return SS.phase==='guide'&&!DEMO?GLIST:LISTS[SS.lists[SS.step]];} // the guide has its own practice list
 function covered(onlyVegan){var l=curList();return l.filter(function(k){for(var id in cart){var p=PRODUCTS[id];if(ITEMS[k].m(p)&&(!onlyVegan||p.v))return true;}return false;});}
 function applyVersion(v){
   document.documentElement.classList.toggle('nofilter',v!=='filter');
@@ -241,6 +245,8 @@ function demoInit(qs){
   applyVersion('filter');
   studyRender();
 }
+function taskBarHtml(){var got=covered(false);
+  return '<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<span class="ti'+(ok?' ok':'')+'" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</span>';}).join('')+STATS()+'</div></div>';}
 function studyRender(){
   if(!SS)return allocRender();
   var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});document.documentElement.classList.add('intask');document.documentElement.classList.toggle('inshop',SS.phase==='task');
@@ -248,8 +254,7 @@ function studyRender(){
     bar.innerHTML='<div class="wrap tb"><div class="tb2"><span class="tbl"><span class="tbls dls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=gotD.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':(DICON[k]?'<span class="dico">'+DICON[k]+'</span> ':''))+L(ITEMS[k])+'</button>';}).join('')+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
   else{
-    var got=covered(false);
-    bar.innerHTML='<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<span class="ti'+(ok?' ok':'')+'" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</span>';}).join('')+STATS()+'</div></div>';
+    bar.innerHTML=taskBarHtml();
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}
     if(SS.phase==='guide'){box.classList.remove('show');gShow();return;}}
   if(G.on)gEnd(true);
@@ -418,68 +423,135 @@ function errToast(m,kind){var e=$('#toast');e.innerHTML='<span class="tmsg"></sp
   e.classList.remove('err','warn');e.classList.add('show',kind||'err');clearTimeout(errT);clearTimeout(toastT);errT=setTimeout(hideErr,kind==='warn'?4500:3500);}
 function flashList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');setTimeout(function(){t.classList.remove('flash');},1600);}
 function onList(p){return curList().some(function(k){return ITEMS[k].m(p);});}
-/* ---------- quick visual guide before the first store: spotlight, arrow and an example product (the timer is not running) ---------- */
-var G={i:0,on:false,ex:null,mid:null,t:null,at:[]};
-var GW={en:'Milk',zh:'牛奶',he:'חלב'},GEX=4257; // Nestle Malted Milk (first card of the Milk & Dairy row on the main page): "Wheat Flour And Malted Barley Extracts, Milk, ..."
-var GSTEPS=[{sel:'.tb2'},{sel:'card',ex:1,anim:1},{sel:'#modal',ex:1,modal:1}]; // step 2: a cursor clicks the product's picture and its window opens
+/* ---------- quick guide before the first store (the timer is not running): a practice list with one item (vegan pasta) and four stages,
+   each with its own short animation; nothing moves on by itself: Next or → for the next stage, Back or ← for the one before ---------- */
+var G={i:0,on:false,at:[],tok:0,sp:null};
+var GLIST=['pasta'],GQ={en:'pasta',zh:'意大利面',he:'פסטה'},GEGG={en:'Eggs',zh:'鸡蛋',he:'ביצים'};
+var GEX=6779,GOK=6749; // the first two results: Bechtle egg pasta ("Durum Wheat Semolina, Eggs."), then Alma's organic farfalle (vegan: "Organic Whole Wheat Durum Semolina.")
+var GSTEPS=['list','search','check','add'];
 function gTxt(x){return x.replace(/\{MIST\}/g,st('mist')).replace(/\{FIN\}/g,st('fin')).replace(/\{ADD\}/g,t('add'));}
 function gVis(sel){return Array.prototype.filter.call(document.querySelectorAll(sel),function(e){var r=e.getBoundingClientRect();var cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&(e.offsetParent!==null||cs.position==='fixed');});}
-function gEls(s){if(!s.sel)return [];if(s.sel==='card'){if(s.anim&&G.mid&&$('#modal').classList.contains('show'))return [$('#modal')];var c=document.querySelector('#app [data-act="open"][data-id="'+G.ex.id+'"]');c=c&&c.closest('article');if(!c)c=gVis('#app article')[0];return c?[c]:[];}
-  var v=gVis(s.sel);return s.sel==='.tbst'||s.sel==='#modal'?v.slice(0,1):v;}
+function gQ(){return GQ[lang]||GQ.en;}
+function gHash(){return '#/s/'+encodeURIComponent(gQ());}
+function gProd(oid){for(var k in PRODUCTS){if(PRODUCTS[k]&&PRODUCTS[k].oid===oid)return PRODUCTS[k];}return null;}
+function gThumb(oid){var p=gProd(oid);return p&&document.querySelector('#app .thumb[data-id="'+p.id+'"]');}
+function gCard(oid){var x=gThumb(oid);return x&&x.closest('article');}
+function gPair(){return [gCard(GEX),gCard(GOK)].filter(Boolean);}
+function gModal(){var m=$('#modal');return m&&m.classList.contains('show')?m:null;}
+function gEls(){return G.sp?G.sp().filter(Boolean):[];}
+function gPt(el,fx,fy){if(!el)return null;var r=el.getBoundingClientRect();return {x:r.left+r.width*(fx===undefined?.5:fx),y:r.top+r.height*(fy===undefined?.5:fy)};}
+function gRed(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+// the practice list only lives in the guide: the cart is emptied at the start of every stage and when the guide ends
+function gBar(){if(SS&&SS.phase==='guide')$('#taskbar').innerHTML=taskBarHtml();}
+function gClear(){var any=false;for(var k in cart){any=true;break;}if(any){cart={};save();badge();document.querySelectorAll('[data-ctl]').forEach(function(x){x.innerHTML=ctl(x.dataset.ctl);});}gBar();}
+// timeline: [wait ms, step] pairs; a stage change (Next/Back/Skip) stops whatever is still to come
+function gSeq(list){var tok=G.tok,tm=0;list.forEach(function(x){tm+=x[0];G.at.push(setTimeout(function(){if(G.on&&G.tok===tok)x[1]();},tm));});}
+function gLater(f,ms){var tok=G.tok;G.at.push(setTimeout(function(){if(G.on&&G.tok===tok)f();},ms));}
+function gReplace(){gPlace();gLater(gPlace,60);gLater(gPlace,330);}
+// go to a page and wait until the store has drawn it (the store closes any product window when the page changes)
+function gNav(h,cb){var same=decodeURIComponent(location.hash||'#/')===decodeURIComponent(h)||(h==='#/'&&(location.hash===''||location.hash==='#'));
+  if(same){cb();return;}
+  var tok=G.tok,done=false,tm,f=function(){if(done)return;done=true;window.removeEventListener('hashchange',f);clearTimeout(tm);if(G.on&&G.tok===tok)cb();};
+  window.addEventListener('hashchange',f);tm=setTimeout(f,450);location.hash=h;}
+function gSeen(el){if(!el)return;var r=el.getBoundingClientRect(),top=innerWidth>760?150:120;if(r.top<top||r.bottom>innerHeight-10)window.scrollBy(0,r.top-Math.max(top,(innerHeight-r.height)/2));}
+// the cursor and the click ring
+function gCur(){return document.getElementById('gcur');}
+function gAt(x,y,glide){var c=gCur();if(!c)return;c.classList.toggle('move',!!glide&&!gRed());c.style.transform='translate('+Math.round(x-4)+'px,'+Math.round(y-3)+'px)';} // the arrow's tip is about 4,3 px from its corner
+function gCurOn(p){var c=gCur();if(!c||!p)return;c.className='';gAt(Math.max(12,Math.min(innerWidth-36,p.x)),Math.max(12,Math.min(innerHeight-36,p.y)));void c.offsetWidth;c.className='on';}
+function gCurOff(){var c=gCur();if(c)c.className='';}
+function gGlide(p){if(p)gAt(p.x,p.y,true);}
+function gPress(p,el,cls){var c=gCur(),r=document.getElementById('gring');if(!p||!c||!r)return;c.className='on press';r.style.left=p.x+'px';r.style.top=p.y+'px';r.className='';void r.offsetWidth;r.className='go';
+  if(el)el.classList.add(cls||'gpress');gLater(function(){c.className='on';if(el)el.classList.remove(cls||'gpress');},230);}
+// highlights in the product window's ingredient list
+function gIngDd(){return document.querySelector('#modal.show .pinfo dl dd');}
+function gMarkWord(){var dd=gIngDd(),w=GEGG[lang]||GEGG.en;if(dd&&!dd.querySelector('.gmark')&&dd.innerHTML.indexOf(w)>=0)dd.innerHTML=dd.innerHTML.replace(w,'<mark class="gmark">'+w+'</mark>');}
+function gMarkAll(){var dd=gIngDd();if(dd&&!dd.querySelector('.gok'))dd.innerHTML='<mark class="gok">'+dd.innerHTML+'</mark>';}
+// the tip: title, explanation, and a status line that appears as the animation gets there
+function gTip(){var n=GSTEPS.length,tx=st('g')[G.i],last=G.i===n-1,tip=document.getElementById('gtip');
+  tip.innerHTML='<i class="garr"></i><div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===G.i?' class="on"':j<G.i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><p class="gst" hidden></p><div class="gbtns">'+(last?'<span></span>':'<button class="gskip" data-act="gskip">'+st('gSkip')+'</button>')+'<span class="gnav">'+(G.i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></span></div>';
+  tip.classList.remove('gcenter');var b=tip.querySelector('[data-act="gnext"]');if(b)try{b.focus({preventScroll:true});}catch(e){}}
+function gSay(j,kind){var tx=st('g')[G.i],e=document.querySelector('#gtip .gst');if(!e||!tx[j])return;e.className='gst '+kind;e.textContent=(kind==='ok'?'✓ ':'✗ ')+gTxt(tx[j]);e.hidden=false;var tip=document.getElementById('gtip');tip.style.transition='none';gPlace();void tip.offsetWidth;tip.style.transition='';}
 function gStart(){G.on=true;G.i=0;applyVersion('control');
-  for(var k in PRODUCTS){if(PRODUCTS[k]&&PRODUCTS[k].oid===GEX){G.ex=PRODUCTS[k];break;}}
-  var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gtip" role="dialog" aria-live="polite"></div><div id="gring"></div><div id="gcur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 3.3 7.1 3-1.4-3.3-7h6.3z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div>';document.body.appendChild(d);}
+  var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gtip" role="dialog" aria-live="polite"></div><div id="gring"></div><div id="gkey" aria-hidden="true">Enter ↵</div><div id="gcur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 3.3 7.1 3-1.4-3.3-7h6.3z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div>';document.body.appendChild(d);}
   document.documentElement.classList.add('inguide');}
-function gShow(){if(!G.on)gStart();var s=GSTEPS[G.i],n=GSTEPS.length,tx=st('g')[G.i],last=G.i===n-1;
-  if(s.ex&&!G.ex)s={};
-  gStop();
-  var tip=document.getElementById('gtip');
-  tip.innerHTML='<i class="garr"></i><div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===G.i?' class="on"':j<G.i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><div class="gbtns">'+(last?'<span></span>':'<button class="gskip" data-act="gskip">'+st('gSkip')+'</button>')+'<span class="gnav">'+(G.i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></span></div>';
-  tip.classList.toggle('gcenter',!s.sel);
-  // the scene: the main page, with the example product's card and then its product window
-  var want='#/',moved=false;
-  if(location.hash!==want&&location.hash!==''&&location.hash!=='#'){location.hash=want;moved=true;}var q0=document.getElementById('q');if(q0)q0.value='';
-  if(s.modal){if(G.mid!==G.ex.id||!$('#modal').classList.contains('show')){openProduct(G.ex.id);G.mid=G.ex.id;moved=true;}
-    var dd=document.querySelector('#modal .pinfo dl dd'),w=GW[lang]||GW.en;if(dd&&!dd.querySelector('.gmark')&&dd.innerHTML.indexOf(w)>=0)dd.innerHTML=dd.innerHTML.replace(w,'<mark class="gmark">'+w+'</mark>');}
-  else if(G.mid){closeAll();G.mid=null;moved=true;}
-  if(s.toast){errToast(st('notV')(pname(G.ex),1));clearTimeout(errT);}else hideErr();
-  clearTimeout(G.t);G.t=setTimeout(function(){var el=gEls(s)[0];if(el&&!s.modal&&!s.toast){var r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'center'});}gPlace();},moved?320:30);setTimeout(gPlace,480);
-  gPlace();var b=tip.querySelector('[data-act="gnext"]');if(b)try{b.focus({preventScroll:true});}catch(e){}
-  if(s.anim&&!G.mid)gAnim(moved?560:260);}
-// step 2: the cursor appears near the card, glides to its picture, clicks (the card presses in, a ring pulses), then the product window opens
-function gStop(){G.at.forEach(clearTimeout);G.at=[];var c=document.getElementById('gcur');if(c)c.className='';document.querySelectorAll('#app article.gpress').forEach(function(a){a.classList.remove('gpress');});}
-function gAnim(d0){var cur=document.getElementById('gcur'),ring=document.getElementById('gring');if(!cur||!ring)return;
-  var red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var T=function(f,ms){G.at.push(setTimeout(function(){if(G.on&&GSTEPS[G.i].anim&&!G.mid)f();},ms));};
-  var pt=function(){var c=gEls({sel:'card'})[0],th=c&&(c.querySelector('.thumb')||c);if(!th)return null;var r=th.getBoundingClientRect();return {c:c,x:r.left+r.width*0.5,y:r.top+r.height*0.55};};
-  var at=function(x,y){cur.style.transform='translate('+Math.round(x-4)+'px,'+Math.round(y-3)+'px)';}; // the arrow's tip is about 4,3 px from its corner
-  T(function(){var p=pt();if(!p)return;cur.className='';at(red?p.x:Math.min(innerWidth-40,p.x+(innerWidth>600?170:150)),red?p.y:Math.min(innerHeight-40,p.y+50)); /* starts over the next picture, away from the + button */void cur.offsetWidth;cur.className='on';
-    T(function(){var p=pt();if(!p)return;if(!red)cur.className='on move';at(p.x,p.y);
-      T(function(){var p=pt();if(!p)return;cur.className='on press';p.c.classList.add('gpress');ring.style.left=p.x+'px';ring.style.top=p.y+'px';ring.className='';void ring.offsetWidth;ring.className='go';
-        T(function(){p.c.classList.remove('gpress');cur.className='on';openProduct(G.ex.id);G.mid=G.ex.id;gPlace();
-          G.at.push(setTimeout(gPlace,60),setTimeout(gPlace,420),setTimeout(function(){cur.className='';},450));},260);},red?250:1000);},red?150:450);},d0);}
-function gPlace(){if(!G.on)return;var s=GSTEPS[G.i],els=gEls(s),spot=document.getElementById('gspot'),tip=document.getElementById('gtip');if(!spot||!tip)return;
+function gStop(){G.tok++;G.at.forEach(clearTimeout);G.at=[];gCurOff();var k=document.getElementById('gkey');if(k)k.className='';
+  document.querySelectorAll('.gpress,.appress').forEach(function(a){a.classList.remove('gpress','appress');});var sf=$('#searchForm');if(sf)sf.classList.remove('gfoc');}
+function gShow(){if(!G.on)gStart();gStop();gTip();hideErr();$('#toast').classList.remove('show');
+  var k=GSTEPS[G.i],q=$('#q'),ex=gProd(GEX),ok=gProd(GOK);
+  if(!ex||!ok){if(k==='check'||k==='add')k='search';} // (both are in the study store)
+  gClear();
+  // each stage starts from the same scene, whichever way you arrive, so Back and Next work at any moment
+  if(k==='list'||k==='search')gNav('#/',function(){closeAll();q.value='';window.scrollTo(0,0);
+    G.sp=k==='list'?function(){return gVis('.tb2').slice(0,1);}:function(){return [$('#searchForm')];};gReplace();gPlay(k);});
+  else gNav(gHash(),function(){closeAll();gSeen(gCard(GEX));G.sp=gPair;
+    if(k==='add'){openProduct(ex.id);gMarkWord();G.sp=function(){return [gModal()];};}
+    gReplace();gPlay(k);});
+  gPlace();}
+function gPlay(k){
+  if(k==='list')gSeq([[350,function(){var x=document.querySelector('#taskbar .ti[data-k="pasta"]');if(x){x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');}}]]);
+  // 2. click the search box, type the item, wait a second, press Enter
+  else if(k==='search'){var w=gQ(),inp=function(){return $('#q');},rtl=document.documentElement.dir==='rtl',at=function(){var r=inp().getBoundingClientRect();return {x:rtl?r.right-46:r.left+46,y:r.top+r.height/2};};
+    var steps=[[350,function(){var p=at(),tp=document.getElementById('gtip'),tb=(parseFloat(tp.style.top)||0)+tp.offsetHeight;gCurOn({x:p.x+(rtl?-1:1)*Math.min(160,innerWidth*0.25),y:Math.min(innerHeight-60,Math.max(p.y+120,tb+50))});}],
+      [450,function(){gGlide(at());}],
+      [950,function(){gPress(at());$('#searchForm').classList.add('gfoc');}],
+      [450,function(){gCurOff();}]];
+    for(var i=1;i<=w.length;i++)(function(i){steps.push([i===1?150:(w.length>4?120:180),function(){inp().value=w.slice(0,i);}]);})(i);
+    steps.push([1000,function(){var b=$('#searchForm button'),k=document.getElementById('gkey'),r=b.getBoundingClientRect();k.style.left=(r.left+r.width/2)+'px';k.style.top=(r.bottom+12)+'px';k.className='on';}],
+      [380,function(){var b=$('#searchForm button');document.getElementById('gkey').className='on press';b.classList.add('appress');}],
+      [200,function(){$('#searchForm button').classList.remove('appress');$('#searchForm').classList.remove('gfoc');
+        gNav(gHash(),function(){gSeen(gCard(GEX));G.sp=gPair;gReplace();});}],
+      [700,function(){document.getElementById('gkey').className='';}]);
+    gSeq(steps);}
+  // 3. click the first product, its window opens; a second later the animal ingredient is highlighted
+  else if(k==='check'){var ex=gProd(GEX);
+    gSeq([[350,function(){gCurOn(gPt(gThumb(GOK),.5,.55));}],
+      [450,function(){gGlide(gPt(gThumb(GEX),.5,.55));}],
+      [1000,function(){gPress(gPt(gThumb(GEX),.5,.55),gCard(GEX));}],
+      [260,function(){openProduct(ex.id);G.sp=function(){return [gModal()];};gReplace();}],
+      [450,function(){gCurOff();}],
+      [550,function(){gMarkWord();gSay(2,'no');}]]);}
+  // 4. close it, a second later open the second product; two seconds later: no animal ingredients, so add it to the cart; the item is ticked
+  else if(k==='add'){var ok=gProd(GOK),x=function(){return gPt(document.querySelector('#modal.show .x'));};
+    gSeq([[500,function(){var m=document.querySelector('#modal.show .gmark')||gIngDd();gCurOn(gPt(m,1,1.4));}],
+      [450,function(){gGlide(x());}],
+      [1000,function(){gPress(x());}],
+      [260,function(){closeAll();G.sp=gPair;gReplace();}],
+      [1000,function(){gGlide(gPt(gThumb(GOK),.5,.55));}],
+      [1000,function(){gPress(gPt(gThumb(GOK),.5,.55),gCard(GOK));}],
+      [260,function(){openProduct(ok.id);G.sp=function(){return [gModal()];};gReplace();}],
+      [450,function(){gCurOff();}],
+      [1550,function(){gMarkAll();gSay(2,'ok');}],
+      [900,function(){var b=document.querySelector('#modal.show .buy .cta');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest'});gCurOn(gPt(gIngDd(),.5,1.3));}],
+      [450,function(){gGlide(gPt(document.querySelector('#modal.show .buy .cta')));}],
+      [1000,function(){var b=document.querySelector('#modal.show .buy .cta');gPress(gPt(b),b,'appress');}],
+      [260,function(){setQty(ok.id,1);gBar();}],
+      [900,function(){gCurOff();closeAll();G.sp=function(){return gVis('.tb2').slice(0,1);};gReplace();gSay(3,'ok');
+        var c=document.querySelector('#taskbar .ti[data-k="pasta"]');if(c){c.classList.remove('tooli');void c.offsetWidth;c.classList.add('tooli');}}]]);}}
+function gPlace(){if(!G.on)return;var els=gEls(),spot=document.getElementById('gspot'),tip=document.getElementById('gtip');if(!spot||!tip)return;
   var vw=innerWidth,vh=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
-  if(!els.length||!s.sel){spot.className='gnone';spot.style.left=vw/2+'px';spot.style.top=vh/2+'px';spot.style.width='0px';spot.style.height='0px';
+  if(!els.length){spot.className='gnone';spot.style.left=vw/2+'px';spot.style.top=vh/2+'px';spot.style.width='0px';spot.style.height='0px';
     tip.style.left=Math.max(10,(vw-tw)/2)+'px';tip.style.top=Math.max(10,(vh-th)/2)+'px';tip.dataset.side='';return;}
-  var L=1e9,T=1e9,R=-1e9,B=-1e9;els.forEach(function(e){var r=e.getBoundingClientRect();L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom);});
+  // a product window: if the screen is tall enough, it moves down a little so the tip fits above it, with nothing covered
+  var md=$('#modal'),m=els[0].id==='modal'?els[0]:null,sh=0,sh0=md?parseFloat(md.style.marginTop)||0:0;
+  if(m){var nat=(vh-m.offsetHeight)/2;sh=Math.max(0,th+31-nat);if(sh>nat-8)sh=0;if(sh!==sh0)m.style.marginTop=sh?sh+'px':'';}else if(md&&sh0&&!md.classList.contains('show'))md.style.marginTop='';
+  var L=1e9,T=1e9,R=-1e9,B=-1e9;els.forEach(function(e){var r=e.getBoundingClientRect(),d=e===m?sh-sh0:0;L=Math.min(L,r.left);T=Math.min(T,r.top+d);R=Math.max(R,r.right);B=Math.max(B,r.bottom+d);});
   var pad=7;L=Math.max(4,L-pad);T=Math.max(4,T-pad);R=Math.min(vw-4,R+pad);B=Math.min(vh-4,B+pad);
   spot.className='';spot.style.left=L+'px';spot.style.top=T+'px';spot.style.width=(R-L)+'px';spot.style.height=(B-T)+'px';
   var gap=16,below=B+gap+th<=vh-8,above=T-gap-th>=8,side,top;
   var cx=(L+R)/2;
   if(below&&(B<vh*0.6||!above)){side='top';top=B+gap;}else if(above){side='bottom';top=T-gap-th;}
   else{side='';top=Math.max(8,Math.min(vh-th-8,B-th-12));
-    // the product window fills the screen (phones, short screens): keep the ingredient list visible, the arrow on the highlighted word
-    var dd=(s.modal||s.anim&&G.mid)&&document.querySelector('#modal .pinfo dl dd');
-    if(dd){var dr=dd.getBoundingClientRect(),mr=(document.querySelector('#modal .gmark')||dd).getBoundingClientRect();
-      if(dr.top-gap-th>=8){side='bottom';top=dr.top-gap-th;cx=(mr.left+mr.right)/2;}else if(dr.bottom+gap+th<=vh-8){side='top';top=dr.bottom+gap;cx=(mr.left+mr.right)/2;}}}
+    // the product window fills the screen (phones, short screens): keep the ingredient list visible, the arrow on it
+    var dd=els[0].id==='modal'&&gIngDd();
+    if(dd){var dm=sh-sh0,dr=dd.getBoundingClientRect(),mr=(dd.querySelector('mark')||dd).getBoundingClientRect(),mx=Math.min(mr.right,mr.left+Math.min(mr.width,120));
+      if(dr.top+dm-gap-th>=8){side='bottom';top=dr.top+dm-gap-th;cx=(mr.left+mx)/2;}else if(dr.bottom+dm+gap+th<=vh-8){side='top';top=dr.bottom+dm+gap;cx=(mr.left+mx)/2;}}}
   var left=Math.max(10,Math.min(vw-tw-10,cx-tw/2));
   tip.style.left=left+'px';tip.style.top=top+'px';tip.dataset.side=side;
   var a=tip.querySelector('.garr');if(a)a.style.left=Math.max(18,Math.min(tw-18,cx-left))+'px';}
 function gGo(d){if(!G.on)return;var n=GSTEPS.length;if(G.i+d>=n)return gEnd();G.i=Math.max(0,G.i+d);gShow();}
-function gEnd(quiet){clearTimeout(G.t);gStop();G.on=false;G.mid=null;var g=document.getElementById('guide');if(g)g.remove();document.documentElement.classList.remove('inguide');
-  hideErr();closeAll();if(quiet)return;
-  var q=document.getElementById('q');if(q)q.value='';
+function gEnd(quiet){gStop();G.on=false;G.sp=null;var g=document.getElementById('guide');if(g)g.remove();document.documentElement.classList.remove('inguide');
+  hideErr();$('#toast').classList.remove('show');closeAll();$('#modal').style.marginTop='';cart={};save();badge();
+  var q=document.getElementById('q');if(q)q.value='';if(quiet)return;
   SS.guided=1;SS.phase='brief';applyVersion(curVer());window.scrollTo(0,0);ssave();studyRender();}
 window.addEventListener('resize',function(){if(G.on)gPlace();});
 window.addEventListener('scroll',function(){if(G.on)gPlace();},{passive:true});
@@ -539,6 +611,7 @@ if(true){
   if(DEMO){var _opD=openProduct;openProduct=function(id){_opD(id);var dl=document.querySelector('#modal dl');if(dl&&!document.querySelector('#modal .dingh'))dl.insertAdjacentHTML('beforebegin','<div class="dingh">'+({en:'Ingredient list',zh:'配料表',he:'רשימת רכיבים'}[lang]||'Ingredient list')+'</div>');;var pp=PRODUCTS[id],pr=document.querySelector('#modal .pinfo .price');if(pp&&pp.oid===493&&pr&&!document.querySelector('#modal .drev'))pr.insertAdjacentHTML('afterend','<span class="drev">★★★★☆<u>80,000 reviews</u></span>');if(AP.on)apGrow(id);};}
   var _sq=setQty;setQty=function(id,q){_sq(id,q);if(STUDY&&SS&&SS.phase==='task'){studyRender();if(TASK&&!TASK.allf&&covered(true).length>=curList().length){TASK.allf=1;setTimeout(function(){if(SS.phase!=='task')return;if(!DEMO)toast(st('allFound'));document.querySelectorAll('.finbtn').forEach(function(x){if(!x.offsetParent)return;x.classList.remove('tooli','tooli3');void x.offsetWidth;x.classList.add('tooli3');setTimeout(function(){x.classList.remove('tooli3');},3800);});},700);}}};
   $('#searchForm').addEventListener('submit',function(){if(STUDY&&TASK)TASK.searches++;});
+  var _bpG=byPop;byPop=function(a,b){if(G.on){var i=a.oid===GEX?0:a.oid===GOK?1:9,j=b.oid===GEX?0:b.oid===GOK?1:9;if(i!==j)return i-j;}return _bpG(a,b);}; // gPin: during the guide, egg pasta then Alma's farfalle lead the pasta results
   window.addEventListener('hashchange',function(){if(STUDY&&TASK&&curVer()==='category'&&/^#\/c\/plant(\/|$)/.test(location.hash))TASK.feature++;});
 }
 
@@ -572,6 +645,7 @@ var ITN=null;function itemOf(q){if(!ITN){ITN={};var ks=[];LISTS.slice(0,3).forEa
 // where the first vegan product appears when searching a list item (filter off): a place drawn once at random from 6 to 12, the same for everyone
 var LEADAT={milk:8,sausages:11,bread:10,chocolate:6,burgers:8,yogurt:12,cookies:9,cereal:12,icecream:10,chocmilk:9,crackers:7,bars:8};
 function viewSearch(q){LEAD=5;LEADX=0;
+  if(G.on&&!DEMO&&q.trim()===gQ()){LEAD=0;return '<div class="crumb"><a href="#/">'+t('home')+'</a> › '+t('search')+'</div>'+listView(PRODUCTS.filter(function(p){return p&&secIs(p,'Pasta');}),'<h1>'+esc(t('results')(q))+'</h1>','',null);} // the guide's practice search (see gPin)
   // words must all match (AND); if nothing matches, any word may match (OR)
   var k=q.toLowerCase().trim();
   var words=k.replace(/(纯素|素食)/g,' $1 ').split(/\s+/).filter(Boolean);

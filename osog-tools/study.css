@@ -262,6 +262,18 @@ mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;bo
 #gring.go{animation:gring .6s ease-out;}
 @keyframes gring{0%{opacity:1;transform:scale(.25);}100%{opacity:0;transform:scale(1.5);}}
 #app article.gpress{transform:scale(.97);transition:transform .12s ease;}
-@media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}#gcur.move{transition:opacity .25s ease;}#gring.go{animation:none;}}
+#gtip .gst{margin:-6px 0 14px;padding:8px 11px;border-radius:10px;font-size:14px;line-height:1.45;font-weight:600;animation:gstin .35s ease;}
+#gtip .gst.no{background:#fef2f2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fecaca;}
+#gtip .gst.ok{background:#ecfdf3;color:#15803d;box-shadow:inset 0 0 0 1px #bbf7d0;}
+@keyframes gstin{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+#modal mark.gmark{animation:gmpop .7s ease-out 2;}
+@keyframes gmpop{0%{box-shadow:0 0 0 2px #f59e0b,0 0 0 0 rgba(245,158,11,.7);}100%{box-shadow:0 0 0 2px #f59e0b,0 0 0 12px rgba(245,158,11,0);}}
+mark.gok{background:#dcfce7;color:inherit;border-radius:4px;padding:1px 3px;box-shadow:0 0 0 2px #22c55e;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:gokin .5s ease;}
+@keyframes gokin{from{background:transparent;box-shadow:0 0 0 2px rgba(34,197,94,0);}}
+#gkey{position:fixed;left:0;top:0;padding:7px 13px 8px;border-radius:9px;background:#fff;color:#111;font:700 14px/1 system-ui,sans-serif;border:1px solid #d1d5db;box-shadow:0 3px 0 #9ca3af,0 8px 20px rgba(0,0,0,.3);opacity:0;transform:translate(-50%,0) scale(.8);transition:opacity .2s ease,transform .2s ease,box-shadow .1s ease;pointer-events:none;white-space:nowrap;direction:ltr;}
+#gkey.on{opacity:1;transform:translate(-50%,0) scale(1);}
+#gkey.press{transform:translate(-50%,3px) scale(1);box-shadow:0 0 0 #9ca3af,0 4px 10px rgba(0,0,0,.3);}
+html.inguide #searchForm.gfoc{box-shadow:0 0 0 3px rgba(37,99,235,.3);}
+@media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}#gcur.move{transition:opacity .25s ease;}#gring.go{animation:none;}#gtip .gst,#modal mark.gmark,mark.gok{animation:none;}#gkey{transition:none;}}
 /* the Checkout button glows 3 times once every item on the list is in the cart */
 .tooli3{animation:toolglow 1.2s ease-in-out 3;position:relative;z-index:2;}
