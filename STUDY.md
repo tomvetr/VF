@@ -1,6 +1,6 @@
 # Vegan filter study — how the study site works
 
-Participant link: `https://tomvetr.github.io/VF/study.html` (version 2: balanced block allocation, survey `klBC2e`).
+Participant link: `https://tomvetr.github.io/VF/study.html` (version 2: balanced block allocation, survey `mMEGRZ`).
 
 Version 1 (each participant randomised independently in the browser, survey `9fCd5d`) stays available unchanged at `https://tomvetr.github.io/VF/study_v1.html`.
 

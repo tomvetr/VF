@@ -28,6 +28,8 @@ async function open(browser, file, query, context) {
   await page.waitForFunction(() => window.SS || document.querySelector('[data-act=aretry]'), null, { timeout: 30000 });
   return { ctx, page, seen };
 }
+// agree on the consent screen; the first time, the quick guide follows: skip it to reach the store briefing
+const agree = async (page) => { await page.click('[data-to="guide"],[data-to="brief"]'); const g = await page.waitForSelector('[data-act="gskip"]', { timeout: 3000 }).catch(() => null); if (g) await g.click(); await page.waitForFunction(() => SS.phase === 'brief'); };
 const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: SS.alt, order: SS.order, lists: SS.lists, alloc: SS.alloc, pid: SS.pid } : null));
 
 (async () => {
@@ -79,7 +81,7 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     const pid = hex24();
     const { ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${pid}&STUDY_ID=study1&SESSION_ID=s`);
     const first = await ssOf(page), calls = (await stats()).calls, next = liveNext();
-    await page.click('[data-to="brief"]'); // agree, so there is progress to keep
+    await agree(page); // agree, so there is progress to keep
     await page.reload();
     await page.waitForFunction(() => window.SS);
     const again = await ssOf(page);
@@ -186,26 +188,27 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     check('"Additional information" link on the first screen, opens in a new tab', !!info && (await info.textContent()) === 'Additional information' && (await info.getAttribute('target')) === '_blank');
     const r = await fetch(`${BASE}/participant-information.html`);
     check('the information page loads', r.status === 200 && (await r.text()).includes('Online Grocery Shopping Study'));
-    await page.click('[data-to="brief"]');
+    await agree(page);
     for (let s = 0; s < 3; s++) {
       await page.click('[data-to="task"]');
       await page.waitForTimeout(400);
       await page.evaluate(() => { curList().forEach((k) => { const id = Object.keys(PRODUCTS).find((i) => PRODUCTS[i].v && ITEMS[k].m(PRODUCTS[i])); setQty(id, 1); }); });
       await page.waitForTimeout(300);
       await page.click('.finbtn:visible');
-      await page.click('[data-act="sans"][data-v="4"]');
+      await page.click('[data-act="sans"][data-k="ease"][data-v="4"]');
+      await page.click('[data-act="sans"][data-k="choice"][data-v="5"]');
       await page.click('[data-act="snext"]');
     }
     const ss = await ssOf(page); // read before the page leaves for the survey
     await page.click('[data-act="ssurvey"]');
     await page.waitForTimeout(800);
     const u = seen.survey ? new URL(seen.survey) : null, q = u ? u.searchParams : new URLSearchParams();
-    check('redirected to the new survey (klBC2e)', !!u && u.origin + u.pathname === 'https://survey.zohopublic.eu/zs/klBC2e', seen.survey && seen.survey.slice(0, 60));
+    check('redirected to the new survey (mMEGRZ)', !!u && u.origin + u.pathname === 'https://survey.zohopublic.eu/zs/mMEGRZ', seen.survey && seen.survey.slice(0, 60));
     check('Prolific IDs passed on', q.get('PROLIFIC_PID') === pid && q.get('STUDY_ID') === 'study1' && q.get('SESSION_ID') === sess);
     check('group, alt and store order match the allocation', q.get('group') === ss.group && q.get('alt') === ss.alt && q.get('order') === ss.order.map((v) => VKEY[v]).join(''));
     check('shopping lists per store match the allocation', ['c', 'f', 'a'].every((k) => Number(q.get(k + '_list')) === ss.lists[ss.order.findIndex((v) => VKEY[v] === k)] + 1));
     check('alloc=live and seq passed on', q.get('alloc') === 'live' && Number(q.get('seq')) === ss.alloc.seq);
-    check('all 4 items found in every store, ease 4 recorded', ['c', 'f', 'a'].every((k) => q.get(k + '_found') === '4' && q.get(k + '_ease') === '4'));
+    check('all 4 items found in every store, ease 4 and choice 5 recorded', ['c', 'f', 'a'].every((k) => q.get(k + '_found') === '4' && q.get(k + '_ease') === '4' && q.get(k + '_choice') === '5'));
     check('database row matches what was sent', sql(`select grp||store_order||list_order from vf_alloc.allocations join vf_alloc.configs using (config_id) where pool='live' and seq=${ss.alloc.seq}`) === cfgOf(ss));
     await ctx.close();
   }
