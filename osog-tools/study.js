@@ -274,7 +274,7 @@ function studyRender(){
   if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
 }
 function startTask(){
-  TASK={t0:Date.now(),clicks:0,pages:0,searches:0,feature:0,mistakes:0,offlist:0};SS.phase='task';ssave();studyRender();
+  TASK={t0:Date.now(),last:Date.now(),paused:0,npause:0,clicks:0,pages:0,searches:0,feature:0,mistakes:0,offlist:0};SS.phase='task';ssave();studyRender();
   if(SS.step===0&&DEMO)setTimeout(introFirst,320); // the study: the guide has just shown the shopping list, so it is not highlighted again
   if(!DEMO)setTimeout(introTool,320); // in the demo the filter glows when Z is pressed
 }
@@ -607,7 +607,7 @@ function studyFinish(){
 function endTask(){
   var ids=Object.keys(cart),k=VK[curVer()],o=SS.res[k]||{};
   o.list=SS.lists[SS.step]+1;o.pos=SS.step+1;
-  if(TASK){o.time=Math.round(((TASK.pauseAt||Date.now())-TASK.t0)/1000);o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
+  if(TASK){o.time=Math.round((tNow()-TASK.t0)/1000);o.paused=Math.round(TASK.paused/1000);o.pauses=TASK.npause;o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
   o.items=ids.length;o.found=covered(true).length;o.nonvegan=TASK?TASK.mistakes:0;o.offlist=TASK?TASK.offlist:0;
   o.cart=ids.map(function(id){return DATA[id][0];}).join('-');
   hideErr();
@@ -616,7 +616,7 @@ function endTask(){
 function surveyUrl(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
-  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','ease','choice','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
+  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','paused','pauses','ease','choice','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
   var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
   return SURVEY_URL+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
@@ -732,8 +732,17 @@ function viewSearch(q){LEAD=5;LEADX=0;
 /* ---------- timer and mistake counter in the task bar ---------- */
 function STATS(){return '<span class="tbst"><span class="tbt">⏱ <b class="tbTime">'+fmtT(statT())+'</b></span><span class="tbm">'+st('mist')+': <b class="tbMist">'+statM()+'</b></span></span>';}
 function curRes(){return (SS&&SS.res[VK[curVer()]])||{};}
-function statT(){if(TASK)return ((TASK.pauseAt||Date.now())-TASK.t0)/1000;var o=curRes();return SS&&SS.phase==='brief'?0:(o.time||0);}
+function statT(){if(TASK)return (tNow()-TASK.t0)/1000;var o=curRes();return SS&&SS.phase==='brief'?0:(o.time||0);}
 function statM(){if(TASK)return TASK.mistakes;var o=curRes();return SS&&SS.phase==='brief'?0:(o.nonvegan||0);}
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function updStats(){var tt=fmtT(statT()),m=String(statM());document.querySelectorAll('.tbTime').forEach(function(a){a.textContent=tt;});document.querySelectorAll('.tbMist').forEach(function(b){if(b.textContent!==m){b.textContent=m;var w=b.parentNode;w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}});}
-setInterval(function(){if(STUDY&&TASK)updStats();},500);
+setInterval(function(){if(!TASK)document.documentElement.classList.remove('tpaused');if(STUDY&&TASK){if(SS.phase==='task'&&!TASK.idleAt&&Date.now()-TASK.last>IDLE_MS)idleStop(TASK.last+IDLE_MS);updStats();}},500);
+// the store's timer stops while the participant is away (tab hidden, window minimised, phone locked) and when there has been no
+// input for 30 seconds (it then stops as of the 30th second); any mouse, touch, scroll or key input starts it again.
+// The time stopped is sent as X_paused (seconds) and the number of stops as X_pauses. Not in the demo, which plays itself.
+var IDLE_MS=30000;
+function tNow(){return TASK.pauseAt||TASK.idleAt||Date.now();}
+function idleStop(at){if(DEMO||!TASK||TASK.idleAt||TASK.pauseAt||SS.phase!=='task')return;TASK.idleAt=Math.min(at,Date.now());TASK.npause++;document.documentElement.classList.add('tpaused');updStats();}
+function idleGo(){var now=Date.now();TASK.last=now;if(!TASK.idleAt)return;var d=now-TASK.idleAt;TASK.t0+=d;TASK.paused+=d;delete TASK.idleAt;document.documentElement.classList.remove('tpaused');updStats();}
+['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(function(ev){window.addEventListener(ev,function(){if(STUDY&&TASK&&!document.hidden)idleGo();},{capture:true,passive:true});});
+document.addEventListener('visibilitychange',function(){if(!STUDY||!TASK)return;if(document.hidden)idleStop(Date.now());else idleGo();});

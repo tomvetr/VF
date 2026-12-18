@@ -59,7 +59,9 @@ Per store, with prefix `c_` (plain store), `f_` (vegan filter) and `a_` (label o
 |---|---|
 | `list` | Which shopping list (1–3) |
 | `pos` | Position in the order (1–3) |
-| `time` | Seconds from entering the store until Checkout |
+| `time` | Active seconds from entering the store until Checkout. The timer stops while the participant is away (tab hidden, window minimised, phone locked) and after 30 seconds with no mouse, touch, scroll or key input (it stops as of the 30th second, so a pause of 2 minutes adds 30 seconds); any input starts it again. The on-screen timer stops too (it greys out) |
+| `paused` | Seconds removed from `time` by those stops (away + idle beyond 30 s). Wall-clock time in the store = `time` + `paused` |
+| `pauses` | Number of stops |
 | `clicks` | Clicks during the task |
 | `pages` | Product pages opened |
 | `search` | Searches made |

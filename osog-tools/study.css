@@ -288,3 +288,4 @@ html.inguide #searchForm.gfoc{box-shadow:0 0 0 3px rgba(37,99,235,.3);}
 html.vg #modal .buy .cta.added{background:#0b7a3b;}
 @keyframes addok{0%{scale:.92;}60%{scale:1.04;}100%{scale:1;}}
 @media (prefers-reduced-motion:reduce){.bpush,#modal .buy .cta.added{animation:none!important;}}
+html.tpaused .tbt{opacity:.45;} /* the timer is stopped: away or no input for 30 s */
