@@ -1484,7 +1484,7 @@ function endTask(){
 function surveyUrl(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
-  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','paused','pauses','ease','choice','cart'].forEach(function(f){q[k+'_'+f]=o[f]===undefined?'':o[f];});});
+  ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','paused','ease','choice','cart'].forEach(function(f){if(f==='paused'&&k!=='c')return;q[k+'_'+f]=o[f]===undefined?'':o[f];});}); // of the stop data only c_paused is sent
   var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
   return SURVEY_URL+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
