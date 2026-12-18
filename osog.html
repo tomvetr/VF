@@ -374,6 +374,7 @@ html.vg #modal .buy .cta.added{background:#0b7a3b;}
 @keyframes addok{0%{scale:.92;}60%{scale:1.04;}100%{scale:1;}}
 @media (prefers-reduced-motion:reduce){.bpush,#modal .buy .cta.added{animation:none!important;}}
 html.tpaused .tbt{opacity:.45;} /* the timer is stopped: away or no input for 30 s */
+.sbox .tup{font-size:16.5px;font-weight:600;color:#15803d;margin:-4px 0 16px;} /* time limit reached: how many items were found */
 
   img.ph{width:100%;height:100%;object-fit:contain;display:block;background:#fff;}
   .thumb:has(img.ph){height:170px;background:#fff;}
@@ -915,11 +916,11 @@ en:{introT:"Online shopping study",
  dlistT:'<span class="vg">Vegan</span> grocery list',allVegan:'The entire supermarket is now vegan! 🌱',dgo:'Start shopping',notVd:'This item is not vegan.',allFoundD:'Everything on your list is in your cart!',dDoneT:'Woohoo! You did it!',dDoneP:'Everything in your cart is 100% vegan 💚',dDoneS:'Vegan shopping has never been this easy!',dAgain:'Shop again',
  info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn\'t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn\'t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
- control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:function(n,m){return 'This product is not vegan. Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey. You can click on the items to check the ingredient list. Mistakes: '+m;},needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
+ control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:'<b>This product is not vegan.</b> Vegan products contain no animal ingredients: no meat, dairy, eggs or honey. You can click on the items to check the ingredient list.',needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
  filter:'Turn on the filter to see only vegan products.',
  label:'Vegan products have a "Vegan" label under the ingredient list on the product page.',
  category:'The "Plant-based" category has vegan milk and meat alternatives.',
- listP:'Buy one vegan product for each item:',go:'Go to the store',finish:'Checkout',finishedT:'Finished!',mist:'Mistakes',
+ listP:'Buy one vegan product for each item:',go:'Go to the store',finish:'Checkout',finishedT:'Finished!',timeUpT:'Time\'s up!',timeUpP:function(x,n){return x?'Congratulations, you found '+x+' of the '+n+' items in this store.':'Let\'s move on.';},mist:'Mistakes',
  confirm:function(h,n){return 'You haven\'t found all the items on your list yet ('+h+' of '+n+' found). Are you sure you want to check out?';},keep:'Keep shopping',fin:'Checkout',allFound:'You found all the items! Press Checkout to continue.',
  q1:'How easy was it to find the items on your list?',q1a:'Very difficult',q1b:'Very easy',
  q2:'How sure are you that everything in your cart is vegan?',q2a:'Not sure at all',q2b:'Completely sure',
@@ -940,11 +941,11 @@ zh:{introT:"网上购物研究",
  dlistT:'<span class="vg">纯素</span>购物清单',allVegan:'整个超市现在都是纯素的！🌱',dgo:'开始购物',notVd:'这件商品不是纯素的。',allFoundD:'清单上的商品都已加入购物车！',dDoneT:'太棒了！你做到了！',dDoneP:'购物车里的商品100%纯素 💚',dDoneS:'纯素购物从来没有这么简单！',dAgain:'再逛一次',
  info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
- control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:function(n,m){return '这件商品不是纯素的。纯素商品不含任何动物来源的成分：不含肉、鱼、奶制品、蛋或蜂蜜。你可以点击商品查看配料表。错误：'+m;},needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
+ control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:'<b>这件商品不是纯素的。</b>纯素商品不含任何动物来源的成分：不含肉、奶制品、蛋或蜂蜜。你可以点击商品查看配料表。',needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
  filter:'打开筛选，只显示纯素商品。',
  label:'纯素商品的详情页上，配料表下方有"纯素"标签。',
  category:'"植物基"分类里有纯素的植物奶和植物肉。',
- listP:'请为每一项各买一件纯素商品：',go:'进入超市',finish:'结账',finishedT:'完成了！',mist:'错误',
+ listP:'请为每一项各买一件纯素商品：',go:'进入超市',finish:'结账',finishedT:'完成了！',timeUpT:'时间到！',timeUpP:function(x,n){return x?'恭喜，你在这家超市找到了'+n+'项中的'+x+'项。':'我们继续吧。';},mist:'错误',
  confirm:function(h,n){return '你还没有找到清单上的所有商品（已找到 '+n+' 项中的 '+h+' 项）。确定要结账吗？';},keep:'继续购物',fin:'结账',allFound:'你已找到所有商品！请点击"结账"继续。',
  q1:'找到清单上的商品有多容易？',q1a:'非常困难',q1b:'非常容易',
  q2:'你有多确定购物车里的所有商品都是纯素的？',q2a:'完全不确定',q2b:'完全确定',
@@ -965,11 +966,11 @@ he:{introT:"מחקר קנייה אונליין",
  dlistT:'רשימת קניות <span class="vg">טבעונית</span>',allVegan:'כל הסופרמרקט טבעוני עכשיו! 🌱',dgo:'להתחיל לקנות',notVd:'המוצר הזה אינו טבעוני.',allFoundD:'כל הפריטים מהרשימה בעגלה!',dDoneT:'יש! הצלחתם!',dDoneP:'כל מה שבעגלה טבעוני ב-100% 💚',dDoneS:'קנייה טבעונית מעולם לא הייתה קלה כל כך!',dAgain:'לקנות שוב',
  info:'מידע נוסף',infoS:' על התשלום, הפרישה מהמחקר ואופן הטיפול בנתונים (באנגלית).',prepT:'מכינים את המחקר…',prepP:'זה ייקח כמה שניות.',connT:'בעיית חיבור',connP:'לא הצלחנו להתחבר לשרת המחקר. בדקו את החיבור לאינטרנט ונסו שוב.',connP2:'אם זה עדיין לא עובד, אפשר להמשיך בכל זאת.',retry:'נסו שוב',goLocal:'להמשיך בכל זאת',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
  start:'התחלה',taskT:function(n){return 'חנות '+n+' מתוך 3';},
- control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:function(n,m){return 'המוצר הזה אינו טבעוני. מוצרים טבעוניים אינם מכילים רכיבים מן החי: לא בשר, דגים, מוצרי חלב, ביצים או דבש. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים. טעויות: '+m;},needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
+ control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:'<b>המוצר הזה אינו טבעוני.</b> מוצרים טבעוניים אינם מכילים רכיבים מן החי: לא בשר, מוצרי חלב, ביצים או דבש. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים.',needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
  filter:'הפעילו את הפילטר כדי לראות רק מוצרים טבעוניים.',
  label:'למוצרים טבעוניים יש תווית "טבעוני" מתחת לרשימת הרכיבים בעמוד המוצר.',
  category:'בקטגוריית "מבוסס צמחים" יש תחליפי חלב ובשר טבעוניים.',
- listP:'קנו מוצר טבעוני אחד לכל פריט:',go:'כניסה לחנות',finish:'לקופה',finishedT:'סיימתם!',mist:'טעויות',
+ listP:'קנו מוצר טבעוני אחד לכל פריט:',go:'כניסה לחנות',finish:'לקופה',finishedT:'סיימתם!',timeUpT:'הזמן נגמר!',timeUpP:function(x,n){return x?'כל הכבוד, מצאתם '+x+' מתוך '+n+' הפריטים בחנות הזו.':'ממשיכים הלאה.';},mist:'טעויות',
  confirm:function(h,n){return 'עדיין לא מצאתם את כל הפריטים ברשימה (נמצאו '+h+' מתוך '+n+'). אתם בטוחים שאתם רוצים לעבור לקופה?';},keep:'המשך קנייה',fin:'לקופה',allFound:'מצאתם את כל הפריטים! לחצו על "לקופה" כדי להמשיך.',
  q1:'עד כמה היה קל למצוא את הפריטים ברשימה?',q1a:'קשה מאוד',q1b:'קל מאוד',
  q2:'עד כמה אתם בטוחים שכל המוצרים בעגלה טבעוניים?',q2a:'בכלל לא בטוח/ה',q2b:'בטוח/ה לגמרי',
@@ -1133,7 +1134,7 @@ function studyRender(){
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
   else if(SS.phase==='q'){var r=SS.res[VK[curVer()]]||{};
     var sc=function(key,qa,qb,q){return '<div class="q">'+st(q)+'</div><div class="scale">'+[1,2,3,4,5,6,7].map(function(n){return '<button data-act="sans" data-k="'+key+'" data-v="'+n+'" class="'+(r[key]===n?'on':'')+'">'+n+'</button>';}).join('')+'</div><div class="scl"><span>'+st(qa)+'</span><span>'+st(qb)+'</span></div>';};
-    h='<h2>'+st('finishedT')+'</h2>'+sc('ease','q1a','q1b','q1')+sc('choice','q3a','q3b','q3')+'<button class="cta" data-act="snext"'+(r.ease&&r.choice?'':' disabled')+'>'+st('next')+'</button>';}
+    h=(r.timeout?'<h2>'+st('timeUpT')+'</h2><p class="tup">'+st('timeUpP')(r.found||0,curList().length)+'</p>':'<h2>'+st('finishedT')+'</h2>')+sc('ease','q1a','q1b','q1')+sc('choice','q3a','q3b','q3')+'<button class="cta" data-act="snext"'+(r.ease&&r.choice?'':' disabled')+'>'+st('next')+'</button>';}
   else if(DEMO&&SS.phase==='done'){h='<div class="dhero" aria-hidden="true"><span>🎉</span><span>🌱</span><span>🥳</span></div><h2>'+st('dDoneT')+'</h2><p class="dbig">'+st('dDoneP')+'</p><p class="dsub">'+st('dDoneS')+'</p>';
     if(!studyRender.partied){studyRender.partied=1;setTimeout(function(){party(true);},250);}} // demo finale: one more confetti burst
   else if(SS.phase==='done')h='<h2>'+st('doneT')+'</h2><p>'+st('doneP')+'</p><button class="cta" data-act="ssurvey">'+st('doneB')+'</button>';
@@ -1286,7 +1287,7 @@ function introTool(){var v=curVer(),sel=v==='filter'?'.hrow .vegan, .mveg .vegan
 function introFirst(){var x=document.querySelector('#taskbar .ti[data-k="'+curList()[0]+'"]');if(!x)return;x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');setTimeout(function(){x.classList.remove('tooli');},2600);}
 function introList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('intro');void t.offsetWidth;t.classList.add('intro');setTimeout(function(){t.classList.remove('intro');},2600);}
 var errT;function hideErr(){clearTimeout(errT);$('#toast').classList.remove('show','err','warn');}
-function errToast(m,kind){var e=$('#toast');e.innerHTML='<span class="tmsg"></span><button class="tx" data-act="tclose" aria-label="'+st('close')+'">✕</button>';e.firstChild.textContent=m;
+function errToast(m,kind,html){var e=$('#toast');e.innerHTML='<span class="tmsg"></span><button class="tx" data-act="tclose" aria-label="'+st('close')+'">✕</button>';if(html)e.firstChild.innerHTML=m;else e.firstChild.textContent=m;
   e.classList.remove('err','warn');e.classList.add('show',kind||'err');clearTimeout(errT);clearTimeout(toastT);errT=setTimeout(hideErr,kind==='warn'?4500:DEMO?3500:7000);} // the not-vegan message is long: 7 s (it can be closed)
 function flashList(){var t=document.querySelector('.tb2');if(!t)return;t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');setTimeout(function(){t.classList.remove('flash');},1600);}
 // Checkout glows when the whole list is in the cart, then again every 6 seconds until it is clicked (it stops if an item is taken out, and starts again when the list is complete)
@@ -1471,12 +1472,13 @@ function studyFinish(){
   if(h<n){closeAll();if(TASK)TASK.pauseAt=Date.now();SS.phase='confirm';studyRender();return;}
   endTask();
 }
-function endTask(){
+function endTask(up){
   var ids=Object.keys(cart),k=VK[curVer()],o=SS.res[k]||{};
   o.list=SS.lists[SS.step]+1;o.pos=SS.step+1;
   if(TASK){o.time=Math.round((tNow()-TASK.t0)/1000);o.paused=Math.round(TASK.paused/1000);o.pauses=TASK.npause;o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
   o.items=ids.length;o.found=covered(true).length;o.nonvegan=TASK?TASK.mistakes:0;o.offlist=TASK?TASK.offlist:0;
   o.cart=ids.map(function(id){return DATA[id][0];}).join('-');
+  if(up){o.timeout=1;o.rtime=o.time;o.time=o.found?Math.round(600*curList().length/o.found):2400;} // time limit reached: time = 600×4 / items found (2400 if none)
   hideErr();
   SS.res[k]=o;TASK=null;SS.phase=DEMO?'done':'q';closeAll();ssave();studyRender();
 }
@@ -1496,7 +1498,7 @@ document.addEventListener('click',function(e){
   if(a==='slist'){e.stopImmediatePropagation();closeAll();location.hash='#/s/'+encodeURIComponent(L(TERMS[el.dataset.k]));return;}
   if(a==='tclose'){e.stopImmediatePropagation();hideErr();return;}
   if(a==='inc'&&SS.phase==='task'&&!cart[el.dataset.id]){var pr=PRODUCTS[el.dataset.id];
-    if(!pr.v){e.stopImmediatePropagation();e.preventDefault();if(TASK)TASK.mistakes++;updStats();errToast(DEMO?st('notVd'):st('notV')(pname(pr),TASK?TASK.mistakes:0));return;}
+    if(!pr.v){e.stopImmediatePropagation();e.preventDefault();if(TASK)TASK.mistakes++;updStats();if(DEMO)errToast(st('notVd'));else errToast(st('notV'),'err',true);return;}
     if(!DEMO&&!onList(pr)){e.stopImmediatePropagation();e.preventDefault();if(TASK)TASK.offlist++;errToast(st('offL')(pname(pr)),'warn');flashList();return;}}
   if(a==='sgo'){var to=el.dataset.to;if(to==='exit'||to==='intro'){SS.phase=to;ssave();studyRender();return;}
     if(to==='task'){if(SS.phase==='confirm'){if(TASK&&TASK.pauseAt){TASK.t0+=Date.now()-TASK.pauseAt;delete TASK.pauseAt;}SS.phase='task';studyRender();}else startTask();}
@@ -1599,15 +1601,15 @@ function viewSearch(q){LEAD=5;LEADX=0;
 /* ---------- timer and mistake counter in the task bar ---------- */
 function STATS(){return '<span class="tbst"><span class="tbt">⏱ <b class="tbTime">'+fmtT(statT())+'</b></span><span class="tbm">'+st('mist')+': <b class="tbMist">'+statM()+'</b></span></span>';}
 function curRes(){return (SS&&SS.res[VK[curVer()]])||{};}
-function statT(){if(TASK)return (tNow()-TASK.t0)/1000;var o=curRes();return SS&&SS.phase==='brief'?0:(o.time||0);}
+function statT(){if(TASK)return (tNow()-TASK.t0)/1000;var o=curRes();return SS&&SS.phase==='brief'?0:(o.rtime||o.time||0);} // rtime: the real time when the time limit was reached
 function statM(){if(TASK)return TASK.mistakes;var o=curRes();return SS&&SS.phase==='brief'?0:(o.nonvegan||0);}
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function updStats(){var tt=fmtT(statT()),m=String(statM());document.querySelectorAll('.tbTime').forEach(function(a){a.textContent=tt;});document.querySelectorAll('.tbMist').forEach(function(b){if(b.textContent!==m){b.textContent=m;var w=b.parentNode;w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}});}
-setInterval(function(){if(!TASK)document.documentElement.classList.remove('tpaused');if(STUDY&&TASK){if(SS.phase==='task'&&!TASK.idleAt&&Date.now()-TASK.last>IDLE_MS)idleStop(TASK.last+IDLE_MS);updStats();}},500);
+setInterval(function(){if(!TASK)document.documentElement.classList.remove('tpaused');if(STUDY&&TASK&&!DEMO&&SS.phase==='task'&&statT()>=TIME_LIMIT){endTask(true);return;}if(STUDY&&TASK){if(SS.phase==='task'&&!TASK.idleAt&&Date.now()-TASK.last>IDLE_MS)idleStop(TASK.last+IDLE_MS);updStats();}},500);
 // the store's timer stops while the participant is away (tab hidden, window minimised, phone locked) and when there has been no
 // input for 30 seconds (it then stops as of the 30th second); any mouse, touch, scroll or key input starts it again.
 // The time stopped is sent as X_paused (seconds) and the number of stops as X_pauses. Not in the demo, which plays itself.
-var IDLE_MS=30000;
+var IDLE_MS=30000,TIME_LIMIT=480; // TIME_LIMIT: after 8 minutes on the store's timer, an automatic checkout
 function tNow(){return TASK.pauseAt||TASK.idleAt||Date.now();}
 function idleStop(at){if(DEMO||!TASK||TASK.idleAt||TASK.pauseAt||SS.phase!=='task')return;TASK.idleAt=Math.min(at,Date.now());TASK.npause++;document.documentElement.classList.add('tpaused');updStats();}
 function idleGo(){var now=Date.now();TASK.last=now;if(!TASK.idleAt)return;var d=now-TASK.idleAt;TASK.t0+=d;TASK.paused+=d;delete TASK.idleAt;document.documentElement.classList.remove('tpaused');updStats();}

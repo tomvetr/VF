@@ -289,3 +289,4 @@ html.vg #modal .buy .cta.added{background:#0b7a3b;}
 @keyframes addok{0%{scale:.92;}60%{scale:1.04;}100%{scale:1;}}
 @media (prefers-reduced-motion:reduce){.bpush,#modal .buy .cta.added{animation:none!important;}}
 html.tpaused .tbt{opacity:.45;} /* the timer is stopped: away or no input for 30 s */
+.sbox .tup{font-size:16.5px;font-weight:600;color:#15803d;margin:-4px 0 16px;} /* time limit reached: how many items were found */

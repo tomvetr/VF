@@ -60,6 +60,7 @@ Per store, with prefix `c_` (plain store), `f_` (vegan filter) and `a_` (label o
 | `list` | Which shopping list (1–3) |
 | `pos` | Position in the order (1–3) |
 | `time` | Active seconds from entering the store until Checkout. The timer stops while the participant is away (tab hidden, window minimised, phone locked) and after 30 seconds with no mouse, touch, scroll or key input (it stops as of the 30th second, so a pause of 2 minutes adds 30 seconds); any input starts it again. The on-screen timer stops too (it greys out) |
+| `time` when the time limit is reached | After 8 minutes on the store's timer (active time, see above) the store checks out by itself and says "Time's up! Congratulations, you found x of the 4 items in this store." (with none found: "Time's up! Let's move on."), then the usual questions follow. `time` is then set to 600 × 4 / items found: 4 → 600, 3 → 800, 2 → 1200, 1 → 2400, none → 2400. Every such value is 600 or more, above any real time (at most 480), so `time` ≥ 600 marks a store that ran out of time |
 | `paused` | Plain store only (`c_paused`): seconds removed from `c_time` by those stops (away + idle beyond 30 s). Wall-clock time in that store = `c_time` + `c_paused`. Not sent for the other stores, and the number of stops is not sent |
 | `clicks` | Clicks during the task |
 | `pages` | Product pages opened |
@@ -67,7 +68,7 @@ Per store, with prefix `c_` (plain store), `f_` (vegan filter) and `a_` (label o
 | `feature` | Filter: times turned on. Category: visits to the Plant-based department. Label: vegan product pages viewed (label seen) |
 | `items` | Distinct products in the cart |
 | `found` | List items covered by a vegan product (0–4) |
-| `nonvegan` | Attempts to add a non-vegan product (mistakes). These are refused with a message ("This product is not vegan. Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey. You can click on the items to check the ingredient list. Mistakes: n", shown for 7 s or until closed), so the cart only ever holds vegan products |
+| `nonvegan` | Attempts to add a non-vegan product (mistakes). These are refused with a message ("**This product is not vegan.** Vegan products contain no animal ingredients: no meat, dairy, eggs or honey. You can click on the items to check the ingredient list.", shown for 7 s or until closed; the mistakes count is in the top bar), so the cart only ever holds vegan products |
 | `offlist` | Attempts to add a vegan product that is not on the shopping list (non-vegan products count as mistakes instead) (refused with a message pointing to the list) |
 | `ease` | "How easy was it to find the items?" (1 = very difficult … 7 = very easy; version 1 used a 1–5 scale) |
 | `choice` | "How much choice did you feel you had when looking for vegan products in this store?" (1 = very little choice … 7 = a great deal of choice). Asked on the same screen as `ease`; both are needed to continue |
