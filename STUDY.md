@@ -67,7 +67,7 @@ Per store, with prefix `c_` (plain store), `f_` (vegan filter) and `a_` (label o
 | `feature` | Filter: times turned on. Category: visits to the Plant-based department. Label: vegan product pages viewed (label seen) |
 | `items` | Distinct products in the cart |
 | `found` | List items covered by a vegan product (0–4) |
-| `nonvegan` | Attempts to add a non-vegan product (mistakes). These are refused with a message, so the cart only ever holds vegan products |
+| `nonvegan` | Attempts to add a non-vegan product (mistakes). These are refused with a message ("This product is not vegan. Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey. You can click on the items to check the ingredient list. Mistakes: n", shown for 7 s or until closed), so the cart only ever holds vegan products |
 | `offlist` | Attempts to add a vegan product that is not on the shopping list (non-vegan products count as mistakes instead) (refused with a message pointing to the list) |
 | `ease` | "How easy was it to find the items?" (1 = very difficult … 7 = very easy; version 1 used a 1–5 scale) |
 | `choice` | "How much choice did you feel you had when looking for vegan products in this store?" (1 = very little choice … 7 = a great deal of choice). Asked on the same screen as `ease`; both are needed to continue |
