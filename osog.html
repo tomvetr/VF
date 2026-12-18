@@ -1478,7 +1478,7 @@ function endTask(up){
   if(TASK){o.time=Math.round((tNow()-TASK.t0)/1000);o.paused=Math.round(TASK.paused/1000);o.pauses=TASK.npause;o.clicks=TASK.clicks;o.pages=TASK.pages;o.search=TASK.searches;o.feature=TASK.feature;}
   o.items=ids.length;o.found=covered(true).length;o.nonvegan=TASK?TASK.mistakes:0;o.offlist=TASK?TASK.offlist:0;
   o.cart=ids.map(function(id){return DATA[id][0];}).join('-');
-  if(up){o.timeout=1;o.rtime=o.time;o.time=Math.round(TIME_LIMIT*curList().length/(o.found||1));} // time limit reached: time = 8×60×4 / items found (8×60×4 if none)
+  if(up){o.timeout=1;o.rtime=o.time;o.time=TIME_LIMIT;} // time limit reached: time = 480
   hideErr();
   SS.res[k]=o;TASK=null;SS.phase=DEMO?'done':'q';closeAll();ssave();studyRender();
 }
