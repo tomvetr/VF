@@ -251,11 +251,9 @@ html.demo .drev u{text-decoration:none;color:var(--mut);margin-left:6px;letter-s
 #gtip .gdots span{width:7px;height:7px;border-radius:50%;background:#dfe3ea;}
 #gtip .gdots span.done{background:#9cc9ad;}
 #gtip .gdots span.on{background:var(--green,#16a34a);width:18px;border-radius:4px;}
-#gtip .garr{position:absolute;width:16px;height:16px;background:#fff;transform:translate(-50%,-50%) rotate(45deg);display:none;transition:left .3s ease,top .3s ease;}
-#gtip[data-side=top] .garr,#gtip[data-side=bottom] .garr,#gtip[data-side=left] .garr,#gtip[data-side=right] .garr{display:block;}
+#gptr{position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0;clip-path:polygon(50% 50%,50% 50%,50% 50%);transition:clip-path .35s ease,-webkit-clip-path .35s ease,opacity .2s ease;} /* the pointer from the box to the highlight: a triangle that stretches as the highlight moves */
 html.inguide .modal{transition:opacity .25s,transform .25s;} /* the guide places the product window itself, with no slide */
 @media (min-width:761px){html.inguide .pd .pimg{min-height:0;}}
-#gtip.gcenter .garr{display:none;}
 mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;box-shadow:0 0 0 2px #f59e0b;font-weight:700;}
 #gcur{position:fixed;left:0;top:0;width:30px;height:30px;pointer-events:none;opacity:0;transition:opacity .25s ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));will-change:transform;}
 #gcur.on{opacity:1;}
@@ -278,6 +276,14 @@ mark.gok{background:#dcfce7;color:inherit;border-radius:4px;padding:1px 3px;box-
 #gkey.on{opacity:1;transform:translate(-50%,0) scale(1);}
 #gkey.press{transform:translate(-50%,3px) scale(1);box-shadow:0 0 0 #9ca3af,0 4px 10px rgba(0,0,0,.3);}
 html.inguide #searchForm.gfoc{box-shadow:0 0 0 3px rgba(37,99,235,.3);}
-@media (prefers-reduced-motion:reduce){#gspot,#gtip{transition:none;animation:none;}#gcur.move{transition:opacity .25s ease;}#gring.go{animation:none;}#gtip .gst,#modal mark.gmark,mark.gok{animation:none;}#gkey{transition:none;}}
+@media (prefers-reduced-motion:reduce){#gspot,#gtip,#gptr{transition:none;animation:none;}#gcur.move{transition:opacity .25s ease;}#gring.go{animation:none;}#gtip .gst,#modal mark.gmark,mark.gok{animation:none;}#gkey{transition:none;}}
 /* the Checkout button glows 3 times once every item on the list is in the cart */
 .tooli3{animation:toolglow 1.2s ease-in-out 3;position:relative;z-index:2;}
+/* a clicked button looks pushed in (the scale property, so it adds to any transform the button already has) */
+.bpush{animation:bpush .28s ease-out!important;}
+@keyframes bpush{0%{scale:1;}35%{scale:.9;filter:brightness(.86);}100%{scale:1;}}
+/* "Add to cart" in the product window turns green and says "Added" once the product is in the cart */
+#modal .buy .cta.added{background:#16a34a;animation:addok .35s ease-out;}
+html.vg #modal .buy .cta.added{background:#0b7a3b;}
+@keyframes addok{0%{scale:.92;}60%{scale:1.04;}100%{scale:1;}}
+@media (prefers-reduced-motion:reduce){.bpush,#modal .buy .cta.added{animation:none!important;}}
