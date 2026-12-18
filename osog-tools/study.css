@@ -268,7 +268,8 @@ mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;bo
 #gtip .gst.no{background:#fef2f2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fecaca;}
 #gtip .gst.ok{background:#ecfdf3;color:#15803d;box-shadow:inset 0 0 0 1px #bbf7d0;}
 @keyframes gstin{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
-#modal mark.gmark{animation:gmpop .7s ease-out 2;}
+#modal mark.gmark{animation:gmpop .7s ease-out 2,gblink 1.8s ease-in-out 1.4s infinite;} /* pops twice, then blinks very mildly */
+@keyframes gblink{0%,100%{background:#fde047;box-shadow:0 0 0 2px #f59e0b;}50%{background:#fef6b8;box-shadow:0 0 0 2px rgba(245,158,11,.45);}}
 @keyframes gmpop{0%{box-shadow:0 0 0 2px #f59e0b,0 0 0 0 rgba(245,158,11,.7);}100%{box-shadow:0 0 0 2px #f59e0b,0 0 0 12px rgba(245,158,11,0);}}
 mark.gok{background:#dcfce7;color:inherit;border-radius:4px;padding:1px 3px;box-shadow:0 0 0 2px #22c55e;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:gokin .5s ease;}
 @keyframes gokin{from{background:transparent;box-shadow:0 0 0 2px rgba(34,197,94,0);}}

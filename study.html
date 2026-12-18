@@ -353,7 +353,8 @@ mark.gmark{background:#fde047;color:inherit;border-radius:4px;padding:1px 4px;bo
 #gtip .gst.no{background:#fef2f2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fecaca;}
 #gtip .gst.ok{background:#ecfdf3;color:#15803d;box-shadow:inset 0 0 0 1px #bbf7d0;}
 @keyframes gstin{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
-#modal mark.gmark{animation:gmpop .7s ease-out 2;}
+#modal mark.gmark{animation:gmpop .7s ease-out 2,gblink 1.8s ease-in-out 1.4s infinite;} /* pops twice, then blinks very mildly */
+@keyframes gblink{0%,100%{background:#fde047;box-shadow:0 0 0 2px #f59e0b;}50%{background:#fef6b8;box-shadow:0 0 0 2px rgba(245,158,11,.45);}}
 @keyframes gmpop{0%{box-shadow:0 0 0 2px #f59e0b,0 0 0 0 rgba(245,158,11,.7);}100%{box-shadow:0 0 0 2px #f59e0b,0 0 0 12px rgba(245,158,11,0);}}
 mark.gok{background:#dcfce7;color:inherit;border-radius:4px;padding:1px 3px;box-shadow:0 0 0 2px #22c55e;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:gokin .5s ease;}
 @keyframes gokin{from{background:transparent;box-shadow:0 0 0 2px rgba(34,197,94,0);}}
@@ -1307,6 +1308,7 @@ function gThumb(oid){var p=gProd(oid);return p&&document.querySelector('#app .th
 function gCard(oid){var x=gThumb(oid);return x&&x.closest('article');}
 function gPair(){return [gCard(GEX),gCard(GOK)].filter(Boolean);}
 function gModal(){var m=$('#modal');return m&&m.classList.contains('show')?m:null;}
+function gListEls(){var r=gVis('.tb2')[0];return r?[].slice.call(r.querySelectorAll('.tbl,.ti')):[];} // the list's label and items only
 function gEls(){return G.sp?G.sp().filter(Boolean):[];}
 function gPt(el,fx,fy){if(!el)return null;var r=el.getBoundingClientRect();return {x:r.left+r.width*(fx===undefined?.5:fx),y:r.top+r.height*(fy===undefined?.5:fy)};}
 function gRed(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -1340,19 +1342,20 @@ function gR(el){if(!el)return null;var r=el.getBoundingClientRect();return r.wid
 function gHit(a,b,m){m=m||0;return a.l<b.r+m&&b.l<a.r+m&&a.t<b.b+m&&b.t<a.b+m;}
 // the box: title, explanation, a status line that appears as the animation gets there, and (with a keyboard) "Press → for next";
 // it keeps one size for the whole stage (room is kept for its longest status line), so it never grows or moves
-function gTip(){var n=GSTEPS.length,tx=st('g')[G.i],last=G.i===n-1,tip=document.getElementById('gtip');
-  tip.innerHTML='<div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===G.i?' class="on"':j<G.i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><p class="gst" hidden></p><div class="gbtns">'+(last?'<span></span>':'<button class="gskip" data-act="gskip">'+st('gSkip')+'</button>')+'<span class="gnav">'+(G.i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></span></div><div class="ghint">'+st(last?'gKeyEnd':'gKey')+'</div>';
-  tip.style.minHeight='';var e=tip.querySelector('.gst'),h=tip.offsetHeight;
-  for(var j=2;j<tx.length;j++){e.hidden=false;e.className='gst ok';e.textContent='✓ '+gTxt(tx[j]);h=Math.max(h,tip.offsetHeight);}
-  e.hidden=true;e.className='gst';e.textContent='';tip.style.minHeight=h+'px';G.th=h;
+function gTipHtml(i){var n=GSTEPS.length,tx=st('g')[i],last=i===n-1;
+  return '<div class="gdots">'+GSTEPS.map(function(x,j){return '<span'+(j===i?' class="on"':j<i?' class="done"':'')+'></span>';}).join('')+'</div><h3>'+gTxt(tx[0])+'</h3><p>'+gTxt(tx[1])+'</p><p class="gst" hidden></p><div class="gbtns">'+(last?'<span></span>':'<button class="gskip" data-act="gskip">'+st('gSkip')+'</button>')+'<span class="gnav">'+(i?'<button class="cta ghost" data-act="gback">'+st('gBack')+'</button>':'')+'<button class="cta" data-act="gnext">'+(last?st('gGo'):st('gNext'))+'</button></span></div><div class="ghint">'+st(last?'gKeyEnd':'gKey')+'</div>';}
+// stages 3 and 4 (check, add) get the same box size, so the box, and the egg pasta window placed next to it, stay put on Next/Back
+function gTip(){var tip=document.getElementById('gtip'),k=GSTEPS[G.i],grp=(k==='check'||k==='add')?[GSTEPS.indexOf('check'),GSTEPS.indexOf('add')]:[G.i],h=0;tip.style.minHeight='';
+  grp.forEach(function(gi){var tx=st('g')[gi];tip.innerHTML=gTipHtml(gi);var e=tip.querySelector('.gst');h=Math.max(h,tip.offsetHeight);
+    for(var j=2;j<tx.length;j++){e.hidden=false;e.className='gst ok';e.textContent='✓ '+gTxt(tx[j]);h=Math.max(h,tip.offsetHeight);}});
+  tip.innerHTML=gTipHtml(G.i);tip.style.minHeight=h+'px';G.th=h;
   var b=tip.querySelector('[data-act="gnext"]');if(b)try{b.focus({preventScroll:true});}catch(err){}}
 function gSay(j,kind){var tx=st('g')[G.i],e=document.querySelector('#gtip .gst');if(!e||!tx[j])return;e.className='gst '+kind;e.textContent=(kind==='ok'?'✓ ':'✗ ')+gTxt(tx[j]);e.hidden=false;}
 // everything a stage highlights or clicks; the box is put where it covers none of it, with room left for the product window
 function gZones(k,tight){var z=[],cz=function(oid){return gR(tight?gThumb(oid):gCard(oid));}; // tight: only the picture (what the cursor clicks), when no place clears the whole card
   if(k==='list')z.push(gR(gVis('.tb2')[0]));
   else if(k==='search'){z.push(gR($('#searchForm')));var br=gR($('#searchForm button'));if(br){var cx=(br.l+br.r)/2;z.push({l:cx-52,r:cx+52,t:br.b+6,b:br.b+50});}} // the Enter key pops up under the Search button
-  else if(k==='check')z.push(cz(GEX));
-  else if(k==='add')z.push(cz(GOK));
+  else if(k==='check'||k==='add'){z.push(cz(GEX));z.push(cz(GOK));} // the same for both, so the box keeps its place
   return z.filter(Boolean);}
 // the product windows a stage opens: their height, and the least height they can do with (on phones the picture can shrink)
 function gMeasure(oids){var m=$('#modal'),tr=m.style.transition,o={h:0,min:0,single:false};m.style.transition='none';m.style.top='';m.style.maxHeight='';
@@ -1368,7 +1371,7 @@ function gSolve(zones,mod){var vw=innerWidth,vh=innerHeight,tw=document.getEleme
     if(mod){var band=Math.max(x.t-35,vh-12-(x.b+23));if(band<mod.min)s+=1e5+mod.min-band;}
     if(s<bs){bs=s;best=x;}});
   return best?(best.s=bs,best):{l:Math.max(10,(vw-tw)/2),t:8,r:0,b:0,s:Infinity};}
-function gLayout(measure){var k=GSTEPS[G.i],tip=document.getElementById('gtip');if(measure)G.mod=(k==='check'||k==='add')?gMeasure(k==='check'?[GEX]:[GEX,GOK]):null;
+function gLayout(measure){var k=GSTEPS[G.i],tip=document.getElementById('gtip');if(measure)G.mod=(k==='check'||k==='add')?gMeasure([GEX,GOK]):null;
   G.tip=gSolve(gZones(k),G.mod);if(G.tip.s>=1e6&&(k==='check'||k==='add')){var t2=gSolve(gZones(k,true),G.mod);if(t2.s<G.tip.s)G.tip=t2;}tip.style.left=G.tip.l+'px';tip.style.top=G.tip.t+'px';}
 // open a product window in the free space above or below the box (centred as usual when the box is not in its way)
 function gOpen(oid){var p=gProd(oid),m=$('#modal');if(!p)return;m.style.top='';m.style.maxHeight='';openProduct(p.id);
@@ -1377,8 +1380,9 @@ function gOpen(oid){var p=gProd(oid),m=$('#modal');if(!p)return;m.style.top='';m
   var up=[12,tb.t-23],dn=[tb.b+23,vh-12],bd=up[1]-up[0]>=dn[1]-dn[0]?up:dn,bh=bd[1]-bd[0],pi=m.querySelector('.pimg');
   if(m.scrollHeight>bh&&G.mod&&G.mod.single&&pi){pi.style.minHeight='0px';pi.style.height=Math.max(120,pi.offsetHeight-(m.scrollHeight-bh))+'px';}
   m.style.top=((bd[0]+bd[1])/2)+'px';m.style.maxHeight=bh+'px';
-  if(m.scrollHeight>bh){var hd=m.querySelector('.pinfo h2'),dd=m.querySelector('.pinfo dl dd');if(hd)m.scrollTop=hd.getBoundingClientRect().top-m.getBoundingClientRect().top-12;
-    if(dd){var over=dd.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom+12;if(over>0)m.scrollTop+=over;}}} // the ingredient list always in view
+  if(m.scrollHeight>bh){var hd=m.querySelector('.pinfo h2'),dd=m.querySelector('.pinfo dl dd'),sc=m.getBoundingClientRect().height/(m.offsetHeight||1)||1; // sc: the window may still be growing in (scaled)
+    if(hd)m.scrollTop=(hd.getBoundingClientRect().top-m.getBoundingClientRect().top)/sc-12;
+    if(dd){var over=(dd.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom)/sc+12;if(over>0)m.scrollTop+=over;}}} // the ingredient list always in view
 function gStart(){G.on=true;G.i=0;applyVersion('control');
   var d=document.getElementById('guide');if(!d){d=document.createElement('div');d.id='guide';d.innerHTML='<div class="gblock"></div><div id="gspot"></div><div id="gptr"></div><div id="gtip" role="dialog" aria-live="polite"></div><div id="gring"></div><div id="gkey" aria-hidden="true">Enter ↵</div><div id="gcur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 3.3 7.1 3-1.4-3.3-7h6.3z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div>';document.body.appendChild(d);}
   document.documentElement.classList.add('inguide');}
@@ -1390,9 +1394,11 @@ function gShow(){if(!G.on)gStart();gStop();gTip();hideErr();$('#toast').classLis
   gClear();
   // each stage starts from the same scene, whichever way you arrive, so Back and Next work at any moment
   if(k==='list'||k==='search')gNav('#/',function(){closeAll();q.value='';window.scrollTo(0,0);
-    G.sp=k==='list'?function(){return gVis('.tb2').slice(0,1);}:function(){return [$('#searchForm')];};gLayout(true);gReplace();gPlay(k);});
-  else gNav(gHash(),function(){closeAll();gSeen(gCard(GEX));G.sp=function(){return [gCard(k==='add'?GOK:GEX)];};gLayout(true);
-    if(k==='add'){gOpen(GEX);gMarkWord();G.sp=function(){return [gModal()];};}
+    G.sp=k==='list'?gListEls:function(){return [$('#searchForm')];};gLayout(true);gReplace();gPlay(k);});
+  else gNav(gHash(),function(){var md=$('#modal'),ov=$('#ov');if(k==='add'){md.style.transition='none';ov.style.transition='none';} // from stage 3 the egg pasta window just stays where it is
+    var eb=md.classList.contains('show')&&md.querySelector('.buy .cta[data-id="'+ex.id+'"]'),est=eb?md.scrollTop:null; // (scrolled as it was)
+    closeAll();gSeen(gCard(GEX));G.sp=function(){return [gCard(k==='add'?GOK:GEX)];};gLayout(true);
+    if(k==='add'){gOpen(GEX);if(est!==null)md.scrollTop=est;gMarkWord();G.sp=function(){return [gModal()];};void md.offsetWidth;md.style.transition='';ov.style.transition='';}
     gReplace();gPlay(k);});}
 function gPlay(k){
   if(k==='list')gSeq([[350,function(){var x=document.querySelector('#taskbar .ti[data-k="pasta"]');if(x){x.classList.remove('tooli');void x.offsetWidth;x.classList.add('tooli');}}]]);
