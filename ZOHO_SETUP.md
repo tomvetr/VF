@@ -10,7 +10,7 @@
    - **Group B:** regular store, store with a vegan filter, store with a vegan category (a green "Plant-based" department).
 3. In each store the participant shops for a list of 4 vegan items, then answers one question (how easy it was, from 1 = very difficult to 7 = very easy).
 4. At the end, the website sends the participant to the Zoho survey, with all the shopping data in the link:
-   `https://survey.zohopublic.eu/zs/tgBCWU?PROLIFIC_PID=…&group=…&c_time=…`
+   `https://survey.zohopublic.eu/zs/yjBCG6?PROLIFIC_PID=…&group=…&c_time=…`
    If the survey gets a new address, change it on the settings page (`https://tomvetr.github.io/VF/mod.html`, "Follow-up survey link").
 
 **What Zoho needs to do:** create one hidden variable (URL variable) for every parameter below, with exactly the same name, so the values are stored with each response. Use `lang` to show the survey in the participant's language.

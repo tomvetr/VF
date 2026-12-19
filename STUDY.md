@@ -1,6 +1,6 @@
 # Vegan filter study — how the study site works
 
-Participant link: `https://tomvetr.github.io/VF/study.html` (version 2: balanced block allocation, survey `tgBCWU`).
+Participant link: `https://tomvetr.github.io/VF/study.html` (version 2: balanced block allocation, survey `yjBCG6`).
 
 Version 1 (each participant randomised independently in the browser, survey `9fCd5d`) stays available unchanged at `https://tomvetr.github.io/VF/study_v1.html`.
 
@@ -16,7 +16,7 @@ Version 2 needs a small database for the shared counter: see `ALLOCATION_SETUP.m
 |---|---|---|---|
 | Clickable shopping list | `listClick` | `false` | On: the items of the shopping list in the task bar are buttons; clicking one searches for the item in the participant's language (Vegan milk → "milk"), and the click counts as a search (`_search`). Clicking the item whose results are already shown shows them again from the top. Off: the list is a reminder only. Never clickable during the guide. |
 | Quick guide | `guide` | `true` | Off: the intro's "I agree" goes straight to the first store. |
-| Follow-up survey link | `survey` | `https://survey.zohopublic.eu/zs/tgBCWU` | Where the study sends participants at the end, with all the data as parameters (joined with `&` if the link already has a `?`). Must start with `https://`; anything else is ignored and the default is used. |
+| Follow-up survey link | `survey` | `https://survey.zohopublic.eu/zs/yjBCG6` | Where the study sends participants at the end, with all the data as parameters (joined with `&` if the link already has a `?`). Must start with `https://`; anything else is ignored and the default is used. |
 
 - study.html reads `config.json` on every load (bypassing caches, up to 5 s; a "Preparing the study…" screen appears if it takes longer than 0.6 s). If it is missing or unreadable, the defaults apply. Opened as a local file, it always uses the defaults.
 - `listClick` and `guide` are saved with the session when it starts: a participant keeps the settings they started with, even after a reload. The survey link is read on every load.

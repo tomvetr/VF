@@ -35,7 +35,7 @@ like version 1. The survey then receives `alloc=local`.
 
 ## Zoho
 
-- The new survey is `https://survey.zohopublic.eu/zs/tgBCWU`. It needs the same hidden variables as before.
+- The new survey is `https://survey.zohopublic.eu/zs/yjBCG6`. It needs the same hidden variables as before.
 - Two new values are sent; add them as hidden variables if you want them in the survey data (optional):
   - `alloc`: `live` (real participant, database), `test` (test session, database) or `local` (drawn in the
     browser because the database was not set up or could not be reached),
