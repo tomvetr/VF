@@ -1107,7 +1107,7 @@ var CFG={listClick:false,guide:true,survey:SURVEY_URL},CFGQ={};
 function cfgApply(c){if(!c||typeof c!=='object')return;if(typeof c.listClick==='boolean')CFG.listClick=c.listClick;if(typeof c.guide==='boolean')CFG.guide=c.guide;
   if(typeof c.survey==='string'&&/^https:\/\/[^\s"'<>]+$/i.test(c.survey.trim()))SURVEY_URL=CFG.survey=c.survey.trim();
   // the study database (allocation and backup): its URL and PUBLIC key. A secret key is ignored.
-  if(c.db&&typeof c.db==='object'){var du=String(c.db.url||'').trim(),dk=String(c.db.key||'').trim();
+  if(c.db&&typeof c.db==='object'){var du=String(c.db.url||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/i,''),dk=String(c.db.key||'').trim();
     if(/^(https:\/\/[a-z0-9.-]+|http:\/\/(127\.0\.0\.1|localhost))(:\d+)?\/?$/i.test(du)&&/^[A-Za-z0-9._-]{12,}$/.test(dk)&&!dbSecretKey(dk)){ALLOC.url=du;ALLOC.key=dk;}}}
 function dbSecretKey(k){if(/^sb_secret_/i.test(k))return true;if(!/^eyJ/.test(k))return false;
   try{var p=k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');while(p.length%4)p+='=';return JSON.parse(atob(p)).role!=='anon';}catch(e){return true;}}

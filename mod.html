@@ -327,7 +327,7 @@ var live=null,cur=norm(DEF);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||sessionStorage.getItem(k);if(v===null){localStorage.removeItem(k);sessionStorage.removeItem(k);return;}
   if($('rem').checked){localStorage.setItem(k,v);sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);localStorage.removeItem(k);}}catch(e){return null;}}
 function okUrl(u){return /^https:\/\/[^\s"'<>]+$/i.test(u);}
-function dbOf(c){var d=c&&c.db&&typeof c.db==='object'?c.db:{};return {url:String(d.url||'').trim().replace(/\/+$/,''),key:String(d.key||'').trim()};}
+function dbOf(c){var d=c&&c.db&&typeof c.db==='object'?c.db:{};return {url:String(d.url||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/i,'').replace(/\/+$/,''),key:String(d.key||'').trim()};} // also accepts the URL with /rest/v1/ at the end
 function norm(c){c=c||{};return {listClick:c.listClick===true,guide:c.guide!==false,survey:typeof c.survey==='string'&&okUrl(c.survey.trim())?c.survey.trim():DEF.survey,db:dbOf(c)};}
 // a secret Supabase key must never go into the website (the study ignores one anyway)
 function secretKey(k){if(/^sb_secret_/i.test(k))return true;if(!/^eyJ/.test(k))return false;
