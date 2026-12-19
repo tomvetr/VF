@@ -1,4 +1,4 @@
-You are editing an existing Zoho Survey: https://survey.zohopublic.eu/zs/mMEGRZ
+You are editing an existing Zoho Survey: https://survey.zohopublic.eu/zs/tgBCWU
 
 Please make the changes below. Where Zoho cannot do something exactly as described, choose the closest option and list what you changed at the end. Do not delete collected responses.
 
@@ -21,7 +21,7 @@ The survey therefore starts after the shopping. It should not explain the shoppi
 
 Create one hidden variable (URL variable) for each parameter below, with exactly these names. Store every value with the response. They arrive in the link like this:
 
-https://survey.zohopublic.eu/zs/mMEGRZ?PROLIFIC_PID=5f1a2b3c4d5e&STUDY_ID=66a1&SESSION_ID=7b2c&group=A&alt=label&order=fca&lang=en&total=412&c_list=1&c_pos=2&c_time=95&...
+https://survey.zohopublic.eu/zs/tgBCWU?PROLIFIC_PID=5f1a2b3c4d5e&STUDY_ID=66a1&SESSION_ID=7b2c&group=A&alt=label&order=fca&lang=en&total=412&c_list=1&c_pos=2&c_time=95&...
 
 Prolific (3) — participants come from Prolific, and these are passed through exactly as Prolific sends them (keep the uppercase names):
 - PROLIFIC_PID: the participant ID. This is the Prolific ID; when someone opens the study without Prolific (e.g. a test), the website creates an ID starting with "gen_" instead
