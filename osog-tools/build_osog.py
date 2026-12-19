@@ -67,7 +67,7 @@ r("<a href=\"#/c/'+(vegan?'tofu':'produce')+'\">","<a href=\"#/\">") if "(vegan?
 r("esc(lang==='zh'?p.br[0]:p.br[1])+' · '+L(p.d)","L(p.d)")
 r("(p.b.zh+p.br[0]+p.s.zh+p.d.zh+' '+p.b.en+' '+p.br[1]+' '+p.s.en+' '+p.d.en)","p.b.en")
 r("  else list.sort(byPop);","  else{list.sort(byPop);if(!vegan&&LEAD)list=leadNV(list,LEAD,LEADX);}")
-r("var d=deptOf(dk);if(!d)return viewHome();","var d=deptOf(dk);if(!d)return viewHome();LEAD=(d.k in LEADS)?LEADS[d.k]:5;LEADX=0;")
+r("var d=deptOf(dk);if(!d)return viewHome();","var d=deptOf(dk);if(!d)return viewHome();LEAD=(d.k in LEADS)?LEADS[d.k]:5;LEADX=0;catLead(d,sk);")
 r("function viewSearch(q){","function viewSearch(q){LEAD=5;")
 r("row=vis.filter(function(p){return p.d===d;}).sort(byPop).filter(","row=leadNV(vis.filter(function(p){return p.d===d;}).sort(byPop),vegan||(d.k in LEADS&&!LEADS[d.k])?0:99).filter(")
 r("function byPop(a,b)","// with the filter off, the first vegan product appears no earlier than 6th (11th in Meat); not applied to Fruit & Veg\nvar LEADS={meat:10,produce:0,plant:0},LEAD=0,LEADX=0;\nvar ALTRX=/veggie|vegetarian|meatless|vegan|plant[- ]based|dairy[- ]free|non[- ]dairy|tofu|tempeh|morningstar|gardein|beyond meat|lightlife|field roast|boca|quorn|tofurky|almond ?milk|soy ?milk|silk /i;\n// x: the first vegan product comes right after the n leading ones (study searches: exactly at a drawn position)\nfunction leadNV(list,n,x){var a=[],b=[];list.forEach(function(p){(!p.v&&!ALTRX.test(p.b.en)&&a.length<n?a:b).push(p);});if(x){var i=-1;for(var j=0;j<b.length;j++)if(b[j].v){i=j;break;}if(i>0)b=[b[i]].concat(b.slice(0,i),b.slice(i+1));}return a.concat(b);}\nfunction byPop(a,b)")

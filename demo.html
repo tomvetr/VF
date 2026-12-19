@@ -741,7 +741,7 @@ function listView(all,head,chips,side){
   return side?'<div class="cat">'+side+'<div>'+h+'</div></div>':h;
 }
 function viewCat(dk,sk){
-  var d=deptOf(dk);if(!d)return viewHome();LEAD=(d.k in LEADS)?LEADS[d.k]:5;LEADX=0;
+  var d=deptOf(dk);if(!d)return viewHome();LEAD=(d.k in LEADS)?LEADS[d.k]:5;LEADX=0;catLead(d,sk);
   var sub=null;d.subs.forEach(function(s){if(s.k===sk)sub=s;});
   var all=PRODUCTS.filter(function(p){return inDept(p,d)&&(!sub||inSub(p,sub));});
   var cnt=function(f){return count(PRODUCTS.filter(f));};
@@ -918,7 +918,7 @@ en:{introT:"Online shopping study",
  info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn\'t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn\'t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
  control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:'<b>This product is not vegan.</b> Vegan products contain no animal ingredients: no meat, dairy, eggs or honey. You can click on the items to check the ingredient list.',needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
- filter:'Turn on the filter to see only vegan products.',
+ filter:'When the vegan filter is on, only vegan products are displayed.',
  label:'Vegan products have a "Vegan" label under the ingredient list on the product page.',
  category:'The "Plant-based" category has vegan milk and meat alternatives.',
  listP:'Buy one vegan product for each item:',go:'Go to the store',finish:'Checkout',finishedT:'Finished!',timeUpT:'Time\'s up!',timeUpP:function(x,n){return x?'Congratulations! You found '+x+' of the '+n+' items in this store!':'Let\'s move on.';},mist:'Mistakes',
@@ -943,7 +943,7 @@ zh:{introT:"网上购物研究",
  info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
  control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:'<b>这件商品不是纯素的。</b>纯素商品不含任何动物来源的成分：不含肉、奶制品、蛋或蜂蜜。你可以点击商品查看配料表。',needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
- filter:'打开筛选，只显示纯素商品。',
+ filter:'开启纯素筛选后，只显示纯素商品。',
  label:'纯素商品的详情页上，配料表下方有"纯素"标签。',
  category:'"植物基"分类里有纯素的植物奶和植物肉。',
  listP:'请为每一项各买一件纯素商品：',go:'进入超市',finish:'结账',finishedT:'完成了！',timeUpT:'时间到！',timeUpP:function(x,n){return x?'恭喜！你在这家超市找到了'+n+'项中的'+x+'项！':'我们继续吧。';},mist:'错误',
@@ -968,7 +968,7 @@ he:{introT:"מחקר קנייה אונליין",
  info:'מידע נוסף',infoS:' על התשלום, הפרישה מהמחקר ואופן הטיפול בנתונים (באנגלית).',prepT:'מכינים את המחקר…',prepP:'זה ייקח כמה שניות.',connT:'בעיית חיבור',connP:'לא הצלחנו להתחבר לשרת המחקר. בדקו את החיבור לאינטרנט ונסו שוב.',connP2:'אם זה עדיין לא עובד, אפשר להמשיך בכל זאת.',retry:'נסו שוב',goLocal:'להמשיך בכל זאת',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
  start:'התחלה',taskT:function(n){return 'חנות '+n+' מתוך 3';},
  control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:'<b>המוצר הזה אינו טבעוני.</b> מוצרים טבעוניים אינם מכילים רכיבים מן החי: לא בשר, מוצרי חלב, ביצים או דבש. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים.',needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
- filter:'הפעילו את הפילטר כדי לראות רק מוצרים טבעוניים.',
+ filter:'כשהפילטר הטבעוני מופעל, מוצגים רק מוצרים טבעוניים.',
  label:'למוצרים טבעוניים יש תווית "טבעוני" מתחת לרשימת הרכיבים בעמוד המוצר.',
  category:'בקטגוריית "מבוסס צמחים" יש תחליפי חלב ובשר טבעוניים.',
  listP:'קנו מוצר טבעוני אחד לכל פריט:',go:'כניסה לחנות',finish:'לקופה',finishedT:'סיימתם!',timeUpT:'הזמן נגמר!',timeUpP:function(x,n){return x?'כל הכבוד! מצאתם '+x+' מתוך '+n+' הפריטים בחנות הזו!':'ממשיכים הלאה.';},mist:'טעויות',
@@ -1043,6 +1043,7 @@ function newSS(id,c,info){
   ALST=null;ssave();try{localStorage.removeItem(PEND_KEY);}catch(e){}
 }
 function beginStudy(PF){
+  if(!SS.cfg)SS.cfg={lc:CFG.listClick?1:0,gd:CFG.guide?1:0};for(var ck in CFGQ)SS.cfg[ck]=CFGQ[ck]; // settings: see cfgApply
   SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});ssave();
   if(SS.phase==='task'||SS.phase==='q'||SS.phase==='confirm')SS.phase='brief';
   applyVersion(curVer());
@@ -1096,6 +1097,20 @@ function studyInit(qs){
   if(!(window.crypto&&crypto.subtle&&window.fetch&&window.TextEncoder))return allocLocal('old-browser');
   allocRun();
 }
+// ---------- settings from the mod page (mod.html saves config.json next to study.html) ----------
+// listClick: the items of the shopping list in the task bar are buttons that search for the item; guide: the quick guide before
+// the first store; survey: the follow-up survey link. listClick and guide are saved with the session when it starts, so a participant
+// keeps them if they are changed later; the survey link is read on every page load. In a link, ?listclick=0/1 and ?guide=0/1 override
+// config.json (handy for testing, or for a separate Prolific study with other settings). Without config.json the defaults below apply.
+var CFG={listClick:false,guide:true,survey:SURVEY_URL},CFGQ={};
+function cfgApply(c){if(!c||typeof c!=='object')return;if(typeof c.listClick==='boolean')CFG.listClick=c.listClick;if(typeof c.guide==='boolean')CFG.guide=c.guide;
+  if(typeof c.survey==='string'&&/^https:\/\/[^\s"'<>]+$/i.test(c.survey.trim()))SURVEY_URL=CFG.survey=c.survey.trim();}
+var _studyInit=studyInit;studyInit=function(qs){if(DEMO)return _studyInit(qs);
+  ['listclick','guide'].forEach(function(k){var v=qs.get(k);if(v==='0'||v==='1')CFGQ[k==='guide'?'gd':'lc']=+v;});
+  var slow,cap,go=function(){if(go.done)return;go.done=1;clearTimeout(slow);clearTimeout(cap);_studyInit(qs);};
+  if(!window.fetch||location.protocol==='file:')return go();
+  slow=setTimeout(function(){if(!SS){document.documentElement.classList.add('instudy');ALST={phase:'wait',fails:0};allocRender();}},600);cap=setTimeout(go,5000);
+  fetch('config.json?v='+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null;}).then(cfgApply,function(){}).then(go,go);};
 // demo.html: the vegan-filter store on its own, starting at the grocery list; every load starts afresh
 // demo only: small easter eggs for the video (269 g bread, $6.70 / $2.69, 42 results, 80,000 reviews, a waving cow)
 function demoEggs(){
@@ -1115,7 +1130,7 @@ function demoInit(qs){
   studyRender();
 }
 function taskBarHtml(){var got=covered(false);
-  return '<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0;return '<span class="ti'+(ok?' ok':'')+'" data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</span>';}).join('')+STATS()+'</div></div>';}
+  return '<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0,tg=SS.phase==='task'&&SS.cfg&&SS.cfg.lc?'button':'span';return '<'+tg+' class="ti'+(ok?' ok':'')+'"'+(tg==='button'?' data-act="slist"':'')+' data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</'+tg+'>';}).join('')+STATS()+'</div></div>';}
 function studyRender(){
   if(!SS)return allocRender();
   var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});document.documentElement.classList.add('intask');document.documentElement.classList.toggle('inshop',SS.phase==='task');
@@ -1129,7 +1144,7 @@ function studyRender(){
   if(G.on)gEnd(true);
   var langSel=langSelHtml();
   if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+(DICON[k]?' <span class="dico">'+DICON[k]+'</span>':'')+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
-  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="'+(SS.guided?'brief':'guide')+'">'+st('agree')+'</button></div>';
+  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="'+(SS.guided||(SS.cfg&&!SS.cfg.gd)?'brief':'guide')+'">'+st('agree')+'</button></div>';
   else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
   else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
@@ -1488,7 +1503,7 @@ function surveyUrl(){
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
   ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','paused','ease','choice','cart'].forEach(function(f){if(f==='paused'&&k!=='c')return;q[k+'_'+f]=o[f]===undefined?'':o[f];});}); // of the stop data only c_paused is sent
   var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
-  return SURVEY_URL+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
+  return SURVEY_URL+(SURVEY_URL.indexOf('?')<0?'?':'&')+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
 document.addEventListener('click',function(e){
   if(!STUDY||!SS)return;
@@ -1496,7 +1511,7 @@ document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;var a=el.dataset.act;
   if(a==='gnext'||a==='gback'){e.stopImmediatePropagation();gGo(a==='gnext'?1:-1);return;}
   if(a==='gskip'){e.stopImmediatePropagation();gEnd();return;}
-  if(a==='slist'){e.stopImmediatePropagation();closeAll();location.hash='#/s/'+encodeURIComponent(L(TERMS[el.dataset.k]));return;}
+  if(a==='slist'){e.stopImmediatePropagation();closeAll();var sh='#/s/'+encodeURIComponent(L(TERMS[el.dataset.k]));if(!DEMO){if(TASK)TASK.searches++;if(location.hash===sh){route();window.scrollTo(0,0);return;}}location.hash=sh;return;}
   if(a==='tclose'){e.stopImmediatePropagation();hideErr();return;}
   if(a==='inc'&&SS.phase==='task'&&!cart[el.dataset.id]){var pr=PRODUCTS[el.dataset.id];
     if(!pr.v){e.stopImmediatePropagation();e.preventDefault();if(TASK)TASK.mistakes++;updStats();if(DEMO)errToast(st('notVd'));else errToast(st('notV'),'err',true);return;}
@@ -1567,11 +1582,22 @@ var LEADPOS={bread:[6,9,11],chocolate:[7,9,13],sausages:[9,12,14],milk:[10,13,15
 // the order: non-vegan products in popularity order fill every other place up to the 3rd (before the 1st, none whose name sounds
 // vegetarian, e.g. MorningStar); vegan products of other kinds (e.g. a granola bar in a "chocolate" search) come only after the 3rd;
 // after it, everything left in popularity order
-function leadItem(list,k){var P=LEADPOS[k],ok=ITEMS[k].m,E=list.filter(function(p){return p.v&&ok(p);}),NV=list.filter(function(p){return !p.v;}),used={},out=[],e=0;
+function leadItem(list,ks){ks=[].concat(ks);var slot={},first=1e9,last=0,E={},NV=list.filter(function(p){return !p.v;}),used={},out=[];
+  // two list items on one page (e.g. crackers and bars on Snacks): each keeps its places; if both want the same place, the later one moves down one
+  ks.forEach(function(k){var ok=ITEMS[k].m;E[k]=list.filter(function(p){return p.v&&ok(p);});LEADPOS[k].forEach(function(q){while(slot[q])q++;slot[q]=k;if(q<first)first=q;if(q>last)last=q;});});
+  var next=function(k){var a=E[k];while(a.length&&used[a[0].id])a.shift();return a.length?a.shift():null;};
   var take=function(plain){for(var i=0;i<NV.length;i++){var p=NV[i];if(!used[p.id]&&!(plain&&ALTRX.test(p.b.en))){used[p.id]=1;return p;}}return plain?take(false):null;};
-  for(var pos=1;pos<=P[2];pos++){var p=null;if(P.indexOf(pos)>=0&&e<E.length)p=E[e++];else p=take(pos<P[0]);if(!p){if(e<E.length)p=E[e++];else break;}used[p.id]=1;out.push(p);}
+  for(var pos=1;pos<=last;pos++){var p=slot[pos]?next(slot[pos]):null;if(!p)p=take(pos<first);if(!p){for(var i=0;i<ks.length&&!p;i++)p=next(ks[i]);if(!p)break;}used[p.id]=1;out.push(p);}
   return out.concat(list.filter(function(p){return !used[p.id];}));}
-var _leadNV=leadNV;leadNV=function(list,n,x){return typeof x==='string'&&LEADPOS[x]?leadItem(list,x):_leadNV(list,n,x);}; // x: a list item (study searches)
+var _leadNV=leadNV;leadNV=function(list,n,x){var ks=typeof x==='string'?[x]:x;return ks&&ks.length&&ks.every(function(k){return LEADPOS[k];})?leadItem(list,ks):_leadNV(list,n,x);}; // x: list item(s)
+// category pages: on a page that holds vegan products of an item on the current shopping list (its shelf, e.g. Dairy > Milk, or its
+// department), that item gets the same places as in a search. Shelves shared by two items (Milk: milk and chocolate milk; Sausages,
+// Burgers & Deli) follow whichever item is on the current list, so vegan products of the other kind come only after its 3rd place.
+// Pages with no current-list item, Fruit & Veg, the Plant-based category, the guide and the demo keep the general rule.
+function catLead(d,sk){if(DEMO||!STUDY||!SS||!SS.lists||SS.phase==='guide'||LEADS[d.k]===0)return;
+  var sub=null;d.subs.forEach(function(s){if(s.k===sk)sub=s;});
+  var ks=(curList()||[]).filter(function(k){return LEADPOS[k]&&PRODUCTS.some(function(p){return p&&p.v&&ITEMS[k].m(p)&&inDept(p,d)&&(!sub||inSub(p,sub));});});
+  if(ks.length){LEAD=1;LEADX=ks;}}
 // other words for a list item (same products, nothing that says vegan): searched exactly like the item's own word, so they get the same results and places
 var QALIAS={en:{'hot dog':'sausages','hot dogs':'sausages','frank':'sausages','franks':'sausages','frankfurter':'sausages','frankfurters':'sausages','hamburger':'burgers','hamburgers':'burgers',
     'frozen dessert':'icecream','frozen desserts':'icecream','ice-cream':'icecream','icecream':'icecream','yoghurt':'yogurt','yoghurts':'yogurt','granola':'bars','snack bar':'bars','snack bars':'bars'},
