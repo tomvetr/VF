@@ -1560,12 +1560,28 @@ var ITN=null;function itemOf(q){if(!ITN){ITN={};var ks=[];LISTS.slice(0,3).forEa
     n=n.replace(/<[^>]+>/g,'').toLowerCase().replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim();if(!n)return;
     if(!ITN[n])ITN[n]=ik;if(L==='en'&&!ITN[n+'s'])ITN[n+'s']=ik;});});});}
  return ITN[q.replace(/\s+/g,' ')]||null;}
-// where the first vegan product appears when searching a list item (filter off): a place drawn once at random from 6 to 12, the same for everyone
-var LEADAT={milk:8,sausages:11,bread:10,chocolate:6,burgers:8,yogurt:12,cookies:9,cereal:12,icecream:10,chocmilk:9,crackers:7,bars:8};
+// searching a list item (filter off): the places of the first three vegan products that count for the item, the same for everyone,
+// in every language and every store (weighted effort per list: 62, 85 and 107 for the 1st, 2nd and 3rd)
+var LEADPOS={bread:[6,9,11],chocolate:[7,9,13],sausages:[9,12,14],milk:[10,13,15],cereal:[6,8,10],cookies:[7,10,13],burgers:[8,12,14],yogurt:[11,13,17],
+  bars:[7,10,12],crackers:[9,12,16],chocmilk:[11,15,19],icecream:[12,16,20]};
+// the order: non-vegan products in popularity order fill every other place up to the 3rd (before the 1st, none whose name sounds
+// vegetarian, e.g. MorningStar); vegan products of other kinds (e.g. a granola bar in a "chocolate" search) come only after the 3rd;
+// after it, everything left in popularity order
+function leadItem(list,k){var P=LEADPOS[k],ok=ITEMS[k].m,E=list.filter(function(p){return p.v&&ok(p);}),NV=list.filter(function(p){return !p.v;}),used={},out=[],e=0;
+  var take=function(plain){for(var i=0;i<NV.length;i++){var p=NV[i];if(!used[p.id]&&!(plain&&ALTRX.test(p.b.en))){used[p.id]=1;return p;}}return plain?take(false):null;};
+  for(var pos=1;pos<=P[2];pos++){var p=null;if(P.indexOf(pos)>=0&&e<E.length)p=E[e++];else p=take(pos<P[0]);if(!p){if(e<E.length)p=E[e++];else break;}used[p.id]=1;out.push(p);}
+  return out.concat(list.filter(function(p){return !used[p.id];}));}
+var _leadNV=leadNV;leadNV=function(list,n,x){return typeof x==='string'&&LEADPOS[x]?leadItem(list,x):_leadNV(list,n,x);}; // x: a list item (study searches)
+// other words for a list item (same products, nothing that says vegan): searched exactly like the item's own word, so they get the same results and places
+var QALIAS={en:{'hot dog':'sausages','hot dogs':'sausages','frank':'sausages','franks':'sausages','frankfurter':'sausages','frankfurters':'sausages','hamburger':'burgers','hamburgers':'burgers',
+    'frozen dessert':'icecream','frozen desserts':'icecream','ice-cream':'icecream','icecream':'icecream','yoghurt':'yogurt','yoghurts':'yogurt','granola':'bars','snack bar':'bars','snack bars':'bars'},
+  zh:{'热狗':'sausages','肉肠':'sausages','汉堡包':'burgers','冷冻甜点':'icecream','雪糕':'icecream','格兰诺拉':'bars','格兰诺拉棒':'bars','谷物棒':'bars'},
+  he:{'נקניקיות':'sausages','נקניקייה':'sausages','נקניקיה':'sausages','המבורגרים':'burgers','קינוח קפוא':'icecream','קרקר':'crackers','חטיפי גרנולה':'bars'}};
 function viewSearch(q){LEAD=5;LEADX=0;
   if(G.on&&!DEMO&&q.trim()===gQ()){LEAD=0;return '<div class="crumb"><a href="#/">'+t('home')+'</a> › '+t('search')+'</div>'+listView(PRODUCTS.filter(function(p){return p&&secIs(p,'Pasta');}),'<h1>'+esc(t('results')(q))+'</h1>','',null);} // the guide's practice search (see gPin)
   // words must all match (AND); if nothing matches, any word may match (OR)
   var k=q.toLowerCase().trim();
+  if(!DEMO){var ak=k.replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim(),ai=QALIAS[lang]&&QALIAS[lang][ak];if(ai)k=TERMS[ai][lang].toLowerCase();}
   var words=k.replace(/(纯素|素食)/g,' $1 ').split(/\s+/).filter(Boolean);
   var NAT=lang!=='en';
   // English store: Hebrew/Chinese list words map to the English word. Hebrew/Chinese stores: search only the names people see,
@@ -1583,7 +1599,7 @@ function viewSearch(q){LEAD=5;LEADX=0;
   if(!all.length&&words.length>1)all=PRODUCTS.filter(function(p){return words.every(function(w){return has(p,w);});});
   // "vegan ..." searches: no product name says vegan, so search for the rest (e.g. "vegan ice cream" finds ice cream, not everything with "ice" or "cream")
   var core=k.replace(/\bvegan\b|纯素|素食|全素|טבעוני(?:ים|ות|ת)?/g,' ').replace(/\s+/g,' ').trim(),cw=core.split(' ');
-  var lk=DEMO?null:itemOf(core||k);if(lk&&LEADAT[lk]){LEAD=LEADAT[lk]-1;LEADX=1;}
+  var lk=DEMO?null:itemOf(core||k);if(lk&&LEADPOS[lk]){LEAD=1;LEADX=lk;}
   if(!all.length&&!DEMO&&core&&core!==k){all=PRODUCTS.filter(function(p){return has(p,core);});
     if(!all.length&&cw.length>1)all=PRODUCTS.filter(function(p){return cw.every(function(w){return has(p,w);});});}
   var strict=DEMO&&/\bvegan\b|纯素|素食|טבעונ/i.test(k); // demo only: no looser matches for a "vegan …" search

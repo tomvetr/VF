@@ -40,7 +40,24 @@ Shopping lists and store: every list has one plant-based item with 4 vegan optio
 
 - An item counts any product of its kind (e.g. any yogurt counts as yogurt). Milk and chocolate milk are separate items: chocolate milk does not count as milk. Vegan products that are not one of these options were taken out of those shelves (e.g. sorbet and ice pops, pancake mix, canned coconut milk), so each item has exactly the number of vegan options above.
 - Every vegan option is found by searching for the item (e.g. "ice cream" or "vegan ice cream") in English, Chinese and Hebrew. A "chocolate" or "milk" search (in any language, with or without "vegan") does not show chocolate milk; "chocolate milk" does. Searches can still show some vegan products of other kinds (e.g. "chocolate" shows chocolate granola bars). Adding one of those is refused as not on the list.
-- Search results order (with the vegan filter off): when a participant searches for a list item (its search word or its name on the list, any language, with or without "vegan"), the first vegan product appears at a fixed place, with only non-vegan products before it. The places were drawn once at random from 6 to 12 and are the same for every participant: milk 8, sausage 11, bread 10, chocolate 6, burger 8, yogurt 12, cookies 9, cereal 12, ice cream 10, chocolate milk 9, crackers 7, granola bar 8 (`LEADAT` in `osog-tools/study.js`). Other searches and category pages: the first 5 results are non-vegan, then popularity order (first 10 in Meat).
+- Search results order (with the vegan filter off): when a participant searches for a list item, the first three vegan products that count for that item appear at fixed places, the same for every participant, in English, Chinese and Hebrew, and in all four stores (`LEADPOS` in `osog-tools/study.js`):
+
+  | List | Item | 1st | 2nd | 3rd |
+  |---|---|---|---|---|
+  | 1 | bread | 6 | 9 | 11 |
+  | 1 | chocolate | 7 | 9 | 13 |
+  | 1 | sausage | 9 | 12 | 14 |
+  | 1 | milk | 10 | 13 | 15 |
+  | 2 | cereal | 6 | 8 | 10 |
+  | 2 | cookies | 7 | 10 | 13 |
+  | 2 | burger | 8 | 12 | 14 |
+  | 2 | yogurt | 11 | 13 | 17 |
+  | 3 | granola bar | 7 | 10 | 12 |
+  | 3 | crackers | 9 | 12 | 16 |
+  | 3 | chocolate milk | 11 | 15 | 19 |
+  | 3 | ice cream | 12 | 16 | 20 |
+
+  The places were set so that every list has the same weighted effort (difficulty weight × place: 62 for the 1st, 85 for the 2nd and 107 for the 3rd vegan product). Weights: bread 3.5; cereal, cookies, granola bar 3; chocolate 2.5; crackers 2; sausage, burger 1.5; milk, yogurt, ice cream, chocolate milk 1. The other places up to the 3rd are filled with non-vegan products in popularity order (before the 1st, none whose name sounds vegetarian, e.g. MorningStar); vegan products of other kinds (e.g. a granola bar in a "chocolate" search) come only after the 3rd, and after it everything left follows in popularity order. "A list item" means its search word, its name on the list, the plural (English), with or without "vegan", and a few other words for the same products, which are searched exactly like the item's word (`QALIAS`: e.g. hot dog, frank, hamburger, frozen dessert, yoghurt, granola, snack bar; 热狗, 汉堡包, 冷冻甜点, 雪糕, 格兰诺拉; נקניקיות, המבורגרים, קינוח קפוא, קרקר). Searches that name vegan products themselves (e.g. "soy milk", "veggie burger", "dairy free", 豆奶, ללא חלב) are left as they are: their results are almost all vegan. With the filter on, only vegan products are shown, in popularity order. Other searches and category pages: the first 5 results are non-vegan, then popularity order (first 10 in Meat).
 - In the category store, dairy-free ice cream is in Plant-based > Dairy alternatives.
 - No product name contains the word "vegan", and a "(Vegan)" note at the start of an ingredient list is removed. The granola bar options were chosen so that no box says "vegan" (some package photos of other options, e.g. Field Roast sausages, still do).
 - The store has 1,192 products (300 vegan). The product set is in `osog-tools/ossel.json`. `demo.html` keeps the earlier 1,000-product set (`osog-tools/ossel_demo.json`) so the demo video still matches; `osog-tools/build_osog.py` builds all three pages.
