@@ -1,5 +1,5 @@
 // A stand-in for Supabase's web API, for local tests only.
-// POST /rest/v1/rpc/vf_allocate runs the real public.vf_allocate() in a local PostgreSQL as the web role,
+// POST /rest/v1/rpc/vf_allocate, vf_save and vf_status run the real functions in a local PostgreSQL as the web role,
 // with Supabase-like CORS, apikey checking and error codes. Failure modes can be switched on to test the site.
 //   node mock_supabase.mjs <apiPort> <staticPort> <staticDir>
 //   env: PGHOST, PGPORT (local Postgres), MOCK_KEY (the key the site must send)
@@ -25,6 +25,18 @@ function allocate(hash, pool) {
   });
 }
 
+function rpc(fn, a) {
+  const q = { vf_save: "select public.vf_save(:'j'::jsonb);\n", vf_status: 'select public.vf_status();\n' }[fn];
+  return new Promise((resolve) => {
+    const ps = spawn('psql', ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'anon_tester', '-d', 'vf', '-v', `j=${JSON.stringify(a.p_save ?? null)}`]);
+    let out = '', err = '';
+    ps.stdout.on('data', (d) => (out += d));
+    ps.stderr.on('data', (d) => (err += d));
+    ps.on('close', (code) => resolve({ code, out: out.trim(), err: err.trim() }));
+    ps.stdin.end(q);
+  });
+}
+
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'apikey, authorization, content-type',
@@ -43,9 +55,10 @@ http.createServer((req, res) => {
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
     if (req.url === '/__ctl') { const c = JSON.parse(body || '{}'); mode = c.mode || 'ok'; left = c.count ?? Infinity; return send(res, 200, { mode, left }); }
     if (req.url === '/__stats') return send(res, 200, stats);
-    if (req.url === '/__reset_stats') { stats.calls = 0; stats.byStatus = {}; return send(res, 200, stats); }
-    if (req.method !== 'POST' || req.url !== '/rest/v1/rpc/vf_allocate') return send(res, 404, { message: 'not found' });
-    stats.calls++;
+    if (req.url === '/__reset_stats') { for (const k in stats) delete stats[k]; stats.calls = 0; stats.byStatus = {}; return send(res, 200, stats); }
+    const fn = (req.url.match(/^\/rest\/v1\/rpc\/(vf_allocate|vf_save|vf_status)$/) || [])[1];
+    if (req.method !== 'POST' || !fn) return send(res, 404, { message: 'not found' });
+    stats.calls++; stats[fn] = (stats[fn] || 0) + 1;
     if (mode !== 'ok' && left > 0) {
       left--;
       if (mode === 'fail503') return send(res, 503, { message: 'service unavailable' });
@@ -55,14 +68,14 @@ http.createServer((req, res) => {
     if (req.headers.apikey !== KEY) return send(res, 401, { message: 'Invalid API key' });
     let a;
     try { a = JSON.parse(body); } catch { return send(res, 400, { message: 'bad json' }); }
-    const r = await allocate(String(a.p_pid_hash ?? ''), String(a.p_pool ?? 'live'));
+    const r = fn === 'vf_allocate' ? await allocate(String(a.p_pid_hash ?? ''), String(a.p_pool ?? 'live')) : await rpc(fn, a);
     if (r.code !== 0) return send(res, /invalid/.test(r.err) ? 400 : 500, { message: r.err });
     return send(res, 200, r.out);
   });
 }).listen(apiPort, '127.0.0.1');
 
 // Static server for the built test page and the participant information page.
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const file = path.join(staticDir, path.normalize(decodeURIComponent(u.pathname)).replace(/^([/\\])+/, ''));

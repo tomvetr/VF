@@ -6,7 +6,7 @@ Version 1 (each participant randomised independently in the browser, survey `9fC
 
 Demo for screen recordings: `https://tomvetr.github.io/VF/demo.html` (not part of the study). It opens on a short grocery list (vegan bread, vegan cookies, vegan burger) and then shows only the store with the vegan filter. A slim bar on top shows only the shopping list, with a tick on each item once it is in the cart; there is no store name, timer or mistake count. Press Z to make the vegan filter glow (not while typing in the search box). Press X to clear the search box and start typing a new search. Press R to restart: the cart is emptied, the filter turned off, the page goes back to Home and the grocery list appears again (refreshing the page does the same). Self-playing mode for recordings: open `demo.html?auto=1` and press P (or add `&delay=3`). A simulated cursor moves at human pace and types one letter at a time. It searches "vegan bread" (nothing), circles in annoyance, then searches "bread". It opens Bunny Bread and double-clicks "whey" in the ingredients, then does the same for "milk" in Arnold Whole Grains. The filter glows and is switched on ("The entire supermarket is now vegan! 🌱"). The rest of the list is searched by keyboard and clicked, confetti celebrates the full cart, and Checkout ends on "Done!". About 60 seconds; `&speed=1.3` is faster. The real pointer is hidden meanwhile. The demo catalogue differs slightly from the study (set in `build_osog.py`, demo only): searching "cookie" with the filter on finds exactly 5 vegan cookies (Enjoy Life ×2, Back to Nature ×2, Archway Gingersnap), and "burger" finds 6 vegan burgers, including Beyond Meat Beast Burger and Amy's California Veggie Burger. All demo products and photos come from the OSOG catalogue.
 
-Version 2 needs a small database for the shared counter: see `ALLOCATION_SETUP.md`. Until it is set up, the page works but each browser draws its own configuration (`alloc=local`).
+Version 2 uses a small database (Supabase) for the shared allocation counter and for a backup of all data sent to the survey: see `DATABASE_SETUP.md`. Until it is set up, the page works, but each browser draws its own configuration (`alloc=local`) and there is no backup.
 
 ## Settings page (`mod.html`)
 
@@ -17,6 +17,7 @@ Version 2 needs a small database for the shared counter: see `ALLOCATION_SETUP.m
 | Clickable shopping list | `listClick` | `false` | On: the items of the shopping list in the task bar are buttons; clicking one searches for the item in the participant's language (Vegan milk → "milk"), and the click counts as a search (`_search`). Clicking the item whose results are already shown shows them again from the top. Off: the list is a reminder only. Never clickable during the guide. |
 | Quick guide | `guide` | `true` | Off: the intro's "I agree" goes straight to the first store. |
 | Follow-up survey link | `survey` | `https://survey.zohopublic.eu/zs/yjBCG6` | Where the study sends participants at the end, with all the data as parameters (joined with `&` if the link already has a `?`). Must start with `https://`; anything else is ignored and the default is used. |
+| Study database | `db` (`url`, `key`) | empty | The Supabase project URL and its public (publishable / anon) key, for the allocation and the backup. A secret or service_role key is ignored by the study and refused by the settings page, which also refuses to save a database that does not answer `vf_status`. |
 
 - study.html reads `config.json` on every load (bypassing caches, up to 5 s; a "Preparing the study…" screen appears if it takes longer than 0.6 s). If it is missing or unreadable, the defaults apply. Opened as a local file, it always uses the defaults.
 - `listClick` and `guide` are saved with the session when it starts: a participant keeps the settings they started with, even after a reload. The survey link is read on every load.
@@ -82,7 +83,7 @@ Shopping lists and store: every list has one plant-based item with 4 vegan optio
 
 ## Fields sent to the survey
 
-Every field arrives as a URL parameter. Create a Zoho variable with exactly this name for each one.
+Every field arrives as a URL parameter. Create a Zoho variable with exactly this name for each one. Once the study database is set up, the same fields are also saved there as a backup, with timestamps, after each store, on the end screen and at the redirect (see `DATABASE_SETUP.md`).
 
 General: `PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID`, `group` (A/B), `alt` (label/category), `order` (e.g. `fca` = filter first, then plain, then alternative), `lang`, `total` (seconds on the website), `alloc` (how the configuration was assigned: `live` or `test` from the database, `local` in the browser) and `seq` (the participant's allocation number in that pool; blank for `local`).
 

@@ -95,7 +95,7 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><b>🌱 Vegan filter study</b><nav><a href="#settings">Settings</a><a href="#links">Links</a><a href="#study">The study</a><a href="#data">Survey data</a><a href="#tips">Reading the data</a></nav></div></header>
+<header class="top"><div class="in"><b>🌱 Vegan filter study</b><nav><a href="#settings">Settings</a><a href="#links">Links</a><a href="#study">The study</a><a href="#data">Survey data</a><a href="#backup">Backup</a><a href="#tips">Reading the data</a></nav></div></header>
 <main>
 <h1>Study settings</h1>
 <p class="lead">Change how the simulation behaves for new participants, and find the links and data details in one place. This page is not linked from the site and is hidden from search engines.</p>
@@ -118,6 +118,16 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
     <input class="field mono" id="sv" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://survey.zohopublic.eu/zs/…">
     <div class="err" id="svErr">Enter a full link that starts with https:// and has no spaces.</div>
     <div class="row" style="margin-top:8px"><button class="btn sm" id="svTest" type="button">Open with test data ↗</button><span class="note">Opens the survey with made-up values (<code>PROLIFIC_PID=modtest</code>), so you can check that Zoho stores them. Delete that response afterwards.</span></div>
+  </div>
+
+  <div class="set" style="display:block">
+    <div class="txt"><b>Study database</b><span>Keeps a backup of everything the study sends to the survey, with timestamps, so the data survive even if the survey link loses them. It also spreads participants evenly over the 72 store and list orders. Set it up once (<a href="#backup">steps</a>); while these fields are empty, neither runs.</span></div>
+    <label class="note" for="dbUrl" style="display:block;margin-top:10px">Project URL</label>
+    <input class="field mono" id="dbUrl" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://xxxxxxxxxxxx.supabase.co">
+    <label class="note" for="dbKey" style="display:block;margin-top:8px">Publishable key (the public one, never the secret one)</label>
+    <input class="field mono" id="dbKey" type="text" spellcheck="false" autocomplete="off" placeholder="sb_publishable_…">
+    <div class="err" id="dbErr"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="dbCheck" type="button">Check database</button><span class="note" id="dbState"></span></div>
   </div>
 
   <div class="save">
@@ -253,6 +263,45 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
   </tbody></table></div>
 </section>
 
+<section class="card" id="backup">
+  <h2>Backup of the survey data</h2>
+  <p class="sub">Once the study database is set up, every participant’s data are also saved there, so nothing is lost if the survey link arrives at Zoho without its parameters.</p>
+  <h3>What is saved, and when</h3>
+  <ul class="facts">
+    <li>Exactly the fields of the survey link (see <a href="#data">Survey data</a>), saved after each store’s questions, when the end screen appears, and when the participant clicks through to the survey (the click waits at most 2.5 s for it).</li>
+    <li>Each record has the server time it arrived (<code>received_at</code>, UTC), the participant’s clock (<code>client_at</code>), the stage (<code>store1</code>–<code>store3</code>, <code>done</code>, <code>survey</code>), the survey link it was for, the participant’s settings (clickable list, guide), <code>live</code> or <code>test</code>, and a random session ID.</li>
+    <li>If the database cannot be reached, records wait in the participant’s browser and are sent the next time the study page opens there.</li>
+  </ul>
+  <h3>Privacy</h3>
+  <ul class="facts">
+    <li>The Prolific ID and Prolific session ID are <b>not stored</b>. The database gets only a code made from each (a SHA-256 hash). The code can be matched to a Prolific ID only by someone who already has the ID, such as you with the Prolific export (tool below). The database refuses any record that contains a raw Prolific ID.</li>
+    <li>No IP address, browser details or location are stored.</li>
+    <li>The website can only add records. It cannot read, change or delete them; only you can, in the Supabase dashboard.</li>
+    <li>The information page tells participants about this backup. Delete the backup with the other identifiable records (within 90 days after data collection ends).</li>
+  </ul>
+  <h3>Set up the database (once, about 10 minutes)</h3>
+  <ol>
+    <li>Go to <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>, sign up, and click <b>New project</b>. Name: <code>vegan-filter-study</code>. Region: <b>West EU (London)</b>. Create a database password and keep it somewhere safe (the website never needs it).</li>
+    <li>When the project is ready, open <b>SQL Editor</b> → <b>New query</b>. Open <a href="https://raw.githubusercontent.com/tomvetr/VF/main/allocation/supabase_setup.sql" target="_blank" rel="noopener">the setup script</a>, select all, copy, paste it into the editor and click <b>Run</b>. It should say “Success. No rows returned”.</li>
+    <li>Open <b>Project Settings</b> → <b>API Keys</b> (or click <b>Connect</b> at the top). Copy the <b>Project URL</b> and the <b>Publishable key</b> (starts with <code>sb_publishable_</code>; on older projects: the <i>anon public</i> key, starting with <code>eyJ</code>). <b>Never</b> copy the secret or service_role key.</li>
+    <li>Paste both into <a href="#settings">Study database</a> above, click <b>Check database</b> (it should say ✓ Connected), then <b>Save to the live site</b>.</li>
+    <li>Test: open a <a href="study.html?test=1&amp;reset=1" target="_blank" rel="noopener">test session</a>, finish one store (the “Skip store” button works too), then in Supabase run <code>select * from vf_data.export;</code>. Your test record should be there with <code>pool</code> = test.</li>
+  </ol>
+  <p class="note">Free Supabase projects pause after about a week without visits. Before each batch on Prolific, open the Supabase dashboard and click <b>Restore</b> if it shows as paused. While it is paused, the backup waits in participants’ browsers and the allocation falls back to the browser (<code>alloc=local</code>) after a “Connection problem” screen.</p>
+  <h3>Download the backup</h3>
+  <p>In Supabase: <b>SQL Editor</b> → <b>New query</b> → paste <code>select * from vf_data.export order by received_at;</code> → <b>Run</b> → <b>Export</b> → <b>Download CSV</b>. You get one row per participant session (their latest record), with the same column names as Zoho.</p>
+  <h3>Put the Prolific IDs back</h3>
+  <p class="note">Matches the codes in the backup with the IDs in your Prolific export. Runs only in this browser: the files are not uploaded anywhere.</p>
+  <div class="row" style="margin-top:6px"><label class="note">1. Backup CSV (from Supabase) <input type="file" id="fBk" accept=".csv,text/csv"></label></div>
+  <div class="row" style="margin-top:6px"><label class="note">2. Prolific export CSV (Submissions → Download) <input type="file" id="fPr" accept=".csv,text/csv"></label></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="mergeBtn" type="button">Download the backup with Prolific IDs</button></div>
+  <div class="status" id="mergeStatus" role="status"></div>
+  <h3>Find or delete one participant</h3>
+  <p class="note">For example when a participant asks for their data to be removed. Paste their Prolific ID to get the SQL to run in Supabase.</p>
+  <input class="field mono" id="lkPid" type="text" spellcheck="false" autocomplete="off" placeholder="Prolific ID (24 characters)">
+  <pre class="varlist mono" id="lkOut" style="display:none;white-space:pre-wrap"></pre>
+</section>
+
 <section class="card" id="tips">
   <h2>Reading the data</h2>
   <ul class="facts">
@@ -262,7 +311,8 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
     <li><b>Search effort:</b> the first three vegan options of each item sit at fixed places (table above), so <code>_time</code>, <code>_pages</code> and <code>_clicks</code> are comparable across lists.</li>
     <li><b>Feature use:</b> <code>f_feature</code> = 0 means the filter was never turned on; <code>a_feature</code> counts different things for labels and the category (see <code>alt</code>).</li>
     <li><b>Mistakes:</b> <code>_nonvegan</code> counts refused non-vegan adds; the cart (<code>_cart</code>) never contains a non-vegan product.</li>
-    <li><b>Settings:</b> not in the data. Match response times against the change history above if you change a setting during data collection.</li>
+    <li><b>Settings:</b> not in the Zoho data. They are in the backup (<code>setting_list_click</code>, <code>setting_guide</code>); otherwise match response times against the change history above.</li>
+    <li><b>Missing data in Zoho:</b> if a response has no <code>PROLIFIC_PID</code> or shopping data, find the participant in the backup (download it, put the Prolific IDs back, and match on the Prolific ID or on the time the response started). If the backup has nothing for them either, they never reached the end of the study on the website.</li>
   </ul>
   <p class="note">More detail: <a href="https://github.com/tomvetr/VF/blob/main/STUDY.md" target="_blank" rel="noopener">STUDY.md</a> (how the site works) and <a href="https://github.com/tomvetr/VF/blob/main/ZOHO_SETUP.md" target="_blank" rel="noopener">ZOHO_SETUP.md</a> (survey setup).</p>
 </section>
@@ -273,27 +323,44 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
 var REPO='tomvetr/VF',FILE='config.json',BRANCH='claude/vegan-filter-prototype-9uw7pq',MIRROR='main',TOKKEY='vf_mod_token';
 var DEF={listClick:false,guide:true,survey:'https://survey.zohopublic.eu/zs/yjBCG6'};
 var $=function(id){return document.getElementById(id);};
-var live=null,cur=JSON.parse(JSON.stringify(DEF));
+var live=null,cur=norm(DEF);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||sessionStorage.getItem(k);if(v===null){localStorage.removeItem(k);sessionStorage.removeItem(k);return;}
   if($('rem').checked){localStorage.setItem(k,v);sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);localStorage.removeItem(k);}}catch(e){return null;}}
 function okUrl(u){return /^https:\/\/[^\s"'<>]+$/i.test(u);}
-function norm(c){c=c||{};return {listClick:c.listClick===true,guide:c.guide!==false,survey:typeof c.survey==='string'&&okUrl(c.survey.trim())?c.survey.trim():DEF.survey};}
-function same(a,b){return a&&b&&a.listClick===b.listClick&&a.guide===b.guide&&a.survey===b.survey;}
-function json(c){return JSON.stringify({listClick:c.listClick,guide:c.guide,survey:c.survey},null,2)+'\n';}
+function dbOf(c){var d=c&&c.db&&typeof c.db==='object'?c.db:{};return {url:String(d.url||'').trim().replace(/\/+$/,''),key:String(d.key||'').trim()};}
+function norm(c){c=c||{};return {listClick:c.listClick===true,guide:c.guide!==false,survey:typeof c.survey==='string'&&okUrl(c.survey.trim())?c.survey.trim():DEF.survey,db:dbOf(c)};}
+// a secret Supabase key must never go into the website (the study ignores one anyway)
+function secretKey(k){if(/^sb_secret_/i.test(k))return true;if(!/^eyJ/.test(k))return false;
+  try{var p=k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');while(p.length%4)p+='=';return JSON.parse(atob(p)).role!=='anon';}catch(e){return true;}}
+function dbProblem(d){if(!d.url&&!d.key)return '';if(!d.url||!d.key)return 'Fill in both, or leave both empty.';
+  if(!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(d.url))return 'The Project URL looks like https://xxxxxxxxxxxx.supabase.co';
+  if(secretKey(d.key))return 'This is a SECRET key: never put it on the website. Copy the Publishable key (sb_publishable_…) or the anon public key instead. If the secret key was ever pasted somewhere public, create a new one in Supabase.';
+  if(!/^[A-Za-z0-9._-]{12,}$/.test(d.key))return 'This does not look like a Supabase key.';return '';}
+function dbCheck(d){var h={'Content-Type':'application/json',apikey:d.key};if(/^eyJ/.test(d.key))h.Authorization='Bearer '+d.key;
+  return fetch(d.url+'/rest/v1/rpc/vf_status',{method:'POST',headers:h,body:'{}',cache:'no-store',credentials:'omit'}).then(function(r){
+    if(r.ok)return r.json().then(function(j){return j&&j.backup&&j.allocation?{ok:true,msg:'✓ Connected: backup and allocation are set up.'}:{ok:false,msg:'Connected, but the setup script is incomplete. Run it again (step 2).'};});
+    return {ok:false,msg:r.status===401||r.status===403?'Supabase did not accept the key. Copy the Publishable key again.':r.status===404?'Connected, but the setup script has not been run yet (step 2).':'Supabase answered '+r.status+'.'};},
+    function(){return {ok:false,msg:'Could not reach it. Check the Project URL; if the project is paused, restore it in the Supabase dashboard.'};});}
+function same(a,b){return !!(a&&b&&a.listClick===b.listClick&&a.guide===b.guide&&a.survey===b.survey&&a.db.url===b.db.url&&a.db.key===b.db.key);}
+function json(c){return JSON.stringify({listClick:c.listClick,guide:c.guide,survey:c.survey,db:{url:c.db.url,key:c.db.key}},null,2)+'\n';}
 function setSw(id,on){$(id).setAttribute('aria-checked',on?'true':'false');$(id+'L').textContent=on?'On':'Off';}
 function show(){setSw('lc',cur.listClick);setSw('gd',cur.guide);
   var u=$('sv').value.trim(),good=okUrl(u);$('sv').classList.toggle('bad',!good);$('svErr').style.display=good?'none':'block';
+  var dp=dbProblem(cur.db);$('dbErr').textContent=dp;$('dbErr').style.display=dp?'block':'none';$('dbKey').classList.toggle('bad',!!dp&&!!cur.db.key);good=good&&!dp;
   $('jsonOut').textContent=json(cur);
   $('tryLink').href='study.html?test=1&reset=1&listclick='+(cur.listClick?1:0)+'&guide='+(cur.guide?1:0);
   var dirty=live&&!same(cur,live);$('dirty').style.display=dirty?'inline':'none';$('saveBtn').disabled=!good||(live&&!dirty);}
 function showLive(){var r=$('liveRow');if(!live){r.innerHTML='<span class="pill">Live settings could not be read (no config.json yet?): the study uses the defaults</span>';return;}
-  r.innerHTML='<span class="pill">Live now:</span><span class="pill'+(live.listClick?' on':'')+'">Clickable list '+(live.listClick?'on':'off')+'</span><span class="pill'+(live.guide?' on':'')+'">Guide '+(live.guide?'on':'off')+'</span><span class="pill" title="'+live.survey.replace(/"/g,'&quot;')+'">Survey …'+live.survey.replace(/^https:\/\//,'').slice(-28).replace(/</g,'&lt;')+'</span>';}
+  r.innerHTML='<span class="pill">Live now:</span><span class="pill'+(live.listClick?' on':'')+'">Clickable list '+(live.listClick?'on':'off')+'</span><span class="pill'+(live.guide?' on':'')+'">Guide '+(live.guide?'on':'off')+'</span><span class="pill" title="'+live.survey.replace(/"/g,'&quot;')+'">Survey …'+live.survey.replace(/^https:\/\//,'').slice(-28).replace(/</g,'&lt;')+'</span><span class="pill'+(live.db.url?' on':'')+'">Database '+(live.db.url?'on':'off')+'</span>';}
 function status(kind,html){var s=$('status');s.className='status '+kind;s.innerHTML=html;}
 function fetchLive(){return fetch(FILE+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(c){return c?norm(c):null;},function(){return null;});}
 
 // switches and input
 ['lc','gd'].forEach(function(id){$(id).addEventListener('click',function(){var k=id==='lc'?'listClick':'guide';cur[k]=!cur[k];show();});});
 $('sv').addEventListener('input',function(){var u=$('sv').value.trim();if(okUrl(u))cur.survey=u;show();});
+['dbUrl','dbKey'].forEach(function(id){$(id).addEventListener('input',function(){cur.db=dbOf({db:{url:$('dbUrl').value,key:$('dbKey').value}});$('dbState').textContent='';show();});});
+$('dbCheck').addEventListener('click',function(){var d=cur.db,p=dbProblem(d);if(!d.url){$('dbState').textContent='Fill in the Project URL and key first.';return;}if(p){show();return;}
+  $('dbState').style.color='';$('dbState').textContent='Checking…';dbCheck(d).then(function(r){$('dbState').textContent=r.msg;$('dbState').style.color=r.ok?'var(--green-d)':'var(--red)';});});
 $('svTest').addEventListener('click',function(){var u=$('sv').value.trim();if(!okUrl(u)){show();return;}
   var q={PROLIFIC_PID:'modtest',STUDY_ID:'modtest',SESSION_ID:'modtest',group:'A',alt:'label',order:'fca',lang:'en',total:742};
   ['c','f','a'].forEach(function(k,i){var o={list:i+1,pos:[2,1,3][i],time:[201,96,150][i],clicks:[60,25,41][i],pages:[14,3,8][i],search:[5,4,5][i],feature:[0,2,4][i],items:4,found:4,nonvegan:[2,0,1][i],offlist:0,ease:[3,6,5][i],choice:[2,6,5][i],cart:'101-102-103-104'};
@@ -307,10 +374,14 @@ $('rem').addEventListener('change',function(){var v=$('tok').value.trim();if(v)l
 
 // save through the GitHub API, then wait until the site serves the new file
 function b64(s){var b=new TextEncoder().encode(s),x='';for(var i=0;i<b.length;i++)x+=String.fromCharCode(b[i]);return btoa(x);}
-function summary(c){return 'clickable list '+(c.listClick?'on':'off')+', guide '+(c.guide?'on':'off')+(live&&live.survey!==c.survey?', new survey link':'');}
+function summary(c){return 'clickable list '+(c.listClick?'on':'off')+', guide '+(c.guide?'on':'off')+(live&&live.survey!==c.survey?', new survey link':'')+(live&&(live.db.url!==c.db.url||live.db.key!==c.db.key)?', database '+(c.db.url?'set':'off'):'');}
 $('saveBtn').addEventListener('click',function(){
   var tok=$('tok').value.trim();if(!tok){status('bad','Paste a GitHub token first (see “How to get a token”), or edit the file on GitHub instead.');$('tok').focus();return;}
-  ls(TOKKEY,tok);var want=JSON.parse(JSON.stringify(cur)),btn=$('saveBtn');btn.disabled=true;status('wait','Saving…');
+  ls(TOKKEY,tok);var want=JSON.parse(JSON.stringify(cur)),btn=$('saveBtn');btn.disabled=true;
+  if(want.db.url&&!(live&&live.db.url===want.db.url&&live.db.key===want.db.key)){status('wait','Checking the database…'); // never switch on a database that does not work
+    dbCheck(want.db).then(function(r){if(r.ok)doSave(want,tok,btn);else{status('bad','Not saved: '+r.msg);btn.disabled=false;}});return;}
+  doSave(want,tok,btn);});
+function doSave(want,tok,btn){status('wait','Saving…');
   var api='https://api.github.com/repos/'+REPO+'/contents/'+FILE,h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   var why=function(r){return r.status===401?'GitHub did not accept the token (wrong, expired or deleted).':r.status===403||r.status===404?'The token cannot write to '+REPO+'. Give it access to that repository with “Contents: Read and write”.':r.status===409||r.status===422?'The file changed on GitHub at the same moment. Press Save again.':'GitHub answered '+r.status+'.';};
   var msg='Study settings: '+summary(want);
@@ -322,11 +393,11 @@ $('saveBtn').addEventListener('click',function(){
     status('wait','Saved to GitHub'+(sha?' (<a href="https://github.com/'+REPO+'/commit/'+d.commit.sha+'" target="_blank" rel="noopener">'+sha+'</a>)':'')+'. Waiting for the site to update… <span id="secs">0</span> s');
     loadHist();
     var poll=function(){var s=Math.round((Date.now()-t0)/1000),el=$('secs');if(el)el.textContent=s;
-      fetchLive().then(function(c){if(same(c,want)){live=c;showLive();show();status('ok','✓ Live on the site after '+s+' s. New participants get these settings.');return;}
+      fetchLive().then(function(c){if(same(c,want)){live=c;showLive();show();allocState();status('ok','✓ Live on the site after '+s+' s. New participants get these settings.');return;}
         if(s>300){status('bad','Saved to GitHub, but the site still serves the old settings after 5 minutes. Check the Pages build under the repository’s Actions tab.');show();return;}setTimeout(poll,5000);});};
     setTimeout(poll,5000);
   }).catch(function(e){btn.disabled=false;if(e&&typeof e.status==='number')status('bad',why(e));else status('bad','Could not reach GitHub. Check your connection and try again.');show();});
-});
+}
 
 // copy buttons
 function copy(text,btn){var done=function(){var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1200);};
@@ -340,6 +411,29 @@ function loadHist(){fetch('https://api.github.com/repos/'+REPO+'/commits?path='+
   el.innerHTML=a.map(function(c){var d=new Date(c.commit.author.date);return '<li><time datetime="'+c.commit.author.date+'">'+d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'</time><span>'+c.commit.message.split('\n')[0].replace(/</g,'&lt;')+'</span></li>';}).join('');
 },function(){$('hist').innerHTML='<li class="note">GitHub could not be reached.</li>';});}
 
+// ---- backup tools (everything stays in this browser) ----
+function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+function parseCSV(t){t=t.replace(/^\ufeff/,'');var rows=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+  else if(ch==='"')q=true;else if(ch===','){row.push(f);f='';}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=ch;}
+  if(f!==''||row.length){row.push(f);rows.push(row);}return rows.filter(function(r){return r.length>1||r[0]!=='';});}
+function toCSV(rows){return '\ufeff'+rows.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n')+'\r\n';}
+function mstat(kind,html){var s=$('mergeStatus');s.className='status '+kind;s.innerHTML=html;}
+$('mergeBtn').addEventListener('click',function(){var a=$('fBk').files[0],b=$('fPr').files[0];if(!a||!b){mstat('bad','Choose both files first.');return;}
+  Promise.all([a.text(),b.text()]).then(function(t){var bk=parseCSV(t[0]),pr=parseCSV(t[1]),hd=bk[0]||[],ip=hd.indexOf('pid_hash'),is=hd.indexOf('session_hash');
+    if(ip<0){mstat('bad','The first file has no <code>pid_hash</code> column. Download it with the query under “Download the backup”.');return;}
+    var ids={};pr.forEach(function(r){r.forEach(function(v){v=v.trim();if(/^[0-9a-f]{24}$/i.test(v))ids[v]=1;});});
+    var list=Object.keys(ids);if(!list.length){mstat('bad','No Prolific IDs (24 characters) found in the second file.');return;}
+    mstat('wait','Matching…');
+    return Promise.all(list.map(function(v){return sha('vfstudy:'+v);})).then(function(hs){var m={};hs.forEach(function(h,i){m[h]=list[i];});
+      var n=0,out=[['PROLIFIC_PID','SESSION_ID'].concat(hd)];bk.slice(1).forEach(function(r){var p=m[r[ip]]||'';if(p)n++;out.push([p,is>=0?(m[r[is]]||''):''].concat(r));});
+      var url=URL.createObjectURL(new Blob([toCSV(out)],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=url;l.download='vf_backup_with_prolific_ids.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(url);},5000);
+      mstat(n?'ok':'bad','Matched '+n+' of '+(bk.length-1)+' backup rows to a Prolific ID; the file was downloaded.'+(n<bk.length-1?' Unmatched rows are test sessions or participants who are not in this Prolific export.':''));});
+  }).catch(function(){mstat('bad','Could not read the files.');});});
+$('lkPid').addEventListener('input',function(){var v=$('lkPid').value.trim(),o=$('lkOut');if(!/^[0-9a-f]{24}$/i.test(v)){o.style.display=v?'block':'none';o.textContent=v?'A Prolific ID has 24 characters (0–9, a–f).':'';return;}
+  sha('vfstudy:'+v).then(function(h){o.style.display='block';o.textContent='-- Code of this Prolific ID: '+h+'\n\n-- See their backup records:\nselect * from vf_data.saves where pid_hash = \''+h+'\' order by id;\n\n-- Delete their backup records (e.g. withdrawal):\ndelete from vf_data.saves where pid_hash = \''+h+'\';';});});
+
 // static tables
 var LISTS=[[['milk (plain plant milks)',8,'10, 13, 15'],['sausage',4,'9, 12, 14'],['bread',8,'6, 9, 11'],['chocolate',8,'7, 9, 13']],
   [['burger',8,'8, 12, 14'],['yogurt',4,'11, 13, 17'],['cookies',8,'7, 10, 13'],['cereal',8,'6, 8, 10']],
@@ -349,13 +443,12 @@ var G=['PROLIFIC_PID','STUDY_ID','SESSION_ID','group','alt','order','lang','tota
 ['c','f','a'].forEach(function(k){F.forEach(function(f){V.push(k+'_'+f);});if(k==='c')V.push('c_paused');});
 $('vars').textContent=V.join(', ');
 
-// is the shared allocation counter set up? (read from study.html)
-fetch('study.html',{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(s){var m=/var ALLOC=\{url:'([^']*)',key:'([^']*)'/.exec(s);if(!m)return;
-  $('allocState').innerHTML=m[1]&&m[2]?'The shared counter is set up: live participants are spread evenly across the 72 configurations of each block.':'The shared counter is <b>not set up yet</b>: each browser draws its own configuration at random (<code>alloc=local</code>). See ALLOCATION_SETUP.md.';},function(){});
+// is the study database (shared allocation counter) set up? (from the live config.json)
+function allocState(){var on=live&&live.db&&live.db.url;$('allocState').innerHTML=on?'The study database is set up: live participants are spread evenly across the 72 configurations of each block.':'The study database is <b>not set up yet</b>: each browser draws its own configuration at random (<code>alloc=local</code>), and there is no backup. See <a href="#backup">Backup</a>.';}
 
 // start
 $('sv').value=cur.survey;show();
-fetchLive().then(function(c){live=c;if(c){cur=JSON.parse(JSON.stringify(c));$('sv').value=c.survey;}showLive();show();});
+fetchLive().then(function(c){live=c;if(c){cur=JSON.parse(JSON.stringify(c));$('sv').value=c.survey;$('dbUrl').value=c.db.url;$('dbKey').value=c.db.key;}showLive();show();allocState();});
 loadHist();
 })();
 </script>

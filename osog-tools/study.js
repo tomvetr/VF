@@ -174,6 +174,8 @@ function newSS(id,c,info){
   ALST=null;ssave();try{localStorage.removeItem(PEND_KEY);}catch(e){}
 }
 function beginStudy(PF){
+  if(!SS.sid&&window.crypto&&crypto.getRandomValues)SS.sid=uuid4(); // random ID of this session, for the backup
+  setTimeout(bkFlush,1500); // records from an earlier visit that could not be sent yet
   if(!SS.cfg)SS.cfg={lc:CFG.listClick?1:0,gd:CFG.guide?1:0};for(var ck in CFGQ)SS.cfg[ck]=CFGQ[ck]; // settings: see cfgApply
   SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});ssave();
   if(SS.phase==='task'||SS.phase==='q'||SS.phase==='confirm')SS.phase='brief';
@@ -235,7 +237,12 @@ function studyInit(qs){
 // config.json (handy for testing, or for a separate Prolific study with other settings). Without config.json the defaults below apply.
 var CFG={listClick:false,guide:true,survey:SURVEY_URL},CFGQ={};
 function cfgApply(c){if(!c||typeof c!=='object')return;if(typeof c.listClick==='boolean')CFG.listClick=c.listClick;if(typeof c.guide==='boolean')CFG.guide=c.guide;
-  if(typeof c.survey==='string'&&/^https:\/\/[^\s"'<>]+$/i.test(c.survey.trim()))SURVEY_URL=CFG.survey=c.survey.trim();}
+  if(typeof c.survey==='string'&&/^https:\/\/[^\s"'<>]+$/i.test(c.survey.trim()))SURVEY_URL=CFG.survey=c.survey.trim();
+  // the study database (allocation and backup): its URL and PUBLIC key. A secret key is ignored.
+  if(c.db&&typeof c.db==='object'){var du=String(c.db.url||'').trim(),dk=String(c.db.key||'').trim();
+    if(/^(https:\/\/[a-z0-9.-]+|http:\/\/(127\.0\.0\.1|localhost))(:\d+)?\/?$/i.test(du)&&/^[A-Za-z0-9._-]{12,}$/.test(dk)&&!dbSecretKey(dk)){ALLOC.url=du;ALLOC.key=dk;}}}
+function dbSecretKey(k){if(/^sb_secret_/i.test(k))return true;if(!/^eyJ/.test(k))return false;
+  try{var p=k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');while(p.length%4)p+='=';return JSON.parse(atob(p)).role!=='anon';}catch(e){return true;}}
 var _studyInit=studyInit;studyInit=function(qs){if(DEMO)return _studyInit(qs);
   ['listclick','guide'].forEach(function(k){var v=qs.get(k);if(v==='0'||v==='1')CFGQ[k==='guide'?'gd':'lc']=+v;});
   var slow,cap,go=function(){if(go.done)return;go.done=1;clearTimeout(slow);clearTimeout(cap);_studyInit(qs);};
@@ -629,13 +636,48 @@ function endTask(up){
   hideErr();
   SS.res[k]=o;TASK=null;SS.phase=DEMO?'done':'q';closeAll();ssave();studyRender();
 }
-function surveyUrl(){
+function surveyParams(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
   ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','paused','ease','choice','cart'].forEach(function(f){if(f==='paused'&&k!=='c')return;q[k+'_'+f]=o[f]===undefined?'':o[f];});}); // of the stop data only c_paused is sent
   var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
+  return q;
+}
+function surveyUrl(){var q=surveyParams();
   return SURVEY_URL+(SURVEY_URL.indexOf('?')<0?'?':'&')+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
 }
+/* ---------- backup of the survey data (study database, part 2: allocation/supabase_setup.sql) ---------- */
+// Everything the survey link passes to Zoho is also saved in the study database, with a timestamp: after each
+// store's questions, on the end screen, and when the participant leaves for the survey (the redirect waits up to
+// 2.5 s for it). The Prolific ID and Prolific session ID are sent only as SHA-256 hashes of 'vfstudy:' + ID, the
+// same coding as the allocation. Records that cannot be sent wait in this browser and are sent with the next
+// record or on the next page load. Nothing is sent until the database is set up (ALLOC url and key, normally
+// from config.json), and never in the demo. A failed backup never blocks or delays the study beyond 2.5 s.
+var BK_KEY='vf_backup_q',BKBUSY=null;
+function bkOn(){return !!(STUDY&&!DEMO&&ALLOC.url&&ALLOC.key&&window.fetch&&window.crypto&&crypto.subtle&&window.TextEncoder);}
+function uuid4(){if(crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  var h=Array.prototype.map.call(b,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
+function bkQ(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(BK_KEY)||'[]')||[];localStorage.setItem(BK_KEY,JSON.stringify(v.slice(-30)));}catch(e){}return v||[];}
+function bkPost(rec){
+  var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},8000);
+  var h={'Content-Type':'application/json','apikey':ALLOC.key};if(/^eyJ/.test(ALLOC.key))h.Authorization='Bearer '+ALLOC.key;
+  return fetch(ALLOC.url.replace(/\/+$/,'')+'/rest/v1/rpc/vf_save',{method:'POST',headers:h,body:JSON.stringify({p_save:rec}),cache:'no-store',credentials:'omit',keepalive:true,signal:ctl?ctl.signal:undefined})
+    .then(function(r){clearTimeout(timer);return r.status;},function(){clearTimeout(timer);return 0;});}
+// send waiting records one by one, oldest first; a record the database refuses as invalid (400) is dropped; others
+// (no connection, database paused, not set up yet, …) wait, up to the latest 30
+function bkFlush(){if(!bkOn())return Promise.resolve();if(BKBUSY)return BKBUSY;
+  var next=function(){var q=bkQ();if(!q.length)return null;var it=q[0];
+    return bkPost(it.rec).then(function(st){if((st>=200&&st<300)||st===400){bkQ(bkQ().filter(function(x){return x.qid!==it.qid;}));return next();}});};
+  var fin=function(){BKBUSY=null;};BKBUSY=Promise.resolve().then(next).then(fin,fin);return BKBUSY;}
+function bkSave(stage){if(!bkOn()||!SS)return Promise.resolve();
+  if(!SS.sid){SS.sid=uuid4();ssave();}
+  var q=surveyParams(),pid=String(q.PROLIFIC_PID||''),ses=String(q.SESSION_ID||''),al=SS.alloc||{},at=new Date().toISOString(),cf=SS.cfg||{};
+  delete q.PROLIFIC_PID;delete q.SESSION_ID;
+  return Promise.all([sha256hex('vfstudy:'+pid),ses?sha256hex('vfstudy:'+ses):null]).then(function(h){
+    var rec={session:SS.sid,pool:(al.mode==='live'||al.pool==='live')?'live':'test',pid_hash:h[0],session_hash:h[1],stage:stage,client_at:at,
+      survey:SURVEY_URL,settings:{listClick:cf.lc?1:0,guide:cf.gd===0?0:1},data:q};
+    var id=uuid4(),Q=bkQ();Q.push({qid:id,rec:rec});bkQ(Q);
+    return bkFlush().then(function(){if(bkQ().some(function(x){return x.qid===id;}))return bkFlush();});}).then(null,function(){});} // twice: a send already running may have missed it
 document.addEventListener('click',function(e){
   if(!STUDY||!SS)return;
   if(TASK&&SS.phase==='task')TASK.clicks++;
@@ -654,11 +696,13 @@ document.addEventListener('click',function(e){
   else if(a==='sfinish')studyFinish();
   else if(a==='sans'){var r=SS.res[VK[curVer()]];r[el.dataset.k]=+el.dataset.v;ssave();
     el.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===el);});var nb=document.querySelector('[data-act=snext]');if(nb)nb.disabled=!(r.ease&&r.choice);}
-  else if(a==='snext'){if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
+  else if(a==='snext'){bkSave('store'+(SS.step+1));if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();bkSave('done');}ssave();studyRender();}
   else if(a==='sskip'){clearTimeout(AUTO);AUTO=null;TASK=null;hideErr();closeAll();var o=SS.res[VK[curVer()]]||{};o.skipped=1;SS.res[VK[curVer()]]=o;
-    if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();}ssave();studyRender();}
+    if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();bkSave('done');}ssave();studyRender();}
   else if(a==='srestart'){if(el.dataset.noask||confirm(st('restartQ'))){try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}var u=new URLSearchParams(location.search);u.delete('reset');u.delete('group');var q=u.toString();location.href=location.pathname+(q?'?'+q:'')+'#/';setTimeout(function(){location.reload();},50);}}
-  else if(a==='ssurvey'){(window.top||window).location.href=surveyUrl();}
+  else if(a==='ssurvey'){if(el.disabled)return;el.disabled=true;setTimeout(function(){el.disabled=false;},6000);
+    var su=surveyUrl(),go=function(){if(go.d)return;go.d=1;(window.top||window).location.href=su;}; // the backup first (at most 2.5 s)
+    if(bkOn()){bkSave('survey').then(go,go);setTimeout(go,2500);}else go();}
   else if(a==='drestart'){demoRestart();}
 },true);
 // the product window's "Add to cart" turns green and says "Added" once the product is really in the cart (a blocked add never gets here)

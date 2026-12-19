@@ -203,7 +203,7 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     await page.click('[data-act="ssurvey"]');
     await page.waitForTimeout(800);
     const u = seen.survey ? new URL(seen.survey) : null, q = u ? u.searchParams : new URLSearchParams();
-    check('redirected to the new survey (mMEGRZ)', !!u && u.origin + u.pathname === 'https://survey.zohopublic.eu/zs/mMEGRZ', seen.survey && seen.survey.slice(0, 60));
+    check('redirected to the new survey (yjBCG6)', !!u && u.origin + u.pathname === 'https://survey.zohopublic.eu/zs/yjBCG6', seen.survey && seen.survey.slice(0, 60));
     check('Prolific IDs passed on', q.get('PROLIFIC_PID') === pid && q.get('STUDY_ID') === 'study1' && q.get('SESSION_ID') === sess);
     check('group, alt and store order match the allocation', q.get('group') === ss.group && q.get('alt') === ss.alt && q.get('order') === ss.order.map((v) => VKEY[v]).join(''));
     check('shopping lists per store match the allocation', ['c', 'f', 'a'].every((k) => Number(q.get(k + '_list')) === ss.lists[ss.order.findIndex((v) => VKEY[v] === k)] + 1));
