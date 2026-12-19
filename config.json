@@ -1,5 +1,5 @@
 {
-  "listClick": false,
-  "guide": true,
+  "listClick": true,
+  "guide": false,
   "survey": "https://survey.zohopublic.eu/zs/mMEGRZ"
 }
