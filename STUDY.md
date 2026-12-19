@@ -21,9 +21,9 @@ Version 2 needs a small database for the shared counter: see `ALLOCATION_SETUP.m
 - study.html reads `config.json` on every load (bypassing caches, up to 5 s; a "Preparing the study…" screen appears if it takes longer than 0.6 s). If it is missing or unreadable, the defaults apply. Opened as a local file, it always uses the defaults.
 - `listClick` and `guide` are saved with the session when it starts: a participant keeps the settings they started with, even after a reload. The survey link is read on every load.
 - In a link, `listclick=0/1` and `guide=0/1` override `config.json` (e.g. `study.html?test=1&reset=1&listclick=1&guide=0`); the settings page's "Try these settings" button opens such a link.
-- Saving: the page writes `config.json` on `main` through the GitHub API with a fine-grained token (only `tomvetr/VF`, Contents: read and write) that the researcher pastes; it is kept only in that browser. The page then waits until the site serves the new file (usually about a minute). Without a token, the page shows the JSON to paste into `config.json` on GitHub. It also lists the change history of `config.json` (dates of every change), the participant and test links, the study design, the 53 survey variable names and tips for reading the data.
+- Saving: the page writes `config.json` through the GitHub API to the branch GitHub Pages serves the site from (`claude/vegan-filter-prototype-9uw7pq`), then copies it to `main`, with a fine-grained token (only `tomvetr/VF`, Contents: read and write) that the researcher pastes; it is kept only in that browser. The page then waits until the site serves the new file (usually about a minute). Without a token, the page shows the JSON to paste into `config.json` on GitHub. It also lists the change history of `config.json` (dates of every change), the participant and test links, the study design, the 53 survey variable names and tips for reading the data.
 - The settings a participant had are not sent to the survey; use the change history to match them by date.
-- Because the settings page commits to `main`, fetch and merge `origin/main` before pushing changes made elsewhere.
+- Because the settings page commits to both branches, fetch and merge them before pushing changes made elsewhere.
 
 Optional link settings:
 

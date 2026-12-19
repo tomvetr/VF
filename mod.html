@@ -146,7 +146,7 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
     </details>
     <details>
       <summary>No token? Edit the file on GitHub instead</summary>
-      <p>Copy the settings below, open <a href="https://github.com/tomvetr/VF/edit/main/config.json" target="_blank" rel="noopener">config.json on GitHub</a>, replace its contents and press “Commit changes”.</p>
+      <p>Copy the settings below, open <a href="https://github.com/tomvetr/VF/edit/claude/vegan-filter-prototype-9uw7pq/config.json" target="_blank" rel="noopener">config.json on GitHub</a>, replace its contents and press “Commit changes”.</p>
       <pre class="varlist mono" id="jsonOut"></pre>
       <button class="btn sm" id="copyJson" type="button">Copy</button>
     </details>
@@ -269,7 +269,8 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
 </main>
 <script>
 (function(){
-var REPO='tomvetr/VF',FILE='config.json',BRANCH='main',TOKKEY='vf_mod_token';
+// BRANCH: the branch GitHub Pages serves the site from (each save is also copied to main, so the two stay the same)
+var REPO='tomvetr/VF',FILE='config.json',BRANCH='claude/vegan-filter-prototype-9uw7pq',MIRROR='main',TOKKEY='vf_mod_token';
 var DEF={listClick:false,guide:true,survey:'https://survey.zohopublic.eu/zs/mMEGRZ'};
 var $=function(id){return document.getElementById(id);};
 var live=null,cur=JSON.parse(JSON.stringify(DEF));
@@ -312,9 +313,11 @@ $('saveBtn').addEventListener('click',function(){
   ls(TOKKEY,tok);var want=JSON.parse(JSON.stringify(cur)),btn=$('saveBtn');btn.disabled=true;status('wait','Saving…');
   var api='https://api.github.com/repos/'+REPO+'/contents/'+FILE,h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   var why=function(r){return r.status===401?'GitHub did not accept the token (wrong, expired or deleted).':r.status===403||r.status===404?'The token cannot write to '+REPO+'. Give it access to that repository with “Contents: Read and write”.':r.status===409||r.status===422?'The file changed on GitHub at the same moment. Press Save again.':'GitHub answered '+r.status+'.';};
-  fetch(api+'?ref='+BRANCH,{headers:h,cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)throw r;return r.json();}).then(function(f){
-    var body={message:'Study settings: '+summary(want),content:b64(json(want)),branch:BRANCH};if(f&&f.sha)body.sha=f.sha;
-    return fetch(api,{method:'PUT',headers:h,body:JSON.stringify(body)});}).then(function(r){if(!r.ok)throw r;return r.json();}).then(function(d){
+  var msg='Study settings: '+summary(want);
+  var putTo=function(br){return fetch(api+'?ref='+encodeURIComponent(br),{headers:h,cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)throw r;return r.json();}).then(function(f){
+    var body={message:msg,content:b64(json(want)),branch:br};if(f&&f.sha)body.sha=f.sha;
+    return fetch(api,{method:'PUT',headers:h,body:JSON.stringify(body)});}).then(function(r){if(!r.ok)throw r;return r.json();});};
+  putTo(BRANCH).then(function(d){putTo(MIRROR).catch(function(){});
     var sha=d&&d.commit&&d.commit.sha?d.commit.sha.slice(0,7):'',t0=Date.now();
     status('wait','Saved to GitHub'+(sha?' (<a href="https://github.com/'+REPO+'/commit/'+d.commit.sha+'" target="_blank" rel="noopener">'+sha+'</a>)':'')+'. Waiting for the site to update… <span id="secs">0</span> s');
     loadHist();
