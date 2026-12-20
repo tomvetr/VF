@@ -1,9 +1,5 @@
 {
   "listClick": false,
   "guide": true,
-  "survey": "https://survey.zohopublic.eu/zs/yjBCG6",
-  "db": {
-    "url": "https://efgknmvqpkspvcxlfmjl.supabase.co",
-    "key": "sb_publishable_Az5hUrmJqxubtydomiVr7A_IMEiHiro"
-  }
+  "survey": "https://survey.zohopublic.eu/zs/yjBCG6"
 }
