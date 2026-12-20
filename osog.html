@@ -903,7 +903,9 @@ var SURVEY_URL='https://survey.zohopublic.eu/zs/yjBCG6';
 // Balanced allocation (study v2). The shared counter lives in a Supabase project set up with allocation/supabase_setup.sql:
 // url = the project URL (https://<project>.supabase.co), key = its public anon / publishable key (never the secret or service_role key).
 // While url or key is empty, each browser draws its own configuration at random, marked alloc=local in the survey link.
-var ALLOC={url:'',key:'',timeout:8000,tries:3,fallback:true};
+// If the database does not answer within 5 seconds (or answers with an error), the participant gets a random configuration at once
+// (alloc=local), with no error screen.
+var ALLOC={url:'',key:'',timeout:5000,tries:1,fallback:true};
 var STORE_KEY='vf_study_v2',PEND_KEY='vf_study_v2_pending';
 var ST={
 en:{introT:"Online shopping study",
@@ -1033,7 +1035,7 @@ function allocRun(){
   sha256hex('vfstudy:'+job.id).then(function(hash){return allocTry(hash,job.pool,0);}).then(function(d){
     if(SS)return;
     newSS(job.id,d,{mode:job.pool,seq:d.seq,block:d.block,slot:d.slot,config:d.config,returning:!!d.returning});beginStudy(job.PF);
-  },function(err){if(SS)return;ALST.phase='error';ALST.fails++;ALST.err=String(err&&err.message||err);studyRender();});
+  },function(err){if(SS)return;allocLocal('connection');}); // no answer: straight to a random configuration
 }
 function allocLocal(reason){
   var job=ALJOB,g=job.forced||(Math.random()<0.5?'A':'B');
@@ -1527,7 +1529,8 @@ function surveyUrl(){var q=surveyParams();
 // record or on the next page load. Nothing is sent until the database is set up (ALLOC url and key, normally
 // from config.json), and never in the demo. A failed backup never blocks or delays the study beyond 2.5 s.
 var BK_KEY='vf_backup_q',BKBUSY=null;
-function bkOn(){return !!(STUDY&&!DEMO&&ALLOC.url&&ALLOC.key&&window.fetch&&window.crypto&&crypto.subtle&&window.TextEncoder);}
+var BACKUP=false; // the backup of the survey data in the study database is switched off: the database only does the allocation
+function bkOn(){return !!(BACKUP&&STUDY&&!DEMO&&ALLOC.url&&ALLOC.key&&window.fetch&&window.crypto&&crypto.subtle&&window.TextEncoder);}
 function uuid4(){if(crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
   var h=Array.prototype.map.call(b,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 function bkQ(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(BK_KEY)||'[]')||[];localStorage.setItem(BK_KEY,JSON.stringify(v.slice(-30)));}catch(e){}return v||[];}

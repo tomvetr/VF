@@ -1,0 +1,32 @@
+# Keeps the study database (Supabase, free plan) from pausing: free projects pause after about a week without
+# activity. Once a day this asks the database whether the allocation is set up (vf_status), using the public URL and
+# publishable key in config.json. If the check fails, GitHub emails the repository owner (a failed run).
+name: Keep the study database awake
+on:
+  schedule:
+    - cron: '17 5 * * *'   # every day at 05:17 UTC
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/keep-db-awake.yml
+      - config.json
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the database for its status
+        run: |
+          URL=$(jq -r '.db.url // empty' config.json)
+          KEY=$(jq -r '.db.key // empty' config.json)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "No database in config.json: nothing to do."; exit 0; fi
+          for n in 1 2 3; do
+            OUT=$(curl -sS --max-time 30 -X POST "$URL/rest/v1/rpc/vf_status" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}') && \
+              echo "$OUT" | jq -e '.ok == true and .allocation == true' >/dev/null && { echo "Database awake: $OUT"; exit 0; }
+            echo "Try $n failed: $OUT"; sleep 60
+          done
+          echo "::error::The study database did not answer. Open https://supabase.com/dashboard and click Restore if the project is paused."
+          exit 1

@@ -1,4 +1,12 @@
-# Study database: setup (allocation and survey-data backup)
+# Study database: setup (allocation; the survey-data backup is switched off)
+
+**Current use: allocation only.** The backup (job 2 below) is switched off in the website (`BACKUP=false` in
+`osog-tools/study.js`): no survey or shopping data are sent to the database; everything goes to Zoho only. The
+database parts for the backup still exist but stay empty; the sections about the backup apply only if it is
+switched back on. If the database does not answer within 5 seconds (one try), the participant gets a random
+configuration at once (`alloc=local`), with no error screen. A daily GitHub job
+(`.github/workflows/keep-db-awake.yml`) calls `vf_status` so the free project does not pause; if that fails,
+GitHub emails the repository owner.
 
 `study.html` (version 2) uses one small database for two jobs:
 
@@ -13,8 +21,8 @@
    parameters (as happened once in a pilot), the data are still here. Prolific IDs are stored only as codes
    (see Data protection).
 
-Both start working as soon as the database's address and public key are saved on the settings page
-(`mod.html`). Until then, each browser draws its own configuration (`alloc=local`) and there is no backup.
+The allocation starts working as soon as the database's address and public key are saved on the settings page
+(`mod.html`). Until then, each browser draws its own configuration (`alloc=local`).
 
 Version 1 stays available unchanged at `study_v1.html` (old survey `9fCd5d`, each browser randomises on its own).
 

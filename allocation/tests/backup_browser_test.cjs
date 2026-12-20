@@ -1,4 +1,5 @@
-// End-to-end tests of the survey-data backup (study.html + config.json + mock_supabase.mjs + local PostgreSQL).
+// End-to-end tests with the study database set in config.json (study.html + mock_supabase.mjs + local PostgreSQL):
+// the database only does the allocation; the backup of the survey data is switched off (BACKUP=false in study.js).
 const { chromium } = require('/opt/node-tools/node_modules/playwright');
 const { execFileSync } = require('child_process');
 const crypto = require('crypto');
@@ -42,56 +43,23 @@ const rows = (h) => sql(`select stage||'|'||pool||'|'||coalesce(session_hash,'-'
   const browser = await chromium.launch();
   config({ url: API, key: 'test-anon-key' });
 
-  console.log('== A live participant: every step is saved, and the saved data equal what Zoho receives');
-  let pid = hex24(), ses = hex24();
+  console.log('== Database set: live allocation, but no survey data are saved (backup off)');
+  await fetch(API + '/__reset_stats', { method: 'POST' });
+  const pid = hex24(), ses = hex24();
   let { ctx, page, seen } = await open(browser, `PROLIFIC_PID=${pid}&STUDY_ID=st1&SESSION_ID=${ses}`);
+  check('live allocation', await page.evaluate(() => SS.alloc.mode === 'live'));
   await runStudy(page); await sleep(800);
-  check('three stores and the end screen saved', rows(hash(pid)).map((r) => r.split('|')[0]).join() === 'store1,store2,store3,done', rows(hash(pid)));
-  await page.click('[data-act="ssurvey"]'); await sleep(1500);
-  const r1 = rows(hash(pid));
-  check('the redirect is saved too (stage survey)', r1.map((r) => r.split('|')[0]).join() === 'store1,store2,store3,done,survey', r1);
-  check('pool live and the session ID stored as a hash', r1.every((r) => r.endsWith('|live|' + hash(ses))), r1[0]);
-  check('the participant reached the survey', !!seen.survey);
-  const sent = Object.fromEntries(new URL(seen.survey).searchParams);
-  const saved = JSON.parse(sql(`select data from vf_data.saves where pid_hash='${hash(pid)}' and stage='survey'`));
-  delete sent.PROLIFIC_PID; delete sent.SESSION_ID;
-  const same = Object.keys(sent).length === Object.keys(saved).length && Object.keys(sent).every((k) => String(saved[k]) === sent[k]);
-  check('saved data = the survey link, field by field (51 fields)', same && Object.keys(sent).length === 51, [Object.keys(sent).length, Object.keys(saved).length, Object.keys(sent).filter((k) => String(saved[k]) !== sent[k])]);
-  check('the export view has the same values in Zoho columns', sql(`select c_list||'|'||f_ease||'|'||a_choice||'|'||"order" from vf_data.export where pid_hash='${hash(pid)}'`) === [sent.c_list, sent.f_ease, sent.a_choice, sent.order].join('|'));
-  check('timestamps: server and participant clock', sql(`select count(*) from vf_data.saves where pid_hash='${hash(pid)}' and received_at > now() - interval '5 minutes' and abs(extract(epoch from received_at - client_at)) < 60`) === '5');
-  check('settings saved with the session', sql(`select settings::text from vf_data.saves where pid_hash='${hash(pid)}' and stage='survey'`) === '{"guide": 1, "listClick": 0}');
-  const dump = sql('select string_agg(t::text, \' \') from vf_data.saves t');
-  check('the Prolific ID and session ID appear nowhere in the database', !dump.includes(pid) && !dump.includes(ses));
-  check('the survey link still carries the Prolific ID', new URL(seen.survey).searchParams.get('PROLIFIC_PID') === pid);
-  check('nothing left waiting in the browser', (await waiting(ctx)) === 0);
+  const t0 = Date.now(); await page.click('[data-act="ssurvey"]'); await sleep(1500);
+  const s = await stats();
+  check('no calls to vf_save (only vf_allocate)', !s.vf_save && s.vf_allocate === 1, s);
+  check('nothing in vf_data.saves', sql('select count(*) from vf_data.saves') === '0');
+  check('no waiting backup records in the browser', (await waiting(ctx)) === 0);
+  check('the participant reached the survey without delay', !!seen.survey && seen.at - t0 < 1000, seen.at - t0);
+  const sent = new URL(seen.survey).searchParams;
+  check('the survey link has the Prolific IDs and all fields (53)', sent.get('PROLIFIC_PID') === pid && sent.get('SESSION_ID') === ses && [...sent.keys()].length === 53, [...sent.keys()].length);
+  check('the survey link says alloc=live with a sequence number', sent.get('alloc') === 'live' && /^\d+$/.test(sent.get('seq')));
   await ctx.close();
 
-  console.log('== Database unreachable at the end: the participant still moves on in time; the record is sent later');
-  pid = hex24();
-  ({ ctx, page, seen } = await open(browser, `PROLIFIC_PID=${pid}&STUDY_ID=st1&SESSION_ID=${hex24()}`));
-  await runStudy(page); await sleep(800);
-  await ctl({ mode: 'hang', count: 1000 });
-  const t0 = Date.now(); await page.click('[data-act="ssurvey"]');
-  await page.waitForFunction(() => false, null, { timeout: 4000 }).catch(() => null);
-  check('redirect within 2.5 s even though the database does not answer', seen.survey && seen.at - t0 < 3200, seen.at - t0);
-  await ctl({ mode: 'ok', count: 0 });
-  const p2 = await ctx.newPage(); await p2.goto(`${BASE}/study.html?PROLIFIC_PID=${pid}`); await sleep(3500);
-  check('opening the study again later sends the waiting record', rows(hash(pid)).map((r) => r.split('|')[0]).includes('survey'), rows(hash(pid)));
-  await ctx.close();
-
-  console.log('== Database down for the whole session: the study is not affected');
-  pid = hex24();
-  ({ ctx, page, seen } = await open(browser, `PROLIFIC_PID=${pid}&test=1`));
-  await ctl({ mode: 'down', count: 1000 });
-  await runStudy(page); const t1 = Date.now(); await page.click('[data-act="ssurvey"]'); await sleep(3000);
-  check('survey reached', seen.survey && seen.at - t1 < 3200, seen.at - t1);
-  check('records kept in the browser (store1..3, done, survey)', (await waiting(ctx)) === 5, await waiting(ctx));
-  await ctl({ mode: 'ok', count: 0 });
-  const p3 = await ctx.newPage(); await p3.goto(`${BASE}/study.html?test=1`); await sleep(4000);
-  check('all 5 sent on the next visit, in order, pool test', rows(hash(pid)).map((r) => r.split('|').slice(0, 2).join('/')).join() === 'store1/test,store2/test,store3/test,done/test,survey/test', rows(hash(pid)));
-  await ctx.close();
-
-  console.log('== Not set up, or set up with a secret key: nothing is sent');
   for (const [name, db] of [['no database', undefined], ['secret key (sb_secret_)', { url: API, key: 'sb_secret_abcdefghijklmnopqrstuvwxyz' }],
     ['service_role JWT', { url: API, key: 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from('{"role":"service_role"}').toString('base64url') + '.c2lnbmF0dXJlc2lnbmF0dXJl' }]]) {
     config(db); await fetch(API + '/__reset_stats', { method: 'POST' });

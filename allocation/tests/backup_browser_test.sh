@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test of the survey-data backup: fresh local database, a test copy of the site whose config.json
+# End-to-end test with the study database set in config.json (allocation only; the backup is off):
 # points at mock_supabase.mjs, then backup_browser_test.cjs in Chromium.
 # Usage: PGHOST=<socket dir> PGPORT=<port> ./backup_browser_test.sh   (same database setup as db_test.sh)
 set -euo pipefail

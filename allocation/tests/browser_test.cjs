@@ -117,67 +117,48 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     check('4 test-pool allocations recorded', Number(sql("select count(*) from vf_alloc.allocations where pool='test'")) - testBefore === 4);
   }
 
-  console.log('== Connection failures');
+  console.log('== Connection failures: straight to a random configuration, no error screen');
   {
-    // a) two server errors, then the third automatic try succeeds
-    await ctl({ mode: 'fail503', count: 2 });
-    const c0 = (await stats()).calls;
+    // a) a server error: one try only, then a local configuration at once
+    await ctl({ mode: 'fail503', count: 1 });
+    let c0 = (await stats()).calls, next = liveNext();
     let { ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}`);
     let ss = await ssOf(page);
-    check('two 503 errors: allocated on the third automatic try', ss && ss.alloc.mode === 'live' && (await stats()).calls - c0 === 3, [(await stats()).calls - c0, ss && ss.alloc]);
+    check('503 error: local configuration after one try', ss && ss.alloc.mode === 'local' && ss.alloc.reason === 'connection' && (await stats()).calls - c0 === 1, [(await stats()).calls - c0, ss && ss.alloc]);
+    check('503 error: counter unchanged', liveNext() === next);
+    check('503 error: consent screen, no error screen', !(await page.$('[data-act=aretry]')) && !!(await page.$('[data-to="brief"]')));
     await ctx.close();
 
-    // b) server unreachable: error screen, nothing allocated; "Try again" works once it is back
-    await ctl({ mode: 'down', count: 1e9 });
-    let next = liveNext();
-    ({ ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}`));
-    check('unreachable: error screen with Try again', !!(await page.$('[data-act=aretry]')) && (await page.textContent('#study h2')) === 'Connection problem');
-    check('unreachable: no "Continue anyway" on the first failure', !(await page.$('[data-act=alocal]')));
-    check('unreachable: nothing allocated', liveNext() === next);
-    await ctl({ mode: 'ok' });
-    await page.click('[data-act=aretry]');
-    await page.waitForFunction(() => window.SS);
-    ss = await ssOf(page);
-    check('server back + Try again: live allocation', ss.alloc.mode === 'live' && liveNext() === next + 1);
-    await ctx.close();
-
-    // c) still unreachable after Try again: "Continue anyway" appears and gives a marked local configuration
+    // b) server unreachable: local configuration, marked alloc=local in the survey link
     await ctl({ mode: 'down', count: 1e9 });
     next = liveNext();
-    ({ ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}`));
-    await page.click('[data-act=aretry]');
-    await page.waitForSelector('[data-act=alocal]', { timeout: 30000 });
-    check('second failure: "Continue anyway" offered', !!(await page.$('[data-act=alocal]')));
-    await page.click('[data-act=alocal]');
-    await page.waitForFunction(() => window.SS);
+    ({ ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}&lang=he`));
     ss = await ssOf(page);
-    check('"Continue anyway": local configuration, marked as such', ss.alloc.mode === 'local' && ss.alloc.reason === 'connection');
-    check('"Continue anyway": counter unchanged', liveNext() === next);
+    check('unreachable: local configuration', ss.alloc.mode === 'local' && liveNext() === next);
+    check('unreachable: no error screen (Hebrew)', !(await page.$('[data-act=aretry]')) && !!(await page.$('[data-to="brief"]')));
+    check('unreachable: survey link says alloc=local', await page.evaluate(() => surveyParams().alloc === 'local' && surveyParams().seq === ''));
     await ctx.close();
     await ctl({ mode: 'ok' });
 
-    // d) server hangs: each try times out (2 s in this test copy), then the error screen; the wait screen shows meanwhile
-    await ctl({ mode: 'hang', count: 3 });
+    // c) server hangs: the waiting screen, then after the time limit (2 s in this test copy) a local configuration
+    await ctl({ mode: 'hang', count: 1 });
     ctx = await browser.newContext();
     page = await ctx.newPage();
+    const t0 = Date.now();
     await page.goto(`${BASE}/study.html?PROLIFIC_PID=${hex24()}`);
     await page.waitForSelector('#study .spinner');
     check('waiting screen while the server is slow', (await page.textContent('#study h2')) === 'Preparing the study…');
-    await page.waitForSelector('[data-act=aretry]', { timeout: 30000 });
-    check('time-outs end in the error screen', true);
-    await page.click('[data-act=aretry]');
-    await page.waitForFunction(() => window.SS);
-    check('after time-outs, Try again allocates', (await ssOf(page)).alloc.mode === 'live');
+    await page.waitForFunction(() => window.SS, null, { timeout: 10000 });
+    const waited = Date.now() - t0;
+    check('time-out: local configuration after one try (' + waited + ' ms)', (await ssOf(page)).alloc.mode === 'local' && waited < 5000);
     await ctx.close();
 
-    // e) the error screen in Hebrew and Chinese
-    for (const [l, want] of [['he', 'בעיית חיבור'], ['zh', '连接出现问题']]) {
-      await ctl({ mode: 'down', count: 3 });
-      ({ ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}&lang=${l}`));
-      check(`error screen in ${l}`, (await page.textContent('#study h2')) === want, await page.textContent('#study h2'));
-      await ctx.close();
-    }
+    // d) the server is back: the next participant is allocated live again
     await ctl({ mode: 'ok' });
+    next = liveNext();
+    ({ ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}`));
+    check('server back: live allocation', (await ssOf(page)).alloc.mode === 'live' && liveNext() === next + 1);
+    await ctx.close();
   }
 
   console.log('== A live participant completes the study and is sent to the new survey');
