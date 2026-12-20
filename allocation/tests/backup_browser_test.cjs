@@ -56,7 +56,7 @@ const rows = (h) => sql(`select stage||'|'||pool||'|'||coalesce(session_hash,'-'
   const saved = JSON.parse(sql(`select data from vf_data.saves where pid_hash='${hash(pid)}' and stage='survey'`));
   delete sent.PROLIFIC_PID; delete sent.SESSION_ID;
   const same = Object.keys(sent).length === Object.keys(saved).length && Object.keys(sent).every((k) => String(saved[k]) === sent[k]);
-  check('saved data = the survey link, field by field (51 fields)', same && Object.keys(sent).length === 51, [Object.keys(sent).length, Object.keys(saved).length, Object.keys(sent).filter((k) => String(saved[k]) !== sent[k])]);
+  check('saved data = the survey link, field by field (52 fields)', same && Object.keys(sent).length === 52, [Object.keys(sent).length, Object.keys(saved).length, Object.keys(sent).filter((k) => String(saved[k]) !== sent[k])]);
   check('the export view has the same values in Zoho columns', sql(`select c_list||'|'||f_ease||'|'||a_choice||'|'||"order" from vf_data.export where pid_hash='${hash(pid)}'`) === [sent.c_list, sent.f_ease, sent.a_choice, sent.order].join('|'));
   check('timestamps: server and participant clock', sql(`select count(*) from vf_data.saves where pid_hash='${hash(pid)}' and received_at > now() - interval '5 minutes' and abs(extract(epoch from received_at - client_at)) < 60`) === '5');
   check('settings saved with the session', sql(`select settings::text from vf_data.saves where pid_hash='${hash(pid)}' and stage='survey'`) === '{"guide": 1, "listClick": 0}');

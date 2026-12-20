@@ -35,7 +35,7 @@ var ALLOC={url:'',key:'',timeout:8000,tries:3,fallback:true};
 var STORE_KEY='vf_study_v2',PEND_KEY='vf_study_v2_pending';
 var ST={
 en:{introT:"Online shopping study",
- gTag:'Quick guide · the timer is not running',gNext:'Next',gBack:'Back',gGo:'Got it',gSkip:'Skip guide',gKey:'Press → for next',gKeyEnd:'Press → to continue',
+ gTag:'Quick guide · the timer is not running',gNext:'Next',gBack:'Back',gGo:'Got it',gSkip:'Skip guide',gOffer:'Quick guide first',gOfferP:'Optional: a 1-minute practice that shows how the store works. The timer does not run.',gKey:'Press → for next',gKeyEnd:'Press → to continue',
  g:[['Your shopping list','For each item on your list, find one vegan product and add it to your cart.'],
   ['Search for the item','Type the item in the search box and press Enter.'],
   ['Check the ingredients','Click a product\'s picture to see its ingredients. Vegan products contain no animal ingredients: no meat, fish, dairy, eggs or honey.','This pasta contains eggs, so it is not vegan.'],
@@ -60,7 +60,7 @@ en:{introT:"Online shopping study",
  next:'Continue',doneT:'Thank you!',doneP:'You have finished shopping. Now please answer a short survey.',doneB:'Continue to the survey',restart:'Restart',skip:'Skip store',restartQ:'Start the study again from the beginning?',
  bar:function(n){return 'Store '+n+' of 3 · Shopping list:';}},
 zh:{introT:"网上购物研究",
- gTag:'使用指南 · 尚未开始计时',gNext:'下一步',gBack:'上一步',gGo:'明白了',gSkip:'跳过指南',gKey:'按 → 键进入下一步',gKeyEnd:'按 → 键继续',
+ gTag:'使用指南 · 尚未开始计时',gNext:'下一步',gBack:'上一步',gGo:'明白了',gSkip:'跳过指南',gOffer:'先看使用指南',gOfferP:'可选：用1分钟练习，了解超市的使用方法。不计时。',gKey:'按 → 键进入下一步',gKeyEnd:'按 → 键继续',
  g:[['你的购物清单','请为清单上的每一项找到一件纯素商品，并加入购物车。'],
   ['搜索商品','在搜索框中输入商品名称，然后按回车键。'],
   ['查看配料表','点击商品图片即可查看配料表。纯素商品不含任何动物来源的成分：没有肉、鱼、奶制品、蛋或蜂蜜。','这款意大利面含有鸡蛋，所以不是纯素的。'],
@@ -85,7 +85,7 @@ zh:{introT:"网上购物研究",
  next:'继续',doneT:'谢谢！',doneP:'购物已完成。接下来请填写一份简短问卷。',doneB:'前往问卷',restart:'重新开始',skip:'跳过本店',restartQ:'要从头重新开始吗？',
  bar:function(n){return '第 '+n+'/3 家店 · 购物清单：';}},
 he:{introT:"מחקר קנייה אונליין",
- gTag:'מדריך קצר · הטיימר עוד לא פועל',gNext:'הבא',gBack:'הקודם',gGo:'הבנתי',gSkip:'דילוג על המדריך',gKey:'הקישו ← לשלב הבא',gKeyEnd:'הקישו ← כדי להמשיך',
+ gTag:'מדריך קצר · הטיימר עוד לא פועל',gNext:'הבא',gBack:'הקודם',gGo:'הבנתי',gSkip:'דילוג על המדריך',gOffer:'קודם מדריך קצר',gOfferP:'לא חובה: תרגול של דקה שמראה איך החנות עובדת. הטיימר לא פועל.',gKey:'הקישו ← לשלב הבא',gKeyEnd:'הקישו ← כדי להמשיך',
  g:[['רשימת הקניות שלכם','לכל פריט ברשימה, מצאו מוצר טבעוני אחד והוסיפו אותו לעגלה.'],
   ['חפשו את הפריט','הקלידו את הפריט בתיבת החיפוש והקישו Enter.'],
   ['בדקו את הרכיבים','לחצו על התמונה של מוצר כדי לראות את הרכיבים שלו. מוצרים טבעוניים אינם מכילים רכיבים מן החי: בלי בשר, דגים, מוצרי חלב, ביצים או דבש.','הפסטה הזו מכילה ביצים, ולכן היא לא טבעונית.'],
@@ -282,9 +282,9 @@ function studyRender(){
   if(G.on)gEnd(true);
   var langSel=langSelHtml();
   if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+(DICON[k]?' <span class="dico">'+DICON[k]+'</span>':'')+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
-  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="'+(SS.guided||(SS.cfg&&!SS.cfg.gd)?'brief':'guide')+'">'+st('agree')+'</button></div>';
+  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
   else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
-  else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
+  else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul>'+(gOffer()?'<p class="gofr">'+st('gOfferP')+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="guide">'+st('gOffer')+'</button><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button></div>':'<button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>');
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
   else if(SS.phase==='q'){var r=SS.res[VK[curVer()]]||{};
     var sc=function(key,qa,qb,q){return '<div class="q">'+st(q)+'</div><div class="scale">'+[1,2,3,4,5,6,7].map(function(n){return '<button data-act="sans" data-k="'+key+'" data-v="'+n+'" class="'+(r[key]===n?'on':'')+'">'+n+'</button>';}).join('')+'</div><div class="scl"><span>'+st(qa)+'</span><span>'+st(qb)+'</span></div>';};
@@ -295,6 +295,8 @@ function studyRender(){
   var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+(DEMO&&SS.phase==='intro'?' note'+(AUTOQ&&!AP.on?' hold':''):'')+(DEMO&&SS.phase==='done'?' ddone':'')+'">'+h+'</div>';
   if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
 }
+// the quick guide is optional: offered on the first store's screen when the guide setting is on (SS.gUsed: the participant opened it)
+function gOffer(){return !DEMO&&SS.step===0&&!SS.guided&&!(SS.cfg&&!SS.cfg.gd);}
 function startTask(){
   TASK={t0:Date.now(),last:Date.now(),paused:0,npause:0,clicks:0,pages:0,searches:0,feature:0,mistakes:0,offlist:0};SS.phase='task';ssave();studyRender();
   if(SS.step===0&&DEMO)setTimeout(introFirst,320); // the study: the guide has just shown the shopping list, so it is not highlighted again
@@ -640,7 +642,7 @@ function surveyParams(){
   var pf=SS.prolific||{};
   var q={PROLIFIC_PID:pf.PROLIFIC_PID||SS.pid,STUDY_ID:pf.STUDY_ID||'',SESSION_ID:pf.SESSION_ID||'',group:SS.group,alt:SS.alt,order:SS.order.map(function(v){return VK[v];}).join(''),lang:lang,total:SS.t0?Math.round(((SS.doneAt||Date.now())-SS.t0)/1000):''};
   ['c','f','a'].forEach(function(k){var o=SS.res[k]||{};['list','pos','time','clicks','pages','search','feature','items','found','nonvegan','offlist','paused','ease','choice','cart'].forEach(function(f){if(f==='paused'&&k!=='c')return;q[k+'_'+f]=o[f]===undefined?'':o[f];});}); // of the stop data only c_paused is sent
-  var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';
+  var al=SS.alloc||{};q.alloc=al.mode||'local';q.seq=al.seq||'';q.guide=SS.gUsed?1:0;
   return q;
 }
 function surveyUrl(){var q=surveyParams();
@@ -692,7 +694,7 @@ document.addEventListener('click',function(e){
   if(a==='sgo'){var to=el.dataset.to;if(to==='exit'||to==='intro'){SS.phase=to;ssave();studyRender();return;}
     if(to==='task'){if(SS.phase==='confirm'){if(TASK&&TASK.pauseAt){TASK.t0+=Date.now()-TASK.pauseAt;delete TASK.pauseAt;}SS.phase='task';studyRender();}else startTask();}
     else if(to==='q')endTask();
-    else{SS.phase=to;ssave();studyRender();}}
+    else{if(to==='guide')SS.gUsed=1;SS.phase=to;ssave();studyRender();}}
   else if(a==='sfinish')studyFinish();
   else if(a==='sans'){var r=SS.res[VK[curVer()]];r[el.dataset.k]=+el.dataset.v;ssave();
     el.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===el);});var nb=document.querySelector('[data-act=snext]');if(nb)nb.disabled=!(r.ease&&r.choice);}

@@ -346,7 +346,7 @@ order by session_id, id desc;
 create or replace view vf_data.export as
 select l.received_at, l.client_at, l.stage, l.pool, l.session_id, l.pid_hash, l.session_hash, l.survey,
        l.settings ->> 'listClick' as setting_list_click, l.settings ->> 'guide' as setting_guide,
-       d."STUDY_ID", d."group", d.alt, d."order", d.lang, d.total, d.c_list, d.c_pos, d.c_time, d.c_clicks, d.c_pages, d.c_search, d.c_feature, d.c_items, d.c_found, d.c_nonvegan, d.c_offlist, d.c_ease, d.c_choice, d.c_cart, d.c_paused, d.f_list, d.f_pos, d.f_time, d.f_clicks, d.f_pages, d.f_search, d.f_feature, d.f_items, d.f_found, d.f_nonvegan, d.f_offlist, d.f_ease, d.f_choice, d.f_cart, d.a_list, d.a_pos, d.a_time, d.a_clicks, d.a_pages, d.a_search, d.a_feature, d.a_items, d.a_found, d.a_nonvegan, d.a_offlist, d.a_ease, d.a_choice, d.a_cart, d.alloc, d.seq
+       d."STUDY_ID", d."group", d.alt, d."order", d.lang, d.total, d.c_list, d.c_pos, d.c_time, d.c_clicks, d.c_pages, d.c_search, d.c_feature, d.c_items, d.c_found, d.c_nonvegan, d.c_offlist, d.c_ease, d.c_choice, d.c_cart, d.c_paused, d.f_list, d.f_pos, d.f_time, d.f_clicks, d.f_pages, d.f_search, d.f_feature, d.f_items, d.f_found, d.f_nonvegan, d.f_offlist, d.f_ease, d.f_choice, d.f_cart, d.a_list, d.a_pos, d.a_time, d.a_clicks, d.a_pages, d.a_search, d.a_feature, d.a_items, d.a_found, d.a_nonvegan, d.a_offlist, d.a_ease, d.a_choice, d.a_cart, d.alloc, d.seq, d.guide as guide_opened
 from vf_data.latest as l,
   jsonb_to_record(l.data) as d (
     "STUDY_ID" text,
@@ -399,7 +399,8 @@ from vf_data.latest as l,
     a_choice text,
     a_cart text,
     alloc text,
-    seq text
+    seq text,
+    guide text
   );
 
 revoke all on all tables in schema vf_data from public;
