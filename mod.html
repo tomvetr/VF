@@ -110,7 +110,7 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
     <span class="swl" id="lcL">Off</span><button class="sw" id="lc" role="switch" aria-checked="false" aria-labelledby="lcName"></button><span id="lcName" hidden>Clickable shopping list</span>
   </div>
   <div class="set">
-    <div class="txt"><b>Quick guide</b><span>Optional 4-step visual guide (practice item “Vegan pasta”, no timer). On: the first store’s screen shows a “Quick guide first” button; participants choose whether to open it (sent to Zoho as <code>guide</code> = 1/0). Off: no button.</span></div>
+    <div class="txt"><b>Quick guide</b><span>Optional 4-step visual guide (practice item “Vegan pasta”). On: a “Guide” button next to the timer in every store; it stops the timer, keeps the participant’s cart, and returns them to the same page afterwards. Off: no button.</span></div>
     <span class="swl" id="gdL">On</span><button class="sw" id="gd" role="switch" aria-checked="true" aria-labelledby="gdName"></button><span id="gdName" hidden>Quick guide</span>
   </div>
   <div class="set" style="display:block">
@@ -197,7 +197,7 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
   <p class="sub">What each participant goes through (about 12–16 minutes).</p>
   <ol>
     <li><b>Intro</b> and consent (language choice on this screen).</li>
-    <li><b>Quick guide</b> (optional; offered on the first store’s screen if switched on): search, check the ingredients, add a vegan product (practice item “Vegan pasta”; no timer; the cart is emptied afterwards).</li>
+    <li><b>Quick guide</b> (optional; the “Guide” button next to the timer, if switched on; the timer stops while it is open): search, check the ingredients, add a vegan product (practice item “Vegan pasta”; no timer; the cart is emptied afterwards).</li>
     <li><b>Three stores</b>, each with its own shopping list of 4 items: find one vegan product per item, then press Checkout.</li>
     <li>After each store: <b>two questions</b>, ease and choice (1–7).</li>
     <li><b>Redirect</b> to the follow-up survey with all the data in the link.</li>
@@ -225,7 +225,7 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
 
 <section class="card" id="data">
   <h2>Survey data</h2>
-  <p class="sub">Every field arrives as a URL parameter. Zoho needs a hidden variable with exactly the same name for each (54 in all).</p>
+  <p class="sub">Every field arrives as a URL parameter. Zoho needs a hidden variable with exactly the same name for each (53 in all).</p>
   <h3>All variable names</h3>
   <code class="varlist" id="vars"></code>
   <div class="row" style="margin-top:8px"><button class="btn sm" data-copy="vars" type="button">Copy all names</button></div>
@@ -241,7 +241,6 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
     <tr><td><code>total</code></td><td>Seconds on the site, from the intro to the end</td><td><code>742</code></td></tr>
     <tr><td><code>alloc</code></td><td><code>live</code> or <code>test</code> (shared counter), <code>local</code> (drawn in the browser)</td><td><code>live</code></td></tr>
     <tr><td><code>seq</code></td><td>Allocation number in its pool; block = ⌊(seq − 1) / 72⌋ + 1; blank for <code>local</code></td><td><code>37</code></td></tr>
-    <tr><td><code>guide</code></td><td>1 = opened the optional quick guide, 0 = did not</td><td><code>0</code></td></tr>
   </tbody></table></div>
   <h3>Per store (14 × 3, plus <code>c_paused</code>)</h3>
   <p class="note">Each name below comes three times, with <code>c_</code> (regular), <code>f_</code> (filter) and <code>a_</code> (label or category) in front: <code>c_time</code>, <code>f_time</code>, <code>a_time</code>.</p>
