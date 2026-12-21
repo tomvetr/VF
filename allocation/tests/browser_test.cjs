@@ -140,14 +140,15 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     await ctx.close();
     await ctl({ mode: 'ok' });
 
-    // c) server hangs: the waiting screen, then after the time limit (2 s in this test copy) a local configuration
+    // c) server hangs: the consent screen shows at once (no waiting screen), and after the time limit
+    //    (2 s in this test copy) a local configuration arrives in the background
     await ctl({ mode: 'hang', count: 1 });
     ctx = await browser.newContext();
     page = await ctx.newPage();
     const t0 = Date.now();
     await page.goto(`${BASE}/study.html?PROLIFIC_PID=${hex24()}`);
-    await page.waitForSelector('#study .spinner');
-    check('waiting screen while the server is slow', (await page.textContent('#study h2')) === 'Preparing the study…');
+    await page.waitForSelector('#study [data-to="brief"]', { timeout: 3000 });
+    check('consent screen at once while the server is slow (' + (Date.now() - t0) + ' ms)', (await page.textContent('#study h2')) === 'Online shopping study' && !(await page.$('#study .spinner')) && Date.now() - t0 < 1500);
     await page.waitForFunction(() => window.SS, null, { timeout: 10000 });
     const waited = Date.now() - t0;
     check('time-out: local configuration after one try (' + waited + ' ms)', (await ssOf(page)).alloc.mode === 'local' && waited < 5000);

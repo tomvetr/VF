@@ -99,7 +99,7 @@ The database runs on **Supabase** (hosted PostgreSQL; the free plan is enough).
 
 ## What participants experience
 
-- **New participant:** "Preparing the study…" for a moment, then the consent screen.
+- **New participant:** the consent screen at once; the allocation runs in the background meanwhile. Only if they agree before it is done do they see "Preparing the study…" (at most about 5 s).
 - **Refresh, or reopening the link on the same device:** continues where they were; the database is not asked
   again.
 - **Same Prolific ID on another device or browser:** the database returns the same configuration; the counter

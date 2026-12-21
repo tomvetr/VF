@@ -179,25 +179,35 @@ function beginStudy(PF){
   if(!SS.sid&&window.crypto&&crypto.getRandomValues)SS.sid=uuid4(); // random ID of this session, for the backup
   setTimeout(bkFlush,1500); // records from an earlier visit that could not be sent yet
   if(!SS.cfg)SS.cfg={lc:CFG.listClick?1:0,gd:CFG.guide?1:0};for(var ck in CFGQ)SS.cfg[ck]=CFGQ[ck]; // settings: see cfgApply
-  SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});ssave();
+  SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});
+  if(PRE){if(SS.phase==='intro')SS.phase=PRE.agreed?'brief':PRE.v;PRE=null;}ssave();
   if(SS.phase==='guide'){delete SS.gRet;SS.phase='brief';} // a reload during the guide: like a reload during a store, back to the store's start screen
   if(SS.phase==='task'||SS.phase==='q'||SS.phase==='confirm')SS.phase='brief';
   applyVersion(curVer());
   studyRender();
 }
+// the consent screen (intro) and the "I do not agree" screen: shown at once on the first visit, while the settings and the
+// allocation load in the background (PRE); the same screens once the session exists
+function introHtml(ph){var langSel=langSelHtml();
+  if(ph==='exit')return langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
+  return langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';}
+var PRE=null; // before the session exists: {v:'intro'|'exit', agreed:0/1}
 function langSelHtml(){return '<div class="lang"><select class="langsel" onchange="setLang(this.value)">'+[['en','English'],['zh','中文'],['he','עברית']].map(function(o){return '<option value="'+o[0]+'"'+(lang===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}
 function allocRender(){
   var box=$('#study'),bar=$('#taskbar'),h;
   bar.classList.remove('show');bar.innerHTML='';document.documentElement.classList.remove('intask','inshop');
   var rb=document.getElementById('restartBtn');if(rb)rb.style.display='none';
-  if(!ALST||ALST.phase==='wait')h=langSelHtml()+'<h2>'+st('prepT')+'</h2><div class="spinner" role="status" aria-label="'+st('prepT')+'"></div><p>'+st('prepP')+'</p>';
+  if(PRE&&!PRE.agreed&&(!ALST||ALST.phase==='wait'))h=introHtml(PRE.v);
+  else if(!ALST||ALST.phase==='wait')h=langSelHtml()+'<h2>'+st('prepT')+'</h2><div class="spinner" role="status" aria-label="'+st('prepT')+'"></div><p>'+st('prepP')+'</p>';
   else{var more=ALLOC.fallback&&ALST.fails>=2;
     h=langSelHtml()+'<h2>'+st('connT')+'</h2><p>'+st('connP')+'</p>'+(more?'<p>'+st('connP2')+'</p>':'')+'<div class="row2">'+(more?'<button class="cta ghost" data-act="alocal">'+st('goLocal')+'</button>':'')+'<button class="cta" data-act="aretry">'+st('retry')+'</button></div>';}
-  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+'">'+h+'</div>';
+  var was=box.classList.contains('show'),cur=box.querySelector('.sbox');if(was&&cur&&cur._h===h)return; // the same screen: left as it is
+  box.innerHTML='<div class="sbox'+(was?' swap':'')+'">'+h+'</div>';box.firstChild._h=h;
   if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
 }
 document.addEventListener('click',function(e){
   if(!STUDY||SS)return;var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.dataset.act==='sgo'&&PRE){e.stopImmediatePropagation();var to=el.dataset.to;if(to==='brief')PRE.agreed=1;else PRE.v=to;allocRender();return;}
   if(el.dataset.act==='aretry'){e.stopImmediatePropagation();allocRun();}
   else if(el.dataset.act==='alocal'){e.stopImmediatePropagation();allocLocal('connection');}
 },true);
@@ -250,7 +260,10 @@ var _studyInit=studyInit;studyInit=function(qs){if(DEMO)return _studyInit(qs);
   ['listclick','guide'].forEach(function(k){var v=qs.get(k);if(v==='0'||v==='1')CFGQ[k==='guide'?'gd':'lc']=+v;});
   var slow,cap,go=function(){if(go.done)return;go.done=1;clearTimeout(slow);clearTimeout(cap);_studyInit(qs);};
   if(!window.fetch||location.protocol==='file:')return go();
-  slow=setTimeout(function(){if(!SS){document.documentElement.classList.add('instudy');ALST={phase:'wait',fails:0};allocRender();}},600);cap=setTimeout(go,5000);
+  var fresh=qs.get('reset')==='1';if(!fresh)try{fresh=!localStorage.getItem(STORE_KEY);}catch(e){fresh=true;}
+  if(fresh){PRE={v:'intro',agreed:0};document.documentElement.classList.add('instudy');ALST={phase:'wait',fails:0};allocRender();}
+  else slow=setTimeout(function(){if(!SS){document.documentElement.classList.add('instudy');ALST={phase:'wait',fails:0};allocRender();}},600);
+  cap=setTimeout(go,5000);
   fetch('config.json?v='+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null;}).then(cfgApply,function(){}).then(go,go);};
 // demo.html: the vegan-filter store on its own, starting at the grocery list; every load starts afresh
 // demo only: small easter eggs for the video (269 g bread, $6.70 / $2.69, 42 results, 80,000 reviews, a waving cow)
@@ -274,10 +287,11 @@ function taskBarHtml(){var got=covered(false);
   return '<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0,tg=SS.phase==='task'&&SS.cfg&&SS.cfg.lc?'button':'span';return '<'+tg+' class="ti'+(ok?' ok':'')+'"'+(tg==='button'?' data-act="slist"':'')+' data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</'+tg+'>';}).join('')+STATS()+'</div></div>';}
 function studyRender(){
   if(!SS)return allocRender();
-  var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});document.documentElement.classList.add('intask');document.documentElement.classList.toggle('inshop',SS.phase==='task');
+  var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});var pre=!DEMO&&(SS.phase==='intro'||SS.phase==='exit');document.documentElement.classList.toggle('intask',!pre);document.documentElement.classList.toggle('inshop',SS.phase==='task');
   if(DEMO){var gotD=covered(false); // demo: the shopping list only, no store name, timer or mistakes
     bar.innerHTML='<div class="wrap tb"><div class="tb2"><span class="tbl"><span class="tbls dls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=gotD.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':(DICON[k]?'<span class="dico">'+DICON[k]+'</span> ':''))+L(ITEMS[k])+'</button>';}).join('')+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
+  else if(pre){bar.classList.remove('show');bar.innerHTML='';} // consent screens: no task bar yet (as before the session exists)
   else{
     bar.innerHTML=taskBarHtml();
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}
@@ -285,8 +299,7 @@ function studyRender(){
   if(G.on)gEnd(true);
   var langSel=langSelHtml();
   if(DEMO&&SS.phase==='intro')h='<div class="paper"><span class="tape"></span><h2 class="hand">'+st('dlistT')+'</h2><ul class="dlist hand">'+curList().map(function(k){return '<li><span class="tick"></span>'+L(ITEMS[k])+(DICON[k]?' <span class="dico">'+DICON[k]+'</span>':'')+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('dgo')+'</button></div>';
-  else if(SS.phase==='intro')h=langSel+'<h2>'+st('introT')+'</h2>'+st('intro').map(function(x){if(x==='{INFO}')return INFO_URL?'<p><a href="'+INFO_URL+'" target="_blank" rel="noopener">'+st('info')+'</a>'+st('infoS')+'</p>':'';if(x.slice(0,3)==='## ')return '<h3>'+x.slice(3)+'</h3>';return '<p>'+x+'</p>';}).join('')+'<div class="row2"><button class="cta ghost" data-act="sgo" data-to="exit">'+st('disagree')+'</button><button class="cta" data-act="sgo" data-to="brief">'+st('agree')+'</button></div>';
-  else if(SS.phase==='exit')h=langSel+'<h2>'+st('exitT')+'</h2><p>'+st('exitP')+'</p><button class="cta ghost" data-act="sgo" data-to="intro">'+st('back')+'</button>';
+  else if(SS.phase==='intro'||SS.phase==='exit')h=introHtml(SS.phase);
   else if(SS.phase==='brief')h=langSel+'<h2>'+st('taskT')(SS.step+1)+'</h2><div class="ver"><b>'+st(TYPE[curVer()])+'</b><br>'+st(curVer())+'</div><p>'+st('task')+'</p><ul>'+curList().map(function(k){return '<li>'+L(ITEMS[k])+'</li>';}).join('')+'</ul><button class="cta" data-act="sgo" data-to="task">'+st('go')+'</button>';
   else if(SS.phase==='confirm')h='<p style="font-size:16px;font-weight:600">'+st('confirm')(covered(true).length,curList().length)+'</p><div class="row2"><button class="cta ghost" data-act="sgo" data-to="task">'+st('keep')+'</button><button class="cta" data-act="sgo" data-to="q">'+st('fin')+'</button></div>';
   else if(SS.phase==='q'){var r=SS.res[VK[curVer()]]||{};
@@ -295,7 +308,8 @@ function studyRender(){
   else if(DEMO&&SS.phase==='done'){h='<div class="dhero" aria-hidden="true"><span>🎉</span><span>🌱</span><span>🥳</span></div><h2>'+st('dDoneT')+'</h2><p class="dbig">'+st('dDoneP')+'</p><p class="dsub">'+st('dDoneS')+'</p>';
     if(!studyRender.partied){studyRender.partied=1;setTimeout(function(){party(true);},250);}} // demo finale: one more confetti burst
   else if(SS.phase==='done')h='<h2>'+st('doneT')+'</h2><p>'+st('doneP')+'</p><button class="cta" data-act="ssurvey">'+st('doneB')+'</button>';
-  var was=box.classList.contains('show');box.innerHTML='<div class="sbox'+(was?' swap':'')+(DEMO&&SS.phase==='intro'?' note'+(AUTOQ&&!AP.on?' hold':''):'')+(DEMO&&SS.phase==='done'?' ddone':'')+'">'+h+'</div>';
+  var was=box.classList.contains('show'),cur=box.querySelector('.sbox');if(was&&cur&&cur._h===h&&!DEMO)return; // the same screen (e.g. the consent screen once the session exists): left as it is
+  box.innerHTML='<div class="sbox'+(was?' swap':'')+(DEMO&&SS.phase==='intro'?' note'+(AUTOQ&&!AP.on?' hold':''):'')+(DEMO&&SS.phase==='done'?' ddone':'')+'">'+h+'</div>';box.firstChild._h=h;
   if(!was)requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('show');});});
 }
 function startTask(){
