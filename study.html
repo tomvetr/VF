@@ -235,6 +235,32 @@
     html.instudy .deptbar{display:none;}
   }
   .tbls{display:none;}
+  .tb .tbss,.tb .tbts{display:none;}
+  /* phones (study only, not the demo): a compact task bar, category row, tab bar and Checkout bar */
+  @media (max-width:760px){
+    html.instudy:not(.demo) .tb{gap:4px;padding-top:5px;padding-bottom:5px;}
+    html.instudy:not(.demo) .tb1{display:flex;align-items:center;gap:5px;white-space:nowrap;line-height:1.4;}
+    html.instudy:not(.demo) .tb1 .tbs{margin:0;padding:0 6px;flex:none;}
+    html.instudy:not(.demo) .tb .tbsl,html.instudy:not(.demo) .tb .tbd{display:none;}
+    html.instudy:not(.demo) .tb .tbss,html.instudy:not(.demo) .tb .tbts{display:inline;}
+    html.instudy:not(.demo) .tb .tbtl{display:none;}
+    html.instudy:not(.demo) .tb1 .tbx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+    html.instudy:not(.demo) .tb1 .tbst{margin-inline-start:auto;flex:none;}
+    html.instudy.tbmin:not(.demo) .tb1{display:none;}
+    html.instudy:not(.demo) .depts{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:6px 4px;scrollbar-width:none;}
+    html.instudy:not(.demo) .depts::-webkit-scrollbar{display:none;}
+    html.instudy:not(.demo) .depts a{flex:0 0 68px;font-size:10px;line-height:1.2;gap:3px;}
+    html.instudy:not(.demo) .depts a i{width:30px;height:30px;font-size:16px;}
+    html.instudy:not(.demo) .tabbar{height:44px;}
+    html.instudy:not(.demo) .tabbar button{gap:0;font-size:9.5px;}
+    html.instudy:not(.demo) .tabbar .ic{width:19px;height:19px;}
+    html.instudy:not(.demo) .tabbar .cnt{top:1px;}
+    html.instudy:not(.demo) body{padding-bottom:50px;}
+    html.instudy:not(.demo) .botbar{bottom:50px;border-radius:10px;}
+    html.instudy:not(.demo) .botbar .wrap{padding:4px;gap:4px;}
+    html.instudy.inshop:not(.demo):not(.stest) .botbar .langsel{display:none;}
+    html.instudy.intask:not(.demo) .botbar .finm{padding:5px 12px;font-size:12.5px;}
+  }
   body:has(#modal.show) .botbar,body:has(#cart.show) .botbar,body:has(#sheet.show) .botbar{display:none;}
 
   html.instudy:not(.inshop):not(.stest) .botbar{z-index:79;}
@@ -922,7 +948,7 @@ en:{introT:"Online shopping study",
  dlistT:'<span class="vg">Vegan</span> grocery list',allVegan:'The entire supermarket is now vegan! 🌱',dgo:'Start shopping',notVd:'This item is not vegan.',allFoundD:'Everything on your list is in your cart!',dDoneT:'Woohoo! You did it!',dDoneP:'Everything in your cart is 100% vegan 💚',dDoneS:'Vegan shopping has never been this easy!',dAgain:'Shop again',
  info:'Additional information',infoS:' about payment, withdrawal and how your data are handled.',prepT:'Preparing the study…',prepP:'This takes a few seconds.',connT:'Connection problem',connP:'We couldn\'t reach the study server. Please check your internet connection and try again.',connP2:'If it still doesn\'t work, you can continue anyway.',retry:'Try again',goLocal:'Continue anyway',agree:'I agree to participate',disagree:'I do not agree',exitT:'You have chosen not to take part',exitP:'Thank you for your time. You can close this page. If you came from Prolific, please return the study there.',back:'Back',
  start:'Start',taskT:function(n){return 'Store '+n+' of 3';},
- control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:'<b>This product is not vegan.</b> Vegan products contain no animal ingredients: no meat, dairy, eggs or honey. You can click on the items to check the ingredient list.',needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
+ control:'No vegan tools: check the ingredient list on each product page.',ctype:'Regular store',ctypeS:'Regular store',ftypeS:'Vegan filter',ltypeS:'Vegan labels',ktypeS:'Vegan category',ftype:'Store with a vegan filter',ltype:'Store with vegan labels',ktype:'Store with a vegan category',task:'Your task: find one vegan product for each item:',vlist:'Vegan shopping list:',slist:'Shopping list:',offL:function(){return 'This product is not on your shopping list.';},close:'Close',notV:'<b>This product is not vegan.</b> Vegan products contain no animal ingredients: no meat, dairy, eggs or honey. You can click on the items to check the ingredient list.',needAll:function(h,n){return 'Add all '+n+' items on your list to the cart first ('+h+' of '+n+' so far).';},
  filter:'When the vegan filter is on, only vegan products are displayed.',
  label:'Vegan products have a "Vegan" label under the ingredient list on the product page.',
  category:'The "Plant-based" category has vegan milk and meat alternatives.',
@@ -947,7 +973,7 @@ zh:{introT:"网上购物研究",
  dlistT:'<span class="vg">纯素</span>购物清单',allVegan:'整个超市现在都是纯素的！🌱',dgo:'开始购物',notVd:'这件商品不是纯素的。',allFoundD:'清单上的商品都已加入购物车！',dDoneT:'太棒了！你做到了！',dDoneP:'购物车里的商品100%纯素 💚',dDoneS:'纯素购物从来没有这么简单！',dAgain:'再逛一次',
  info:'补充信息',infoS:'：报酬、退出研究以及数据处理方式（英文）。',prepT:'正在准备研究…',prepP:'只需几秒钟。',connT:'连接出现问题',connP:'无法连接到研究服务器。请检查网络连接后重试。',connP2:'如果仍然无法连接，你也可以直接继续。',retry:'重试',goLocal:'仍然继续',agree:'我同意参加',disagree:'我不同意',exitT:'你已选择不参加',exitP:'感谢你抽出时间。你可以关闭此页面。如果你是从 Prolific 进入的，请在 Prolific 上退回（Return）本研究。',back:'返回',
  start:'开始',taskT:function(n){return '第 '+n+' 家店（共 3 家）';},
- control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:'<b>这件商品不是纯素的。</b>纯素商品不含任何动物来源的成分：不含肉、奶制品、蛋或蜂蜜。你可以点击商品查看配料表。',needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
+ control:'没有纯素工具：请在每件商品的详情页查看配料表。',ctype:'普通超市',ctypeS:'普通超市',ftypeS:'纯素筛选',ltypeS:'纯素标签',ktypeS:'纯素分类',ftype:'带纯素筛选的超市',ltype:'带纯素标签的超市',ktype:'带纯素分类的超市',task:'任务：为每一项找到一件纯素商品：',vlist:'纯素购物清单：',slist:'购物清单：',offL:function(){return '这件商品不在你的购物清单上。';},close:'关闭',notV:'<b>这件商品不是纯素的。</b>纯素商品不含任何动物来源的成分：不含肉、奶制品、蛋或蜂蜜。你可以点击商品查看配料表。',needAll:function(h,n){return '请先把清单上的全部 '+n+' 项加入购物车（目前 '+h+'/'+n+'）。';},
  filter:'开启纯素筛选后，只显示纯素商品。',
  label:'纯素商品的详情页上，配料表下方有"纯素"标签。',
  category:'"植物基"分类里有纯素的植物奶和植物肉。',
@@ -972,7 +998,7 @@ he:{introT:"מחקר קנייה אונליין",
  dlistT:'רשימת קניות <span class="vg">טבעונית</span>',allVegan:'כל הסופרמרקט טבעוני עכשיו! 🌱',dgo:'להתחיל לקנות',notVd:'המוצר הזה אינו טבעוני.',allFoundD:'כל הפריטים מהרשימה בעגלה!',dDoneT:'יש! הצלחתם!',dDoneP:'כל מה שבעגלה טבעוני ב-100% 💚',dDoneS:'קנייה טבעונית מעולם לא הייתה קלה כל כך!',dAgain:'לקנות שוב',
  info:'מידע נוסף',infoS:' על התשלום, הפרישה מהמחקר ואופן הטיפול בנתונים (באנגלית).',prepT:'מכינים את המחקר…',prepP:'זה ייקח כמה שניות.',connT:'בעיית חיבור',connP:'לא הצלחנו להתחבר לשרת המחקר. בדקו את החיבור לאינטרנט ונסו שוב.',connP2:'אם זה עדיין לא עובד, אפשר להמשיך בכל זאת.',retry:'נסו שוב',goLocal:'להמשיך בכל זאת',agree:'אני מסכים/ה להשתתף',disagree:'אני לא מסכים/ה',exitT:'בחרתם לא להשתתף',exitP:'תודה על הזמן שהקדשתם. אפשר לסגור את הדף. אם הגעתם מ-Prolific, אנא החזירו (Return) את המחקר שם.',back:'חזרה',
  start:'התחלה',taskT:function(n){return 'חנות '+n+' מתוך 3';},
- control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:'<b>המוצר הזה אינו טבעוני.</b> מוצרים טבעוניים אינם מכילים רכיבים מן החי: לא בשר, מוצרי חלב, ביצים או דבש. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים.',needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
+ control:'אין כלים טבעוניים: בדקו את רשימת הרכיבים בעמוד של כל מוצר.',ctype:'חנות רגילה',ctypeS:'חנות רגילה',ftypeS:'פילטר טבעוני',ltypeS:'תוויות טבעוני',ktypeS:'קטגוריה טבעונית',ftype:'חנות עם פילטר טבעוני',ltype:'חנות עם תוויות טבעוני',ktype:'חנות עם קטגוריה טבעונית',task:'המשימה: מצאו מוצר טבעוני אחד לכל פריט:',vlist:'רשימת קניות טבעונית:',slist:'רשימת קניות:',offL:function(){return 'המוצר הזה לא נמצא ברשימת הקניות.';},close:'סגירה',notV:'<b>המוצר הזה אינו טבעוני.</b> מוצרים טבעוניים אינם מכילים רכיבים מן החי: לא בשר, מוצרי חלב, ביצים או דבש. אפשר ללחוץ על המוצרים כדי לבדוק את רשימת הרכיבים.',needAll:function(h,n){return 'הוסיפו קודם לעגלה את כל '+n+' הפריטים ברשימה (עד כה '+h+' מתוך '+n+').';},
  filter:'כשהפילטר הטבעוני מופעל, מוצגים רק מוצרים טבעוניים.',
  label:'למוצרים טבעוניים יש תווית "טבעוני" מתחת לרשימת הרכיבים בעמוד המוצר.',
  category:'בקטגוריית "מבוסס צמחים" יש תחליפי חלב ובשר טבעוניים.',
@@ -1156,10 +1182,10 @@ function demoInit(qs){
   studyRender();
 }
 function taskBarHtml(){var got=covered(false);
-  return '<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs">'+st('taskT')(SS.step+1)+'</span><span class="tbx"><b>'+st(TYPE[curVer()])+'</b> - '+st(curVer())+'</span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0,tg=SS.phase==='task'&&SS.cfg&&SS.cfg.lc?'button':'span';return '<'+tg+' class="ti'+(ok?' ok':'')+'"'+(tg==='button'?' data-act="slist"':'')+' data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</'+tg+'>';}).join('')+STATS()+'</div></div>';}
+  return '<div class="wrap tb"><div class="tb1">'+(SS.phase==='guide'?'<span class="tbs">'+st('gTag')+'</span>':'<span class="tbs"><span class="tbsl">'+st('taskT')(SS.step+1)+'</span><span class="tbss">'+(SS.step+1)+'/3</span></span><span class="tbx"><b><span class="tbtl">'+st(TYPE[curVer()])+'</span><span class="tbts">'+st(TYPE[curVer()]+'S')+'</span></b><span class="tbd"> - '+st(curVer())+'</span></span>')+STATS()+'</div><div class="tb2"><span class="tbl"><span class="tbll">'+st('vlist')+'</span><span class="tbls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=got.indexOf(k)>=0,tg=SS.phase==='task'&&SS.cfg&&SS.cfg.lc?'button':'span';return '<'+tg+' class="ti'+(ok?' ok':'')+'"'+(tg==='button'?' data-act="slist"':'')+' data-k="'+k+'">'+(ok?'✓ ':'')+L(ITEMS[k])+'</'+tg+'>';}).join('')+STATS()+'</div></div>';}
 function studyRender(){
   if(!SS)return allocRender();
-  var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});var pre=!DEMO&&(SS.phase==='intro'||SS.phase==='exit');document.documentElement.classList.toggle('intask',!pre);document.documentElement.classList.toggle('inshop',SS.phase==='task');
+  var box=$('#study'),bar=$('#taskbar'),h='';var rt=document.getElementById('restartT');if(rt)rt.textContent=st('skip');var rb=document.getElementById('restartBtn');if(rb)rb.style.display=(TEST&&SS.phase!=='intro'&&SS.phase!=='done')?'':'none';var ft=document.getElementById('finishT');if(ft)ft.textContent=st('finish');var fs=document.getElementById('finishS');if(fs)fs.textContent=st('fin');document.querySelectorAll('.finS2').forEach(function(e){e.textContent=st('fin');});var pre=!DEMO&&(SS.phase==='intro'||SS.phase==='exit');tbMin();document.documentElement.classList.toggle('intask',!pre);document.documentElement.classList.toggle('inshop',SS.phase==='task');
   if(DEMO){var gotD=covered(false); // demo: the shopping list only, no store name, timer or mistakes
     bar.innerHTML='<div class="wrap tb"><div class="tb2"><span class="tbl"><span class="tbls dls">'+st('slist')+'</span></span>'+curList().map(function(k){var ok=gotD.indexOf(k)>=0;return '<button class="ti'+(ok?' ok':'')+'" data-act="slist" data-k="'+k+'">'+(ok?'✓ ':(DICON[k]?'<span class="dico">'+DICON[k]+'</span> ':''))+L(ITEMS[k])+'</button>';}).join('')+'</div></div>';
     bar.classList.add('show');if(SS.phase==='task'){box.classList.remove('show');return;}}
@@ -1712,6 +1738,11 @@ function STATS(){return '<span class="tbst"><span class="tbt">⏱ <b class="tbTi
 // the quick guide is optional: a Guide button next to the timer in every store (guide setting on). It stops the timer, puts the
 // participant's cart aside (the guide has its own practice list and cart) and, when it ends, brings back the same page and cart and
 // starts the timer again. Clicks, product pages and searches during the guide are not counted. Whether it was used is not recorded.
+// phones: once the participant scrolls down in a store, the task bar keeps only the shopping list (html.tbmin; the first
+// line comes back near the top of the page). The two thresholds keep it from flickering when the bar's height changes.
+function tbMin(){var on=STUDY&&!DEMO&&SS&&SS.phase==='task'&&window.matchMedia&&matchMedia('(max-width:760px)').matches,c=document.documentElement.classList,y=window.scrollY||0;
+  if(!on){c.remove('tbmin');return;}if(y>90)c.add('tbmin');else if(y<20)c.remove('tbmin');}
+window.addEventListener('scroll',tbMin,{passive:true});window.addEventListener('resize',tbMin);
 function gAvail(){return STUDY&&!DEMO&&SS&&SS.phase==='task'&&!!TASK&&!(SS.cfg&&!SS.cfg.gd);}
 function gTask(){if(!gAvail())return;idleGo();closeAll();hideErr();TASK.pauseAt=Date.now();
   SS.gRet={cart:cart,hash:location.hash||'#/',y:window.scrollY||0,vg:vegan,sort:sort,deal:onlyDeal,limit:limit};cart={};save();badge();G.i=0;SS.phase='guide';ssave();studyRender();}

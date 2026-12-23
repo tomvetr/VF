@@ -150,6 +150,32 @@
     html.instudy .deptbar{display:none;}
   }
   .tbls{display:none;}
+  .tb .tbss,.tb .tbts{display:none;}
+  /* phones (study only, not the demo): a compact task bar, category row, tab bar and Checkout bar */
+  @media (max-width:760px){
+    html.instudy:not(.demo) .tb{gap:4px;padding-top:5px;padding-bottom:5px;}
+    html.instudy:not(.demo) .tb1{display:flex;align-items:center;gap:5px;white-space:nowrap;line-height:1.4;}
+    html.instudy:not(.demo) .tb1 .tbs{margin:0;padding:0 6px;flex:none;}
+    html.instudy:not(.demo) .tb .tbsl,html.instudy:not(.demo) .tb .tbd{display:none;}
+    html.instudy:not(.demo) .tb .tbss,html.instudy:not(.demo) .tb .tbts{display:inline;}
+    html.instudy:not(.demo) .tb .tbtl{display:none;}
+    html.instudy:not(.demo) .tb1 .tbx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+    html.instudy:not(.demo) .tb1 .tbst{margin-inline-start:auto;flex:none;}
+    html.instudy.tbmin:not(.demo) .tb1{display:none;}
+    html.instudy:not(.demo) .depts{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:6px 4px;scrollbar-width:none;}
+    html.instudy:not(.demo) .depts::-webkit-scrollbar{display:none;}
+    html.instudy:not(.demo) .depts a{flex:0 0 68px;font-size:10px;line-height:1.2;gap:3px;}
+    html.instudy:not(.demo) .depts a i{width:30px;height:30px;font-size:16px;}
+    html.instudy:not(.demo) .tabbar{height:44px;}
+    html.instudy:not(.demo) .tabbar button{gap:0;font-size:9.5px;}
+    html.instudy:not(.demo) .tabbar .ic{width:19px;height:19px;}
+    html.instudy:not(.demo) .tabbar .cnt{top:1px;}
+    html.instudy:not(.demo) body{padding-bottom:50px;}
+    html.instudy:not(.demo) .botbar{bottom:50px;border-radius:10px;}
+    html.instudy:not(.demo) .botbar .wrap{padding:4px;gap:4px;}
+    html.instudy.inshop:not(.demo):not(.stest) .botbar .langsel{display:none;}
+    html.instudy.intask:not(.demo) .botbar .finm{padding:5px 12px;font-size:12.5px;}
+  }
   body:has(#modal.show) .botbar,body:has(#cart.show) .botbar,body:has(#sheet.show) .botbar{display:none;}
 
   html.instudy:not(.inshop):not(.stest) .botbar{z-index:79;}
