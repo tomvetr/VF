@@ -11,48 +11,47 @@ select pool,
 from vf_alloc.counters
 order by pool;
 
--- 2. Progress through each live block (a complete block has 72 participants and 72 distinct configurations)
+-- 2. Progress through each live block: slots finished, still open (under 40 minutes) and cleared (waiting for
+--    the next participant). A block is complete when all 72 slots are finished.
 select block_no,
-       count(*)                  as participants,
-       count(distinct config_id) as distinct_configurations,
-       min(created_at)           as first_arrival,
-       max(created_at)           as last_arrival
+       count(*) filter (where state = 'done') as finished,
+       count(*) filter (where state = 'open') as open_now,
+       count(*) filter (where state = 'free') as cleared_waiting,
+       count(distinct config_id) filter (where state = 'done') as distinct_configurations_finished
 from vf_alloc.allocations
 where pool = 'live'
 group by block_no
 order by block_no;
 
--- 3. Balance: group, store order and list order for all live participants
+-- 3. Balance among live participants who FINISHED: group, store order and list order
 select 'group' as factor, k.grp as level, count(*) as participants
 from vf_alloc.allocations a join vf_alloc.configs k using (config_id)
-where a.pool = 'live' group by k.grp
+where a.pool = 'live' and a.state = 'done' group by k.grp
 union all
 select 'store order (c = regular, f = filter, a = labels/category)', k.store_order, count(*)
 from vf_alloc.allocations a join vf_alloc.configs k using (config_id)
-where a.pool = 'live' group by k.store_order
+where a.pool = 'live' and a.state = 'done' group by k.store_order
 union all
 select 'list order (lists in stores 1, 2, 3)', k.list_order, count(*)
 from vf_alloc.allocations a join vf_alloc.configs k using (config_id)
-where a.pool = 'live' group by k.list_order
+where a.pool = 'live' and a.state = 'done' group by k.list_order
 order by factor, level;
 
--- 4. One row per live participant, for analysis (join with the Zoho export on seq, or on the hash in section 5)
+-- 4. One row per live slot, for analysis (join with the Zoho export on seq). No participant identifiers are stored.
 select a.seq, a.block_no, a.slot, a.config_id, k.grp, k.store_order, k.list_order,
-       a.created_at, a.last_seen_at, a.visits
+       a.state, a.assigned_at, a.finished_at, a.reuses
 from vf_alloc.allocations a join vf_alloc.configs k using (config_id)
 where a.pool = 'live'
 order by a.seq;
 
--- 5. Look up one participant (for example someone who messages you on Prolific): replace PASTE_PROLIFIC_ID_HERE
-select a.pool, a.seq, a.block_no, a.slot, k.grp, k.store_order, k.list_order, a.created_at, a.visits
-from vf_alloc.allocations a join vf_alloc.configs k using (config_id)
-where a.pid_hash = encode(sha256(convert_to('vfstudy:' || 'PASTE_PROLIFIC_ID_HERE', 'UTF8')), 'hex');
-
--- 6. Participants who opened the study again on another device or after clearing their browser
-select seq, visits, created_at, last_seen_at
+-- 5. Drop-outs: how many slots were cleared after 40 minutes without finishing and given to someone else
+select sum(reuses) as slots_given_again, count(*) filter (where reuses > 0) as slots_affected
 from vf_alloc.allocations
-where pool = 'live' and visits > 1
-order by seq;
+where pool = 'live';
+
+-- 6. Clear unfinished slots older than 40 minutes now (this also happens automatically at every new
+--    participant and in the daily check)
+select vf_alloc.cleanup() as cleared;
 
 -- 7. DELETES: clear the TEST pool (your own test sessions). Live data are not touched.
 --    Never reset the live pool during data collection.

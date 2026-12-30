@@ -19,18 +19,35 @@ function check(name, ok, info) {
   else { fail++; console.log('FAIL  ' + name + (info !== undefined ? ': ' + JSON.stringify(info) : '')); }
 }
 
-async function open(browser, file, query, context) {
+async function open(browser, file, query, context, opts = {}) {
   const ctx = context || (await browser.newContext());
   const page = await ctx.newPage();
   const seen = { survey: null };
   await ctx.route('**/survey.zohopublic.eu/**', (r) => { seen.survey = r.request().url(); r.fulfill({ body: 'survey' }); });
   await page.goto(`${BASE}/${file}?${query}`);
-  await page.waitForFunction(() => window.SS || document.querySelector('[data-act=aretry]'), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.SS || document.querySelector('#study [data-to="brief"]'), null, { timeout: 30000 });
+  if (opts.agree !== false && !(await page.evaluate(() => !!window.SS))) await page.click('#study [data-to="brief"]');
+  if (opts.agree !== false) await page.waitForFunction(() => window.SS, null, { timeout: 30000 });
   return { ctx, page, seen };
 }
 // agree on the consent screen; the first time, the quick guide follows: skip it to reach the store briefing
-const agree = async (page) => { await page.click('[data-to="guide"],[data-to="brief"]'); const g = await page.waitForSelector('[data-act="gskip"]', { timeout: 3000 }).catch(() => null); if (g) await g.click(); await page.waitForFunction(() => SS.phase === 'brief'); };
+const agree = async (page) => { if (await page.evaluate(() => window.SS && SS.phase === 'brief')) return; await page.click('[data-to="guide"],[data-to="brief"]'); const g = await page.waitForSelector('[data-act="gskip"]', { timeout: 3000 }).catch(() => null); if (g) await g.click(); await page.waitForFunction(() => SS.phase === 'brief'); };
 const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: SS.alt, order: SS.order, lists: SS.lists, alloc: SS.alloc, pid: SS.pid } : null));
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// shop all three stores and reach the end screen
+async function finishAll(page) {
+  await agree(page);
+  for (let s = 0; s < 3; s++) {
+    await page.click('[data-to="task"]');
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { curList().forEach((k) => { const id = Object.keys(PRODUCTS).find((i) => PRODUCTS[i].v && ITEMS[k].m(PRODUCTS[i])); setQty(id, 1); }); });
+    await page.waitForTimeout(300);
+    await page.click('.finbtn:visible');
+    await page.click('[data-act="sans"][data-k="ease"][data-v="4"]');
+    await page.click('[data-act="sans"][data-k="choice"][data-v="5"]');
+    await page.click('[data-act="snext"]');
+  }
+}
 
 (async () => {
   const browser = await chromium.launch();
@@ -65,14 +82,27 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
   check('each list used equally often in each store type: 48 each', ['c', 'f', 'a'].every((k) => [0, 1, 2].every((li) => people.filter((p) => p.ss.lists[p.ss.order.findIndex((v) => VKEY[v] === k)] === li).length === 48)));
   check('the two blocks were shuffled differently', people.filter((p) => p.ss.alloc.block === 1).sort((a, b) => a.ss.alloc.slot - b.ss.alloc.slot).map((p) => cfgOf(p.ss)).join() !== people.filter((p) => p.ss.alloc.block === 2).sort((a, b) => a.ss.alloc.slot - b.ss.alloc.slot).map((p) => cfgOf(p.ss)).join());
 
-  console.log('== A returning participant (new device or cleared browser) keeps the configuration');
+  console.log('== Nothing is sent to the database before "I agree"; no Prolific ID is stored');
   {
-    const p = people[17], before = liveNext();
-    const { ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${p.pid}&STUDY_ID=study1&SESSION_ID=${hex24()}`);
+    const c0 = (await stats()).calls, next = liveNext(), pid = hex24();
+    const { ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${pid}&STUDY_ID=study1&SESSION_ID=${hex24()}`, null, { agree: false });
+    await page.waitForTimeout(1500);
+    check('consent screen shown, no database call while it is open', (await stats()).calls === c0 && liveNext() === next && !(await page.evaluate(() => !!window.SS)), (await stats()).calls - c0);
+    await page.click('#study [data-to="disagree"],#study [data-to="exit"]');
+    await page.waitForTimeout(800);
+    check('"I do not agree": still no database call', (await stats()).calls === c0 && liveNext() === next);
+    await page.click('#study [data-to="intro"]');
+    const t0 = Date.now();
+    await page.click('#study [data-to="brief"]');
+    await page.waitForFunction(() => window.SS && SS.phase === 'brief');
+    check('"I agree": one call, a slot is given (' + (Date.now() - t0) + ' ms)', (await stats()).calls - c0 === 1 && liveNext() === next + 1);
     const ss = await ssOf(page);
-    check('same configuration and sequence number', cfgOf(ss) === cfgOf(p.ss) && ss.alloc.seq === p.ss.alloc.seq, [cfgOf(ss), cfgOf(p.ss)]);
-    check('marked as returning', ss.alloc.returning === true);
-    check('counter did not move', liveNext() === before, [before, liveNext()]);
+    check('the browser holds a random code, not linked to the ID', UUID.test(ss.alloc.tok) && !ss.alloc.tok.includes(pid));
+    const row = sql(`select token||'|'||state from vf_alloc.allocations where pool='live' and seq=${ss.alloc.seq}`);
+    check('database row: the random code, state open', row === ss.alloc.tok + '|open', row);
+    const allText = sql("select string_agg(t::text, ' ') from vf_alloc.allocations t");
+    const hash = crypto.createHash('sha256').update('vfstudy:' + pid).digest('hex');
+    check('neither the Prolific ID nor its coded form is in the database', !allText.includes(pid) && !allText.includes(hash));
     await ctx.close();
   }
 
@@ -126,7 +156,7 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     let ss = await ssOf(page);
     check('503 error: local configuration after one try', ss && ss.alloc.mode === 'local' && ss.alloc.reason === 'connection' && (await stats()).calls - c0 === 1, [(await stats()).calls - c0, ss && ss.alloc]);
     check('503 error: counter unchanged', liveNext() === next);
-    check('503 error: consent screen, no error screen', !(await page.$('[data-act=aretry]')) && !!(await page.$('[data-to="brief"]')));
+    check('503 error: no error screen, straight to the first store briefing', !(await page.$('[data-act=aretry]')) && (await page.evaluate(() => SS.phase)) === 'brief');
     await ctx.close();
 
     // b) server unreachable: local configuration, marked alloc=local in the survey link
@@ -135,7 +165,7 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     ({ ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}&lang=he`));
     ss = await ssOf(page);
     check('unreachable: local configuration', ss.alloc.mode === 'local' && liveNext() === next);
-    check('unreachable: no error screen (Hebrew)', !(await page.$('[data-act=aretry]')) && !!(await page.$('[data-to="brief"]')));
+    check('unreachable: no error screen (Hebrew)', !(await page.$('[data-act=aretry]')) && (await page.evaluate(() => SS.phase)) === 'brief');
     check('unreachable: survey link says alloc=local', await page.evaluate(() => surveyParams().alloc === 'local' && surveyParams().seq === ''));
     await ctx.close();
     await ctl({ mode: 'ok' });
@@ -148,10 +178,16 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     const t0 = Date.now();
     await page.goto(`${BASE}/study.html?PROLIFIC_PID=${hex24()}`);
     await page.waitForSelector('#study [data-to="brief"]', { timeout: 3000 });
-    check('consent screen at once while the server is slow (' + (Date.now() - t0) + ' ms)', (await page.textContent('#study h2')) === 'Online shopping study' && !(await page.$('#study .spinner')) && Date.now() - t0 < 1500);
+    check('consent screen at once (' + (Date.now() - t0) + ' ms)', (await page.textContent('#study h2')) === 'Online shopping study' && Date.now() - t0 < 1500);
+    const t1 = Date.now();
+    await page.click('#study [data-to="brief"]');
+    await page.waitForTimeout(200);
+    check('just after "I agree": no waiting screen yet', !(await page.$('#study .spinner')));
+    await page.waitForSelector('#study .spinner', { timeout: 1500 });
+    check('slow server: "Preparing" shown after 0.6 s', Date.now() - t1 < 1500);
     await page.waitForFunction(() => window.SS, null, { timeout: 10000 });
-    const waited = Date.now() - t0;
-    check('time-out: local configuration after one try (' + waited + ' ms)', (await ssOf(page)).alloc.mode === 'local' && waited < 5000);
+    const waited = Date.now() - t1;
+    check('time-out: local configuration after one try (' + waited + ' ms after agreeing)', (await ssOf(page)).alloc.mode === 'local' && waited < 5000);
     await ctx.close();
 
     // d) the server is back: the next participant is allocated live again
@@ -165,22 +201,13 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
   console.log('== A live participant completes the study and is sent to the new survey');
   {
     const pid = hex24(), sess = hex24();
-    const { ctx, page, seen } = await open(browser, 'study.html', `PROLIFIC_PID=${pid}&STUDY_ID=study1&SESSION_ID=${sess}`);
+    const { ctx, page, seen } = await open(browser, 'study.html', `PROLIFIC_PID=${pid}&STUDY_ID=study1&SESSION_ID=${sess}`, null, { agree: false });
     const info = await page.$('#study a[href="participant-information.html"]');
     check('"Additional information" link on the first screen, opens in a new tab', !!info && (await info.textContent()) === 'Additional information' && (await info.getAttribute('target')) === '_blank');
     const r = await fetch(`${BASE}/participant-information.html`);
     check('the information page loads', r.status === 200 && (await r.text()).includes('Online Grocery Shopping Study'));
-    await agree(page);
-    for (let s = 0; s < 3; s++) {
-      await page.click('[data-to="task"]');
-      await page.waitForTimeout(400);
-      await page.evaluate(() => { curList().forEach((k) => { const id = Object.keys(PRODUCTS).find((i) => PRODUCTS[i].v && ITEMS[k].m(PRODUCTS[i])); setQty(id, 1); }); });
-      await page.waitForTimeout(300);
-      await page.click('.finbtn:visible');
-      await page.click('[data-act="sans"][data-k="ease"][data-v="4"]');
-      await page.click('[data-act="sans"][data-k="choice"][data-v="5"]');
-      await page.click('[data-act="snext"]');
-    }
+    await finishAll(page);
+    await page.waitForTimeout(500);
     const ss = await ssOf(page); // read before the page leaves for the survey
     await page.click('[data-act="ssurvey"]');
     await page.waitForTimeout(800);
@@ -192,6 +219,44 @@ const ssOf = (page) => page.evaluate(() => (window.SS ? { group: SS.group, alt: 
     check('alloc=live and seq passed on', q.get('alloc') === 'live' && Number(q.get('seq')) === ss.alloc.seq);
     check('all 4 items found in every store, ease 4 and choice 5 recorded', ['c', 'f', 'a'].every((k) => q.get(k + '_found') === '4' && q.get(k + '_ease') === '4' && q.get(k + '_choice') === '5'));
     check('database row matches what was sent', sql(`select grp||store_order||list_order from vf_alloc.allocations join vf_alloc.configs using (config_id) where pool='live' and seq=${ss.alloc.seq}`) === cfgOf(ss));
+    const fr = sql(`select state||'|'||(finished_at is not null) from vf_alloc.allocations where pool='live' and seq=${ss.alloc.seq}`);
+    check('the slot is marked finished in the database', fr === 'done|true', [fr, ss.alloc]);
+    check('the random code is not sent to the survey', ![...q.values()].includes(ss.alloc.tok));
+    await ctx.close();
+  }
+
+  console.log('== Not finished within 40 minutes: the slot is cleared and given to the next participant');
+  {
+    const quit = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}&STUDY_ID=study1`);
+    const q1 = await ssOf(quit.page);
+    await quit.ctx.close(); // leaves without finishing
+    const done = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}&STUDY_ID=study1`);
+    await finishAll(done.page);
+    await done.page.waitForTimeout(800);
+    const d1 = await ssOf(done.page);
+    check('the finisher is done, the one who left is still open', sql(`select string_agg(state, '|' order by seq) from vf_alloc.allocations where pool='live' and seq in (${q1.alloc.seq}, ${d1.alloc.seq})`) === 'open|done');
+    sql(`update vf_alloc.allocations set assigned_at = now() - interval '41 minutes' where pool='live' and seq in (${q1.alloc.seq}, ${d1.alloc.seq})`);
+    const next = liveNext();
+    const nx = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}&STUDY_ID=study1`);
+    const n1 = await ssOf(nx.page);
+    check('the next participant gets the cleared slot: same seq and configuration', n1.alloc.seq === q1.alloc.seq && cfgOf(n1) === cfgOf(q1) && liveNext() === next, [n1.alloc.seq, q1.alloc.seq]);
+    check('the finished slot is kept', sql(`select state from vf_alloc.allocations where pool='live' and seq=${d1.alloc.seq}`) === 'done');
+    await nx.ctx.close(); await done.ctx.close();
+  }
+
+  console.log('== The finished check is sent again if the connection dropped at the end');
+  {
+    const { ctx, page } = await open(browser, 'study.html', `PROLIFIC_PID=${hex24()}`);
+    await ctl({ mode: 'fail503', count: 1 }); // the finished check fails once
+    await finishAll(page);
+    await page.waitForTimeout(800);
+    const ss = await ssOf(page);
+    const st0 = sql(`select state from vf_alloc.allocations where pool='live' and seq=${ss.alloc.seq}`);
+    check('connection lost: slot still open', st0 === 'open', [st0, ss.alloc.fin]);
+    await ctl({ mode: 'ok' });
+    await page.reload();
+    await page.waitForTimeout(2000);
+    check('after reopening the end screen: slot finished', sql(`select state from vf_alloc.allocations where pool='live' and seq=${ss.alloc.seq}`) === 'done' && (await page.evaluate(() => SS.alloc.fin)) === 1);
     await ctx.close();
   }
 

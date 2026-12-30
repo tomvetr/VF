@@ -23,12 +23,13 @@ async function open(browser, query, ctx) {
   const seen = { survey: null, at: 0 };
   await ctx.route('**/survey.zohopublic.eu/**', (r) => { seen.survey = r.request().url(); seen.at = Date.now(); r.fulfill({ body: 'survey' }); });
   await page.goto(`${BASE}/study.html?${query}`);
-  await page.waitForFunction(() => window.SS && SS.phase === 'intro', null, { timeout: 20000 });
+  await page.waitForSelector('#study [data-to="brief"]', { timeout: 20000 }); // the consent screen
   return { ctx, page, seen };
 }
 // the whole study, quickly: agree, skip the guide, and in each store check out at once and answer the questions
 async function runStudy(page) {
   await page.click('[data-to="guide"],[data-to="brief"]');
+  await page.waitForFunction(() => window.SS && SS.phase !== 'intro', null, { timeout: 20000 });
   const g = await page.waitForSelector('[data-act="gskip"]', { timeout: 3000 }).catch(() => null); if (g) await g.click();
   for (let i = 0; i < 3; i++) {
     await page.click('[data-act="sgo"][data-to="task"]');
@@ -47,11 +48,11 @@ const rows = (h) => sql(`select stage||'|'||pool||'|'||coalesce(session_hash,'-'
   await fetch(API + '/__reset_stats', { method: 'POST' });
   const pid = hex24(), ses = hex24();
   let { ctx, page, seen } = await open(browser, `PROLIFIC_PID=${pid}&STUDY_ID=st1&SESSION_ID=${ses}`);
-  check('live allocation', await page.evaluate(() => SS.alloc.mode === 'live'));
   await runStudy(page); await sleep(800);
+  check('live allocation', await page.evaluate(() => SS.alloc.mode === 'live'));
   const t0 = Date.now(); await page.click('[data-act="ssurvey"]'); await sleep(1500);
   const s = await stats();
-  check('no calls to vf_save (only vf_allocate)', !s.vf_save && s.vf_allocate === 1, s);
+  check('no calls to vf_save (only vf_allocate and the finished check)', !s.vf_save && s.vf_allocate === 1 && s.vf_finish === 1, s);
   check('nothing in vf_data.saves', sql('select count(*) from vf_data.saves') === '0');
   check('no waiting backup records in the browser', (await waiting(ctx)) === 0);
   check('the participant reached the survey without delay', !!seen.survey && seen.at - t0 < 1000, seen.at - t0);

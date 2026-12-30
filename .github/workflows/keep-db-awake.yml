@@ -25,7 +25,7 @@ jobs:
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "No database in config.json: nothing to do."; exit 0; fi
           for n in 1 2 3; do
             OUT=$(curl -sS --max-time 30 -X POST "$URL/rest/v1/rpc/vf_status" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}') && \
-              echo "$OUT" | jq -e '.ok == true and .allocation == true' >/dev/null && { echo "Database awake: $OUT"; exit 0; }
+              echo "$OUT" | jq -e '.ok == true and .allocation == true' >/dev/null && { echo "Database awake: $OUT"; echo "$OUT" | jq -e '.finish == true' >/dev/null || echo "::warning::The finished check is not set up yet: run allocation/supabase_setup.sql again in the Supabase SQL editor."; exit 0; }
             echo "Try $n failed: $OUT"; sleep 60
           done
           echo "::error::The study database did not answer. Open https://supabase.com/dashboard and click Restore if the project is paused."

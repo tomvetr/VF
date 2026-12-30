@@ -268,9 +268,10 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
   <p class="sub">The Supabase database only spreads participants evenly over the 72 store and list orders. It does <b>not</b> keep any survey or shopping data: all of that goes to Zoho only.</p>
   <h3>What it keeps</h3>
   <ul class="facts">
-    <li>For each participant: a code made from the Prolific ID (a SHA-256 hash, not the ID itself), the assigned group, store order and list order, and when they arrived. No IP address, answers or shopping data.</li>
-    <li>The website can only ask for an order. It cannot read, change or delete the records; only you can, in the Supabase dashboard.</li>
-    <li>The information page tells participants about this. Delete the records with the other identifiable records (within 90 days after data collection ends).</li>
+    <li>For each assigned slot: its number (<code>seq</code>), group, store order and list order, a random code made by the browser when the participant clicks “I agree” (not linked to the Prolific ID), when it was assigned and whether the participant finished. No Prolific ID (not even in coded form), no IP address, answers or shopping data.</li>
+    <li>Nothing is sent to the database before the participant clicks “I agree”.</li>
+    <li><b>Finished check:</b> at the end of the third store the slot is marked finished. A slot that is not finished within 40 minutes is cleared (its code and times are removed) and given to the next participant, so each block of 72 orders is filled by participants who finished. Someone who finishes after their slot was given away still goes to the survey as usual; their order is in the Zoho data.</li>
+    <li>The website can only ask for an order and mark it finished. It cannot read, change or delete the records; only you can, in the Supabase dashboard.</li>
   </ul>
   <h3>If the database does not answer</h3>
   <p>If it does not answer within 5 seconds, the participant gets a random order at once, with no error message (<code>alloc=local</code> in the Zoho data, <code>seq</code> empty). Nobody is ever blocked.</p>
@@ -283,11 +284,9 @@ ul.facts{margin:6px 0;padding-left:20px}ul.facts li{margin:3px 0}
     <li>Open <b>Project Settings</b> → <b>API Keys</b>. Copy the <b>Project URL</b> and the <b>Publishable key</b> (<code>sb_publishable_…</code>; never the secret key) into <a href="#settings">Study database</a> above, click <b>Check database</b>, then <b>Save to the live site</b>.</li>
   </ol>
   <h3>See the allocation</h3>
-  <p>In Supabase: <b>SQL Editor</b> → <b>New query</b> → <code>select * from vf_alloc.allocations where pool = 'live' order by seq;</code> → <b>Run</b>. More queries are in <a href="https://github.com/tomvetr/VF/blob/main/allocation/monitoring.sql" target="_blank" rel="noopener">monitoring.sql</a> (section A).</p>
-  <h3>Find or delete one participant</h3>
-  <p class="note">For example when a participant asks for their data to be removed. Paste their Prolific ID to get the SQL to run in Supabase.</p>
-  <input class="field mono" id="lkPid" type="text" spellcheck="false" autocomplete="off" placeholder="Prolific ID (24 characters)">
-  <pre class="varlist mono" id="lkOut" style="display:none;white-space:pre-wrap"></pre>
+  <p>In Supabase: <b>SQL Editor</b> → <b>New query</b> → <code>select seq, state, assigned_at, finished_at from vf_alloc.allocations where pool = 'live' order by seq;</code> → <b>Run</b>. More queries are in <a href="https://github.com/tomvetr/VF/blob/main/allocation/monitoring.sql" target="_blank" rel="noopener">monitoring.sql</a> (section A).</p>
+  <h3>Withdrawal requests</h3>
+  <p class="note">The database holds nothing that identifies a participant, so there is nothing to delete there. Delete their responses in Zoho (search for the Prolific ID). If you also want to remove their slot from the balance counts, find their <code>seq</code> in the Zoho row and run <code>update vf_alloc.allocations set state = 'free', token = null, assigned_at = null where pool = 'live' and seq = <i>SEQ</i>;</code> (the slot then goes to the next participant).</p>
 </section>
 
 <section class="card" id="tips">
@@ -398,11 +397,6 @@ function loadHist(){fetch('https://api.github.com/repos/'+REPO+'/commits?path='+
   var el=$('hist');if(!a.length){el.innerHTML='<li class="note">No changes yet.</li>';return;}
   el.innerHTML=a.map(function(c){var d=new Date(c.commit.author.date);return '<li><time datetime="'+c.commit.author.date+'">'+d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'</time><span>'+c.commit.message.split('\n')[0].replace(/</g,'&lt;')+'</span></li>';}).join('');
 },function(){$('hist').innerHTML='<li class="note">GitHub could not be reached.</li>';});}
-
-// ---- Prolific ID → code (stays in this browser) ----
-function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
-$('lkPid').addEventListener('input',function(){var v=$('lkPid').value.trim(),o=$('lkOut');if(!/^[0-9a-f]{24}$/i.test(v)){o.style.display=v?'block':'none';o.textContent=v?'A Prolific ID has 24 characters (0–9, a–f).':'';return;}
-  sha('vfstudy:'+v).then(function(h){o.style.display='block';o.textContent='-- Code of this Prolific ID: '+h+'\n\n-- See their record:\nselect * from vf_alloc.allocations where pid_hash = \''+h+'\';\n\n-- Delete their record (e.g. withdrawal; no one else\'s order changes):\ndelete from vf_alloc.allocations where pid_hash = \''+h+'\';';});});
 
 // static tables
 var LISTS=[[['milk (plain plant milks)',8,'10, 13, 15'],['sausage',4,'9, 12, 14'],['bread',8,'6, 9, 11'],['chocolate',8,'7, 9, 13']],

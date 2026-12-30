@@ -23,7 +23,7 @@ for q in "select count(*) from vf_data.saves" "select * from vf_data.latest" "se
          "update vf_data.saves set pool='test'" "delete from vf_data.saves"; do
   check "anon refused: ${q:0:45}" "1" "$($ASANON -c "$q" 2>&1 | grep -c 'permission denied' || true)"
 done
-check "status says both parts are set up" '{"ok" : true, "allocation" : true, "backup" : true}' "$($ASANON -c 'select public.vf_status()')"
+check "status says all parts are set up" '{"ok" : true, "allocation" : true, "finish" : true, "backup" : true}' "$($ASANON -c 'select public.vf_status()' | sed 's/, "cleared" : [0-9]*//')"
 
 echo "== Bad records are refused"
 bad() { check "refused: $1" "1" "$(save "$2" | grep -c 'ERROR' || true)"; }

@@ -1,5 +1,5 @@
 // A stand-in for Supabase's web API, for local tests only.
-// POST /rest/v1/rpc/vf_allocate, vf_save and vf_status run the real functions in a local PostgreSQL as the web role,
+// POST /rest/v1/rpc/vf_allocate, vf_finish, vf_save and vf_status run the real functions in a local PostgreSQL as the web role,
 // with Supabase-like CORS, apikey checking and error codes. Failure modes can be switched on to test the site.
 //   node mock_supabase.mjs <apiPort> <staticPort> <staticDir>
 //   env: PGHOST, PGPORT (local Postgres), MOCK_KEY (the key the site must send)
@@ -14,14 +14,14 @@ const KEY = process.env.MOCK_KEY || 'test-anon-key';
 let mode = 'ok', left = 0;
 const stats = { calls: 0, byStatus: {} };
 
-function allocate(hash, pool) {
+function allocate(token, pool, fn = 'vf_allocate') {
   return new Promise((resolve) => {
-    const ps = spawn('psql', ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'anon_tester', '-d', 'vf', '-v', `h=${hash}`, '-v', `p=${pool}`]);
+    const ps = spawn('psql', ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'anon_tester', '-d', 'vf', '-v', `h=${token}`, '-v', `p=${pool}`]);
     let out = '', err = '';
     ps.stdout.on('data', (d) => (out += d));
     ps.stderr.on('data', (d) => (err += d));
     ps.on('close', (code) => resolve({ code, out: out.trim(), err: err.trim() }));
-    ps.stdin.end("select public.vf_allocate(:'h', :'p');\n");
+    ps.stdin.end(`select public.${fn}(:'h', :'p');\n`);
   });
 }
 
@@ -56,7 +56,7 @@ http.createServer((req, res) => {
     if (req.url === '/__ctl') { const c = JSON.parse(body || '{}'); mode = c.mode || 'ok'; left = c.count ?? Infinity; return send(res, 200, { mode, left }); }
     if (req.url === '/__stats') return send(res, 200, stats);
     if (req.url === '/__reset_stats') { for (const k in stats) delete stats[k]; stats.calls = 0; stats.byStatus = {}; return send(res, 200, stats); }
-    const fn = (req.url.match(/^\/rest\/v1\/rpc\/(vf_allocate|vf_save|vf_status)$/) || [])[1];
+    const fn = (req.url.match(/^\/rest\/v1\/rpc\/(vf_allocate|vf_finish|vf_save|vf_status)$/) || [])[1];
     if (req.method !== 'POST' || !fn) return send(res, 404, { message: 'not found' });
     stats.calls++; stats[fn] = (stats[fn] || 0) + 1;
     if (mode !== 'ok' && left > 0) {
@@ -68,7 +68,7 @@ http.createServer((req, res) => {
     if (req.headers.apikey !== KEY) return send(res, 401, { message: 'Invalid API key' });
     let a;
     try { a = JSON.parse(body); } catch { return send(res, 400, { message: 'bad json' }); }
-    const r = fn === 'vf_allocate' ? await allocate(String(a.p_pid_hash ?? ''), String(a.p_pool ?? 'live')) : await rpc(fn, a);
+    const r = fn === 'vf_allocate' || fn === 'vf_finish' ? await allocate(String(a.p_token ?? ''), String(a.p_pool ?? 'live'), fn) : await rpc(fn, a);
     if (r.code !== 0) return send(res, /invalid/.test(r.err) ? 400 : 500, { message: r.err });
     return send(res, 200, r.out);
   });

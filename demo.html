@@ -1048,20 +1048,20 @@ var ALJOB=null,ALST=null; // the pending allocation, and the screen shown until 
 function allocPool(qs,PF){if(qs.get('test')==='1'||qs.get('reset')==='1'||qs.get('group'))return 'test';return /^[0-9a-f]{24}$/i.test(PF.PROLIFIC_PID||'')?'live':'test';}
 function sha256hex(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
 function isPerm(s,sorted){s=String(s);return s.length===3&&s.split('').sort().join('')===sorted;}
-function allocCall(hash,pool){
+function allocCall(tok,pool,fn){fn=fn||'vf_allocate';
   var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},ALLOC.timeout);
   var h={'Content-Type':'application/json','apikey':ALLOC.key};if(/^eyJ/.test(ALLOC.key))h.Authorization='Bearer '+ALLOC.key;
-  return fetch(ALLOC.url.replace(/\/+$/,'')+'/rest/v1/rpc/vf_allocate',{method:'POST',headers:h,body:JSON.stringify({p_pid_hash:hash,p_pool:pool}),cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
+  return fetch(ALLOC.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify({p_token:tok,p_pool:pool}),cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
     .then(function(r){clearTimeout(timer);if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e;}return r.json();},function(e){clearTimeout(timer);throw e;})
-    .then(function(d){if(!d||(d.group!=='A'&&d.group!=='B')||!isPerm(d.store_order,'acf')||!isPerm(d.list_order,'123')||!(d.seq>=1))throw new Error('unexpected reply');return d;});
+    .then(function(d){if(fn!=='vf_allocate')return d;if(!d||(d.group!=='A'&&d.group!=='B')||!isPerm(d.store_order,'acf')||!isPerm(d.list_order,'123')||!(d.seq>=1))throw new Error('unexpected reply');return d;});
 }
 // network errors, time-outs, 408, 429 and 5xx are retried with growing pauses; other errors are not
 function allocTry(hash,pool,n){return allocCall(hash,pool).catch(function(e){var again=!e.status||e.status>=500||e.status===429||e.status===408;if(!again||n+1>=ALLOC.tries)throw e;return new Promise(function(ok){setTimeout(ok,700*Math.pow(2,n));}).then(function(){return allocTry(hash,pool,n+1);});});}
 function allocRun(){
   var job=ALJOB;ALST={phase:'wait',fails:ALST?ALST.fails:0};studyRender();
-  sha256hex('vfstudy:'+job.id).then(function(hash){return allocTry(hash,job.pool,0);}).then(function(d){
+  allocTry(job.tok,job.pool,0).then(function(d){
     if(SS)return;
-    newSS(job.id,d,{mode:job.pool,seq:d.seq,block:d.block,slot:d.slot,config:d.config,returning:!!d.returning});beginStudy(job.PF);
+    newSS(job.id,d,{mode:job.pool,seq:d.seq,block:d.block,slot:d.slot,config:d.config,returning:!!d.returning,tok:job.tok});beginStudy(job.PF);
   },function(err){if(SS)return;allocLocal('connection');}); // no answer: straight to a random configuration
 }
 function allocLocal(reason){
@@ -1069,6 +1069,11 @@ function allocLocal(reason){
   newSS(job.id,{group:g,store_order:shuffle(['c','f','a']).join(''),list_order:shuffle(['1','2','3']).join('')},{mode:'local',reason:reason,pool:job.pool});
   beginStudy(job.PF);
 }
+// finished check: the database slot of this session is marked finished at the end of the third store.
+// A slot not finished within 40 minutes is cleared in the database and given to the next participant.
+function allocFinish(){var al=SS&&SS.alloc;if(!al||!al.tok||al.fin||al.mode==='local'||!ALLOC.url||!ALLOC.key||!window.fetch)return;
+  if(SS.phase!=='done'&&SS.phase!=='survey')return;
+  allocCall(al.tok,al.mode,'vf_finish').then(function(d){if(SS&&SS.alloc===al){al.fin=d&&d.finished?1:-1;ssave();}},function(){});}
 function newSS(id,c,info){
   var alt=c.group==='A'?'label':'category',map={c:'control',f:'filter',a:alt};
   SS={pid:id,group:c.group,alt:alt,order:String(c.store_order).split('').map(function(x){return map[x];}),lists:String(c.list_order).split('').map(function(x){return +x-1;}),step:0,phase:'intro',res:{},t0:Date.now(),alloc:info};
@@ -1077,6 +1082,7 @@ function newSS(id,c,info){
 function beginStudy(PF){
   if(!SS.sid&&window.crypto&&crypto.getRandomValues)SS.sid=uuid4(); // random ID of this session, for the backup
   setTimeout(bkFlush,1500); // records from an earlier visit that could not be sent yet
+  setTimeout(allocFinish,1000); // finished check not yet confirmed (e.g. the connection dropped at the end)
   if(!SS.cfg)SS.cfg={lc:CFG.listClick?1:0,gd:CFG.guide?1:0};for(var ck in CFGQ)SS.cfg[ck]=CFGQ[ck]; // settings: see cfgApply
   SS.prolific=SS.prolific||{};Object.keys(PF).forEach(function(k){SS.prolific[k]=PF[k];});
   if(PRE){if(SS.phase==='intro')SS.phase=PRE.agreed?'brief':PRE.v;PRE=null;}ssave();
@@ -1096,7 +1102,7 @@ function allocRender(){
   var box=$('#study'),bar=$('#taskbar'),h;
   bar.classList.remove('show');bar.innerHTML='';document.documentElement.classList.remove('intask','inshop');
   var rb=document.getElementById('restartBtn');if(rb)rb.style.display='none';
-  if(PRE&&!PRE.agreed&&(!ALST||ALST.phase==='wait'))h=introHtml(PRE.v);
+  if(PRE&&(!PRE.agreed||!PRE.slow)&&(!ALST||ALST.phase==='wait'))h=introHtml(PRE.v); // after "I agree" the consent screen stays up to 0.6 s while the order arrives
   else if(!ALST||ALST.phase==='wait')h=langSelHtml()+'<h2>'+st('prepT')+'</h2><div class="spinner" role="status" aria-label="'+st('prepT')+'"></div><p>'+st('prepP')+'</p>';
   else{var more=ALLOC.fallback&&ALST.fails>=2;
     h=langSelHtml()+'<h2>'+st('connT')+'</h2><p>'+st('connP')+'</p>'+(more?'<p>'+st('connP2')+'</p>':'')+'<div class="row2">'+(more?'<button class="cta ghost" data-act="alocal">'+st('goLocal')+'</button>':'')+'<button class="cta" data-act="aretry">'+st('retry')+'</button></div>';}
@@ -1106,7 +1112,7 @@ function allocRender(){
 }
 document.addEventListener('click',function(e){
   if(!STUDY||SS)return;var el=e.target.closest('[data-act]');if(!el)return;
-  if(el.dataset.act==='sgo'&&PRE){e.stopImmediatePropagation();var to=el.dataset.to;if(to==='brief')PRE.agreed=1;else PRE.v=to;allocRender();return;}
+  if(el.dataset.act==='sgo'&&PRE){e.stopImmediatePropagation();var to=el.dataset.to;if(to==='brief'){if(PRE.agreed)return;PRE.agreed=1;setTimeout(function(){if(PRE){PRE.slow=1;allocRender();}},600);if(ALJOB&&ALJOB.hold)allocGo();}else PRE.v=to;allocRender();return;}
   if(el.dataset.act==='aretry'){e.stopImmediatePropagation();allocRun();}
   else if(el.dataset.act==='alocal'){e.stopImmediatePropagation();allocLocal('connection');}
 },true);
@@ -1139,7 +1145,14 @@ function studyInit(qs){
   applyVersion('control'); // the plain store behind the start screen
   if(ALJOB.forced)return allocLocal('forced-group');
   if(!ALLOC.url||!ALLOC.key)return allocLocal('not-set-up');
-  if(!(window.crypto&&crypto.subtle&&window.fetch&&window.TextEncoder))return allocLocal('old-browser');
+  if(!(window.crypto&&crypto.getRandomValues&&window.fetch))return allocLocal('old-browser');
+  ALJOB.tok=(pend&&pend.tok)||'';
+  if(!PRE)PRE={v:'intro',agreed:0};
+  if(!PRE.agreed){ALJOB.hold=1;ALST={phase:'wait',fails:0};document.documentElement.classList.add('instudy');allocRender();return;} // wait for "I agree"
+  allocGo();
+}
+function allocGo(){var job=ALJOB;job.hold=0;
+  if(!job.tok){job.tok=uuid4();try{localStorage.setItem(PEND_KEY,JSON.stringify({id:job.id,tok:job.tok}));}catch(e){}}
   allocRun();
 }
 // ---------- settings from the mod page (mod.html saves config.json next to study.html) ----------
@@ -1614,9 +1627,9 @@ document.addEventListener('click',function(e){
   else if(a==='sfinish')studyFinish();
   else if(a==='sans'){var r=SS.res[VK[curVer()]];r[el.dataset.k]=+el.dataset.v;ssave();
     el.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===el);});var nb=document.querySelector('[data-act=snext]');if(nb)nb.disabled=!(r.ease&&r.choice);}
-  else if(a==='snext'){bkSave('store'+(SS.step+1));if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();bkSave('done');}ssave();studyRender();}
+  else if(a==='snext'){bkSave('store'+(SS.step+1));if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();bkSave('done');allocFinish();}ssave();studyRender();}
   else if(a==='sskip'){clearTimeout(AUTO);AUTO=null;TASK=null;hideErr();closeAll();var o=SS.res[VK[curVer()]]||{};o.skipped=1;SS.res[VK[curVer()]]=o;
-    if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();bkSave('done');}ssave();studyRender();}
+    if(SS.step<2){SS.step++;SS.phase='brief';applyVersion(curVer());}else{SS.phase='done';SS.doneAt=Date.now();bkSave('done');allocFinish();}ssave();studyRender();}
   else if(a==='srestart'){if(el.dataset.noask||confirm(st('restartQ'))){try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}var u=new URLSearchParams(location.search);u.delete('reset');u.delete('group');var q=u.toString();location.href=location.pathname+(q?'?'+q:'')+'#/';setTimeout(function(){location.reload();},50);}}
   else if(a==='ssurvey'){if(el.disabled)return;el.disabled=true;setTimeout(function(){el.disabled=false;},6000);
     var su=surveyUrl(),go=function(){if(go.d)return;go.d=1;(window.top||window).location.href=su;}; // the backup first (at most 2.5 s)

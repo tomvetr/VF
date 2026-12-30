@@ -11,11 +11,14 @@
 --     given to participants in arrival order. When a block is used up, the next one is shuffled.
 --   * One locked transaction per call: the pool's counter row is locked (SELECT ... FOR UPDATE), so two
 --     participants arriving at the same moment can never receive the same slot.
---   * A participant is identified by a SHA-256 hash of their Prolific ID (the browser sends only the hash).
---     The same participant always gets the same configuration back, and the counter does not move.
+--   * No participant identifier is stored. The browser asks for a slot only after the participant agrees to
+--     take part, with a random code (token) that is not linked to the Prolific ID. A reload in the same browser
+--     keeps the slot (the browser remembers it).
 --   * Two separate pools: 'live' (real Prolific participants) and 'test' (everything else). Tests never
 --     touch the live counter or live blocks.
---   * Configurations of participants who drop out are never reused.
+--   * Finished check: at the end of the third store the browser marks its slot as finished (vf_finish). A slot
+--     that is not finished within 40 minutes is cleared and handed to the next participant, so blocks are
+--     filled by participants who finished.
 --   * The website can only call public.vf_allocate(). The tables live in a schema the web API does not
 --     expose, have row-level security on and no policies, and the web roles have no rights on them.
 
@@ -68,21 +71,59 @@ create table if not exists vf_alloc.blocks (
   unique (pool, block_no, config_id)
 );
 
--- One row per participant and pool. pid_hash = SHA-256 of 'vfstudy:' + Prolific ID, in lowercase hex.
+-- One row per handed-out slot (pool + seq). No participant identifier is stored: the browser makes a random code
+-- (token, a UUID) when the participant agrees to take part, and uses it only to collect its configuration and,
+-- at the end of the third store, to mark the slot as finished. The token is not linked to the Prolific ID.
+--   state 'open'  = handed out, the participant has not finished the simulation yet
+--   state 'done'  = the participant finished the simulation (vf_finish)
+--   state 'free'  = handed out but not finished within 40 minutes: the entry is cleared (token and times
+--                   removed) and the slot goes to the next participant, so every block of 72 is filled by
+--                   participants who finished. A late finisher whose slot was already given away is not
+--                   counted again (vf_finish answers finished = false).
 create table if not exists vf_alloc.allocations (
-  pool         text not null references vf_alloc.counters (pool),
-  pid_hash     text not null check (pid_hash ~ '^[0-9a-f]{64}$'),
-  seq          bigint not null check (seq >= 1),
-  block_no     integer not null,
-  slot         smallint not null,
-  config_id    smallint not null references vf_alloc.configs (config_id),
-  created_at   timestamptz not null default now(),
-  last_seen_at timestamptz not null default now(),
-  visits       integer not null default 1,
-  primary key (pool, pid_hash),
-  unique (pool, seq),
+  pool        text not null references vf_alloc.counters (pool),
+  seq         bigint not null check (seq >= 1),
+  block_no    integer not null,
+  slot        smallint not null,
+  config_id   smallint not null references vf_alloc.configs (config_id),
+  token       text check (token ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
+  state       text not null default 'open' check (state in ('open', 'done', 'free')),
+  assigned_at timestamptz default now(),
+  finished_at timestamptz,
+  reuses      integer not null default 0,
+  primary key (pool, seq),
+  unique (pool, token),
   foreign key (pool, block_no, slot) references vf_alloc.blocks (pool, block_no, slot)
 );
+
+-- Upgrade from the earlier version, which kept a coded Prolific ID (pid_hash) per participant: the coded IDs
+-- are deleted, and the slots handed out so far are kept as finished ('done').
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'vf_alloc' and table_name = 'allocations' and column_name = 'pid_hash') then
+    alter table vf_alloc.allocations drop constraint if exists allocations_pkey;
+    alter table vf_alloc.allocations drop constraint if exists allocations_pool_seq_key;
+    alter table vf_alloc.allocations drop column pid_hash;
+    alter table vf_alloc.allocations drop column if exists last_seen_at;
+    alter table vf_alloc.allocations drop column if exists visits;
+    alter table vf_alloc.allocations add column token text
+      check (token ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    alter table vf_alloc.allocations add column state text not null default 'done'
+      check (state in ('open', 'done', 'free'));
+    alter table vf_alloc.allocations alter column state set default 'open';
+    alter table vf_alloc.allocations add column assigned_at timestamptz;
+    update vf_alloc.allocations set assigned_at = created_at;
+    alter table vf_alloc.allocations alter column assigned_at set default now();
+    alter table vf_alloc.allocations drop column created_at;
+    alter table vf_alloc.allocations add column finished_at timestamptz;
+    alter table vf_alloc.allocations add column reuses integer not null default 0;
+    alter table vf_alloc.allocations add primary key (pool, seq);
+    alter table vf_alloc.allocations add constraint allocations_pool_token_key unique (pool, token);
+  end if;
+end $$;
+
+drop function if exists public.vf_allocate(text, text);
 
 alter table vf_alloc.configs     enable row level security;
 alter table vf_alloc.counters    enable row level security;
@@ -91,8 +132,25 @@ alter table vf_alloc.allocations enable row level security;
 
 revoke all on all tables in schema vf_alloc from public;
 
--- The only entry point for the website.
-create or replace function public.vf_allocate(p_pid_hash text, p_pool text default 'live')
+-- Clears unfinished entries older than 40 minutes (state 'free'). Called by vf_allocate and vf_status
+-- (the daily keep-awake job), not by the website directly.
+create or replace function vf_alloc.cleanup()
+returns integer
+language sql
+security definer
+set search_path = ''
+as $$
+  with c as (
+    update vf_alloc.allocations
+    set state = 'free', token = null, assigned_at = null
+    where state = 'open' and assigned_at < now() - interval '40 minutes'
+    returning 1)
+  select count(*)::integer from c;
+$$;
+revoke all on function vf_alloc.cleanup() from public;
+
+-- The website's entry point: called once the participant has agreed to take part.
+create or replace function public.vf_allocate(p_token text, p_pool text default 'live')
 returns json
 language plpgsql
 security definer
@@ -102,14 +160,14 @@ declare
   v_seq   bigint;
   v_block integer;
   v_slot  smallint;
-  v_old   record;
-  v_out   json;
+  v_row   record;
+  v_new   boolean := true;
 begin
   if p_pool is null or p_pool not in ('live', 'test') then
     raise exception 'invalid pool' using errcode = '22023';
   end if;
-  if p_pid_hash is null or p_pid_hash !~ '^[0-9a-f]{64}$' then
-    raise exception 'invalid participant key' using errcode = '22023';
+  if p_token is null or p_token !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception 'invalid token' using errcode = '22023';
   end if;
 
   -- Lock this pool's counter row until the transaction ends: allocations in a pool happen one at a time.
@@ -121,69 +179,92 @@ begin
     raise exception 'allocation pool % is not set up', p_pool using errcode = '55000';
   end if;
 
-  -- Returning participant: same configuration as before, counter unchanged.
-  select a.seq, a.block_no, a.slot, a.config_id into v_old
+  -- The same browser asking again (e.g. the answer was lost on the way): the same slot, nothing changes.
+  select a.seq, a.block_no, a.slot, a.config_id into v_row
   from vf_alloc.allocations as a
-  where a.pool = p_pool and a.pid_hash = p_pid_hash;
+  where a.pool = p_pool and a.token = p_token;
   if found then
-    update vf_alloc.allocations
-    set last_seen_at = now(), visits = visits + 1
-    where pool = p_pool and pid_hash = p_pid_hash;
-
-    select json_build_object(
-             'pool', p_pool, 'seq', v_old.seq, 'block', v_old.block_no, 'slot', v_old.slot,
-             'config', k.config_id, 'group', k.grp, 'store_order', k.store_order,
-             'list_order', k.list_order, 'returning', true)
-    into v_out
-    from vf_alloc.configs as k
-    where k.config_id = v_old.config_id;
-    return v_out;
+    v_new := false;
+  else
+    perform vf_alloc.cleanup();
+    -- A cleared slot (not finished within 40 minutes) goes to this participant, earliest first.
+    select a.seq, a.block_no, a.slot, a.config_id into v_row
+    from vf_alloc.allocations as a
+    where a.pool = p_pool and a.state = 'free'
+    order by a.seq
+    limit 1;
+    if found then
+      update vf_alloc.allocations
+      set token = p_token, state = 'open', assigned_at = now(), finished_at = null, reuses = reuses + 1
+      where pool = p_pool and seq = v_row.seq;
+    else
+      v_block := ((v_seq - 1) / 72)::integer + 1;
+      v_slot  := ((v_seq - 1) % 72)::smallint + 1;
+      -- First participant of a new block: shuffle all 72 configurations into it (gen_random_uuid() is a
+      -- cryptographically strong random source, so ordering by it is a uniform random permutation).
+      if not exists (
+        select 1 from vf_alloc.blocks as b where b.pool = p_pool and b.block_no = v_block
+      ) then
+        insert into vf_alloc.blocks (pool, block_no, slot, config_id)
+        select p_pool, v_block, (row_number() over (order by gen_random_uuid()))::smallint, k.config_id
+        from vf_alloc.configs as k;
+      end if;
+      insert into vf_alloc.allocations (pool, seq, block_no, slot, config_id, token)
+      select p_pool, v_seq, v_block, v_slot, b.config_id, p_token
+      from vf_alloc.blocks as b
+      where b.pool = p_pool and b.block_no = v_block and b.slot = v_slot
+      returning seq, block_no, slot, config_id into v_row;
+      if not found then
+        raise exception 'block % slot % is missing', v_block, v_slot using errcode = '55000';
+      end if;
+      update vf_alloc.counters set next_seq = v_seq + 1 where pool = p_pool;
+    end if;
   end if;
 
-  v_block := ((v_seq - 1) / 72)::integer + 1;
-  v_slot  := ((v_seq - 1) % 72)::smallint + 1;
-
-  -- First participant of a new block: shuffle all 72 configurations into it (gen_random_uuid() is a
-  -- cryptographically strong random source, so ordering by it is a uniform random permutation).
-  if not exists (
-    select 1 from vf_alloc.blocks as b where b.pool = p_pool and b.block_no = v_block
-  ) then
-    insert into vf_alloc.blocks (pool, block_no, slot, config_id)
-    select p_pool, v_block, (row_number() over (order by gen_random_uuid()))::smallint, k.config_id
-    from vf_alloc.configs as k;
-  end if;
-
-  insert into vf_alloc.allocations (pool, pid_hash, seq, block_no, slot, config_id)
-  select p_pool, p_pid_hash, v_seq, v_block, v_slot, b.config_id
-  from vf_alloc.blocks as b
-  where b.pool = p_pool and b.block_no = v_block and b.slot = v_slot;
-  if not found then
-    raise exception 'block % slot % is missing', v_block, v_slot using errcode = '55000';
-  end if;
-
-  update vf_alloc.counters set next_seq = v_seq + 1 where pool = p_pool;
-
-  select json_build_object(
-           'pool', p_pool, 'seq', v_seq, 'block', v_block, 'slot', v_slot,
+  return (select json_build_object(
+           'pool', p_pool, 'seq', v_row.seq, 'block', v_row.block_no, 'slot', v_row.slot,
            'config', k.config_id, 'group', k.grp, 'store_order', k.store_order,
-           'list_order', k.list_order, 'returning', false)
-  into v_out
-  from vf_alloc.blocks as b
-  join vf_alloc.configs as k on k.config_id = b.config_id
-  where b.pool = p_pool and b.block_no = v_block and b.slot = v_slot;
-  return v_out;
+           'list_order', k.list_order, 'returning', not v_new)
+         from vf_alloc.configs as k where k.config_id = v_row.config_id);
+end;
+$$;
+
+-- Called by the website when the participant finishes the third store.
+create or replace function public.vf_finish(p_token text, p_pool text default 'live')
+returns json
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_state text;
+begin
+  if p_pool is null or p_pool not in ('live', 'test') then
+    raise exception 'invalid pool' using errcode = '22023';
+  end if;
+  if p_token is null or p_token !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception 'invalid token' using errcode = '22023';
+  end if;
+  update vf_alloc.allocations
+  set state = 'done', finished_at = coalesce(finished_at, now())
+  where pool = p_pool and token = p_token and state in ('open', 'done')
+  returning state into v_state;
+  return json_build_object('ok', true, 'finished', v_state is not null);
 end;
 $$;
 
 revoke all on function public.vf_allocate(text, text) from public;
+revoke all on function public.vf_finish(text, text) from public;
 
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     execute 'grant execute on function public.vf_allocate(text, text) to anon';
+    execute 'grant execute on function public.vf_finish(text, text) to anon';
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
     execute 'grant execute on function public.vf_allocate(text, text) to authenticated';
+    execute 'grant execute on function public.vf_finish(text, text) to authenticated';
   end if;
 end $$;
 
@@ -310,16 +391,24 @@ $$;
 revoke all on function public.vf_save(jsonb) from public;
 
 -- For the settings page's "Check database" button: says which parts are set up. Reveals no data.
-create or replace function public.vf_status()
+drop function if exists public.vf_status();
+create function public.vf_status()
 returns json
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
-  select json_build_object(
+declare
+  v_cleared integer;
+begin
+  v_cleared := vf_alloc.cleanup(); -- the daily keep-awake job also clears unfinished entries older than 40 minutes
+  return json_build_object(
     'ok', true,
     'allocation', to_regprocedure('public.vf_allocate(text,text)') is not null,
-    'backup', to_regprocedure('public.vf_save(jsonb)') is not null);
+    'finish', to_regprocedure('public.vf_finish(text,text)') is not null,
+    'backup', to_regprocedure('public.vf_save(jsonb)') is not null,
+    'cleared', v_cleared);
+end;
 $$;
 
 revoke all on function public.vf_status() from public;

@@ -8,6 +8,21 @@ configuration at once (`alloc=local`), with no error screen. A daily GitHub job
 (`.github/workflows/keep-db-awake.yml`) calls `vf_status` so the free project does not pause; if that fails,
 GitHub emails the repository owner.
 
+**No participant identifier, consent first, finished check (version 3 of the allocation).**
+- Nothing is sent to the database before the participant clicks "I agree". Then the browser makes a random
+  code (a UUID, not linked to the Prolific ID) and asks `vf_allocate(p_token, p_pool)` for a slot.
+- No Prolific ID is stored, not even as a code. An earlier version kept a SHA-256 code of the Prolific ID;
+  running the setup script again deletes those codes and keeps the slots handed out so far as finished.
+- At the end of the third store the browser calls `vf_finish(p_token, p_pool)`, and the slot is marked
+  finished (`state = 'done'`). If the call fails, it is sent again when the participant reopens the page.
+- A slot not finished within **40 minutes** is cleared (`state = 'free'`; code and times removed) and given to
+  the next participant (earliest first, before any new slot). Clearing happens at every new allocation and in
+  the daily `vf_status` check. Each block of 72 is therefore filled by participants who finished. Someone who
+  finishes after their slot was given away still reaches the survey (`vf_finish` answers `finished: false`),
+  so a configuration can occasionally appear one extra time in the Zoho data.
+- A reload in the same browser keeps the slot (the browser remembers it). A participant who switches device or
+  clears their browser before finishing gets a new slot; the old one is cleared after 40 minutes.
+
 `study.html` (version 2) uses one small database for two jobs:
 
 1. **Balanced allocation.** Each participant gets one of 72 configurations:
@@ -114,11 +129,11 @@ The database runs on **Supabase** (hosted PostgreSQL; the free plan is enough).
 
 `allocation/monitoring.sql` has ready-made queries. Section A (allocation):
 1. participants per pool;
-2. progress per block;
-3. balance by group, store order and list order;
-4. a full list for analysis;
-5. looking up one participant by Prolific ID;
-6. returning participants;
+2. progress per block (finished, open, cleared);
+3. balance by group, store order and list order among finishers;
+4. a full list for analysis (join with Zoho on `seq`);
+5. how many slots were cleared and given again (drop-outs);
+6. clearing unfinished slots now;
 7. clearing the test pool.
 
 Section B (backup): the export with Zoho column names (B1), live participants who reached the survey (B2), how
@@ -131,29 +146,31 @@ The database stores, per participant:
 - codes of the Prolific ID and Prolific session ID: SHA-256 hashes of `vfstudy:` + ID, never the IDs
   themselves. A code can be matched to an ID only by someone who already has that ID (e.g. from the Prolific
   export). The backup refuses any record that contains a raw Prolific ID;
-- the allocation: pool, allocation number, block and configuration, first and last visit times and the number
-  of visits;
+- the allocation: pool, allocation number, block and configuration, a random code made by the browser (not
+  linked to the Prolific ID), whether the slot was finished, when it was assigned and finished, and how often
+  it was given again. No Prolific ID, not even as a code;
 - the backup: the study data that also go to Zoho, with timestamps, the stage, the survey link and the settings.
 
 It stores no IP address, browser details or location. Supabase's own access logs (kept for a short time)
 record the IP addresses of requests, as Zoho does.
 
 Access:
-- The website's public key can only call `vf_allocate`, `vf_save` (add a record) and `vf_status` (is it set
-  up?).
+- The website's public key can only call `vf_allocate`, `vf_finish`, `vf_save` (add a record) and
+  `vf_status` (is it set up?).
 - The tables live in schemas the web API does not expose, with row-level security on and no policies, and the
   web roles have no rights on them.
 - Only people with access to the Supabase project can read the data. Keep that to the research team, and turn
   on two-factor authentication for the Supabase account.
 
-The information page (`participant-information.html`) says that a backup copy with a coded Prolific ID is kept
-in a database hosted by Supabase in London, together with the assigned order. Check with your institution
+The information page (`participant-information.html`) says that, after the participant agrees, a database
+hosted by Supabase in London assigns their order and notes whether the shopping part was finished, and that it
+keeps no Prolific ID, answers, shopping data or IP address. Check with your institution
 whether Supabase needs to be named as a processor and whether you need its data processing agreement.
 
 Retention and withdrawal:
 - Delete the backup with the other identifiable records (`allocation/monitoring.sql`, B8).
-- One participant's records can be deleted by Prolific ID (B6, or the settings page's "Find or delete one
-  participant").
+- The allocation holds nothing that identifies a participant. For a withdrawal, delete their Zoho responses;
+  optionally free their slot by `seq` (settings page, "Withdrawal requests").
 
 ## Tests
 
@@ -166,9 +183,11 @@ Retention and withdrawal:
   records sent on the next visit, and nothing sent when the database is not set up or a secret key is used.
 
 - `db_test.sh`: the database function on its own. It covers repeatable setup, web-role permissions, 576
-  participants through 64 simultaneous connections, returning participants, one participant in 32 tabs at once,
-  and test-pool separation.
+  participants through 64 simultaneous connections, the same browser asking again, one browser in 32 tabs at
+  once, the finished check, clearing after 40 minutes and reuse (also with 20 arrivals at once), test-pool
+  separation, and the upgrade from the version with coded Prolific IDs.
 - `browser_test.sh`: the full website in Chromium. It covers 144 participants in simultaneous waves, block
-  balance, returning participants, refreshes, test sessions, server errors, outages and time-outs, the survey
+  balance, no database call before "I agree", no Prolific ID or code in the database, the finished check (also
+  after a dropped connection), clearing after 40 minutes, refreshes, test sessions, server errors, outages and time-outs, the survey
   redirect, the information link, the page before setup, and that version 1 is unchanged. It uses
   `mock_supabase.mjs`, a local stand-in for Supabase's web API that calls the same SQL function.
